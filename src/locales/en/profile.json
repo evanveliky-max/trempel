@@ -1,0 +1,45 @@
+{
+  "tab": {
+    "people": "People",
+    "liked": "Liked",
+    "data": "My data"
+  },
+  "sections": "Profile sections",
+  "edit": "Edit: {{name}}",
+  "addPerson": "Add person",
+  "photo": "Photo",
+  "name": "Name",
+  "nameMissing": "Enter a name.",
+  "relationship": "Relationship",
+  "style": "Style",
+  "shoppingFor": "Shopping for",
+  "shoppingForHint": "Choose Any to see all collections.",
+  "audience": {
+    "women": "Women",
+    "men": "Men",
+    "any": "Any"
+  },
+  "ageGroup": "Age group",
+  "ageGroupHint": "Helps with the style. It doesn’t hide any clothes.",
+  "age": {
+    "18-34": "18–34",
+    "35-54": "35–54",
+    "55+": "55+"
+  },
+  "weather": "Weather right now",
+  "temperature": "Temperature",
+  "conditions": "Conditions",
+  "condition": {
+    "rainy": "Rainy",
+    "snowy": "Snowy",
+    "windy": "Windy",
+    "humid": "Humid"
+  },
+  "autosave": "Changes save by themselves in this browser.",
+  "save": "Save",
+  "removePerson": "Remove {{name}}",
+  "removeTitle": "Remove {{name}}?",
+  "removeText": "This deletes their photo and details from this phone.",
+  "keep": "Keep",
+  "remove": "Remove"
+}

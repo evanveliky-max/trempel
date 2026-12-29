@@ -148,6 +148,20 @@ test('removing the active person makes You active and deletes the photo', async 
   expect(await db.getPhoto(photoId)).toBeNull();
 });
 
+test('removing a person removes the try-on that shows them, not the one of somebody else', async () => {
+  const { app, db } = await start();
+  const image = await db.putPhoto(png());
+  const result = { beforeId: app().people[1]!.photoId!, imageId: image, productIds: ['a'], personId: 'alex', fromChat: false };
+  app().setResult({ ...result, personId: 'you' });
+  const kim = app().addPerson({ name: 'Kim', relationship: '', photoId: null, style: app().people[0]!.style })!;
+  await app().removePerson(kim);
+  expect(app().result).not.toBeNull();
+  app().setResult(result);
+  await app().removePerson('alex');
+  expect(app().result).toBeNull();
+  expect(await db.getPhoto(image)).toBeNull();
+});
+
 test('a replaced photo is deleted, but not while the last result shows it', async () => {
   const { app, db } = await start();
   const old = app().people[0]!.photoId!;

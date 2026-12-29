@@ -1,4 +1,5 @@
 import { Outlet, redirect, ScrollRestoration, type RouteObject } from 'react-router';
+import { MAX_PEOPLE } from '../domain/people';
 import { CardPage } from '../pages/card';
 import { CatalogPage } from '../pages/catalog';
 import { CatalogOutfitPage } from '../pages/catalog-outfit';
@@ -49,7 +50,7 @@ export const routes: RouteObject[] = [
       { path: '/try-on', element: <TryOnPage /> },
       { path: '/try-on/result', element: <ResultPage />, loader: needs((s) => !!s.result, '/try-on') },
       { path: '/profile', element: <ProfilePage /> },
-      { path: '/profile/new', element: <NewPersonPage /> },
+      { path: '/profile/new', element: <NewPersonPage />, loader: needs((s) => s.people.length < MAX_PEOPLE, '/profile') },
       { path: '/profile/:id', element: <PersonPage />, loader: needs((s, id) => s.people.some((p) => p.id === id), '/profile') },
       { path: '/card', element: <CardPage /> },
       { path: '/restore', element: <RestorePage />, loader: needs(() => false, '/profile?tab=data') },

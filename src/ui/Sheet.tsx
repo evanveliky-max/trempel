@@ -1,8 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BottomDialog } from './BottomDialog';
 import { IconButton } from './IconButton';
-import { Toaster } from './Toast';
-import { useModal } from './useModal';
 
 interface Props {
   open: boolean;
@@ -15,46 +14,30 @@ interface Props {
   children: ReactNode;
 }
 
-/** Panel that slides up from the bottom. The browser's own dialog keeps the focus inside and gives it back. */
+/** Panel that slides up from the bottom. */
 export function Sheet(props: Props) {
   return props.open ? <OpenSheet {...props} /> : null;
 }
 
 function OpenSheet({ onClose, title, aside, compact = false, children }: Props) {
   const { t } = useTranslation();
-  const ref = useModal();
   const titleId = useId();
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className={`fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none flex-col justify-end border-0 p-0 text-text backdrop:bg-transparent ${
-        compact ? 'bg-black/55' : 'bg-black/60'
-      }`}
+    <BottomDialog
+      labelledBy={titleId}
+      onClose={onClose}
+      shade={compact ? 'bg-black/55' : 'bg-black/60'}
+      className={`pt-2 ${compact ? 'max-h-[70dvh] max-w-[520px]' : 'max-h-[90dvh] max-w-[600px] gap-[18px]'}`}
     >
-      <div
-        className={`mx-auto box-border flex w-full animate-rise flex-col overflow-y-auto rounded-t-3xl bg-sheet px-4 pt-2 pb-[calc(20px+env(safe-area-inset-bottom))] ${
-          compact ? 'max-h-[70dvh] max-w-[520px]' : 'max-h-[90dvh] max-w-[600px] gap-[18px]'
-        }`}
-      >
-        <div className={`sticky top-0 z-10 flex shrink-0 items-center gap-3 bg-sheet ${compact ? 'h-15' : '-mb-2 h-13'}`}>
-          <h2 id={titleId} className={`min-w-0 flex-1 font-semibold ${compact ? 'text-xl/[26px]' : 'text-[21px]/[27px]'}`}>
-            {title}
-          </h2>
-          {aside}
-          <IconButton icon="close" label={t('close')} onClick={onClose} className="-mr-2" />
-        </div>
-        {children}
+      <div className={`sticky top-0 z-10 flex shrink-0 items-center gap-3 bg-sheet ${compact ? 'h-15' : '-mb-2 h-13'}`}>
+        <h2 id={titleId} className={`min-w-0 flex-1 font-semibold ${compact ? 'text-xl/[26px]' : 'text-[21px]/[27px]'}`}>
+          {title}
+        </h2>
+        {aside}
+        <IconButton icon="close" label={t('close')} onClick={onClose} className="-mr-2" />
       </div>
-      <Toaster />
-    </dialog>
+      {children}
+    </BottomDialog>
   );
 }
