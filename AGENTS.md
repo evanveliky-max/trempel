@@ -39,10 +39,28 @@ There is none yet. `src/api/contract.ts` says what the app needs, `src/api/stub`
 - `@playwright/test` is pinned to `1.63.0`, the version whose Chromium is installed in the sandbox. Do not run `playwright install` there.
 - Addresses use `#` because GitHub Pages has no fallback for deep links. The site lives under `/trempel/`.
 - Merging to `main` publishes the site, so it needs the owner's OK.
-
 - Safari may delete what a site saved after 7 days of use without a visit to it. An app on the Home Screen is said to be spared, and it has its own storage, apart from Safari. Source: search results about webkit.org/tracking-prevention and WebKit bugs 209501 and 237350, read on 29 Dec 2026. The pages themselves could not be opened from the sandbox, so check them before promising anything to people.
 - `public/icons/*.png` are made from `public/icons/icon.svg`. Change all of them together.
 
+## The card
+
+One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR code, photos as pixels. There is no other copy.
+
+- `codec.ts` makes the text of the code, `layout.ts` the places, `render.ts` draws, `read.ts` finds the code and cuts the photos out. Cards that people already saved must stay readable: if `layout.ts` or the text changes, raise the version `TRM1` and keep reading the old one.
+- The code holds at most 997 characters while there are likes to drop, the oldest go first.
+- Chats are not on the card.
+- On an iPhone the share menu opens only right after a tap, so the picture is made before it.
+
+Which reader finds the code, 29 Dec 2026, 7 cards (1, 2 and 6 people, few and many likes, the longest names) as JPEG 0.9, 0.6 and 0.4, in Chromium:
+
+| Width | jsQR 1.4.0 | jsQR, second try enlarged | zxing-wasm 3.1.9 | zxing-wasm, second try enlarged |
+|---|---|---|---|---|
+| 990 px | 21 of 21 | 21 | 21 | 21 |
+| 660 px | 9 of 21 | 21 | 21 | 21 |
+| 495 px | 4 of 21 | 18 | 18 | 20 |
+
+jsQR with the second try was chosen: zxing-wasm adds a 959 KB file for two more pictures, both of a card with six longest names at half size.
+
 ## Folders
 
-`src/pages` screens, `src/ui` shared controls, `src/domain` rules without screens, `src/api` contract and stub, `src/storage` saved data, `src/state` app state, `src/i18n` and `src/locales` languages, `tests/e2e` journeys, `tests/visual` pictures, `design` the design.
+`src/pages` screens, `src/ui` shared controls, `src/domain` rules without screens, `src/api` contract and stub, `src/storage` saved data, `src/state` app state, `src/card` the card, `src/i18n` and `src/locales` languages, `tests/e2e` journeys, `tests/visual` pictures, `design` the design.
