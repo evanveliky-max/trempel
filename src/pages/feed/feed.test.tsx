@@ -62,8 +62,9 @@ test('no outfits: says so and offers no try-on', async () => {
 test('the question goes to the chat, an empty one only opens it', async () => {
   const router = open(stub.getFeed);
   await userEvent.click(await screen.findByRole('button', { name: 'Open the chat' }));
-  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: '/chat', state: null }));
+  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: '/chat' }));
   await act(() => router.navigate('/'));
   await userEvent.type(await screen.findByRole('textbox'), '  Warm outfit {Enter}');
-  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: '/chat', state: { ask: 'Warm outfit' } }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/chat/current'));
+  expect(useApp.getState().thread!.messages[0]).toMatchObject({ kind: 'user', text: 'Warm outfit' });
 });

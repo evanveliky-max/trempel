@@ -1,0 +1,25 @@
+{
+  "hello": "Describe an occasion or style, and I’ll put an outfit together for you.",
+  "tapExample": "Tap an example to start",
+  "examples": {
+    "interview": "Job interview, smart but not stiff, up to €80",
+    "weekend": "Warm outfit for a weekend trip",
+    "jeans": "Something that goes with my black jeans"
+  },
+  "field": "Describe an outfit or occasion",
+  "addDetail": "Add a detail, like “no heels”",
+  "change": "Change something, like “no heels”",
+  "send": "Put an outfit together",
+  "working": "Working on your outfit",
+  "ready": "Your outfit is ready",
+  "failed": "Something went wrong",
+  "seeOutfit": "See the outfit",
+  "step": {
+    "1": "Choosing a style",
+    "2": "Searching the catalog",
+    "3": "Checking that it goes together",
+    "4": "Putting the outfit together"
+  },
+  "swap": "Swap: {{name}}",
+  "noOther": "Nothing to swap it for"
+}

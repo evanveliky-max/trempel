@@ -8,10 +8,12 @@ interface Props {
   title: string;
   /** Page to go to when there is nothing to go back to, for example after a direct link. */
   back?: string;
+  /** Called before going back. The arrow then always leads to `back`, because the page before may need what this undoes. */
+  onBack?(): void;
   right?: ReactNode;
 }
 
-export function PageHeader({ title, back, right = <PersonMenu /> }: Props) {
+export function PageHeader({ title, back, onBack, right = <PersonMenu /> }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { key } = useLocation();
@@ -23,6 +25,12 @@ export function PageHeader({ title, back, right = <PersonMenu /> }: Props) {
             to={back}
             aria-label={t('back')}
             onClick={(e) => {
+              if (onBack) {
+                e.preventDefault();
+                onBack();
+                void navigate(back, { replace: true });
+                return;
+              }
               if (key === 'default') return; // first page of this visit
               e.preventDefault();
               void navigate(-1);
