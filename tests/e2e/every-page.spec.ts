@@ -46,6 +46,9 @@ const problems = (page: Page) =>
     const name = (e: Element) => `<${e.tagName.toLowerCase()}> ${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}`;
     const width = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth > width) found.push(`the page is ${document.documentElement.scrollWidth} wide`);
+    // On a phone the browser hides its own bars when the page scrolls, and everything at the bottom trembles.
+    const { scrollHeight } = document.documentElement;
+    if (scrollHeight > innerHeight) found.push(`the page itself scrolls: ${scrollHeight} of ${innerHeight}`);
     const scrolls = (e: Element | null): boolean => !!e && (/(auto|scroll)/.test(getComputedStyle(e).overflowX) || scrolls(e.parentElement));
     for (const e of document.querySelectorAll('body *')) {
       if (!(e instanceof HTMLElement) || !e.checkVisibility({ visibilityProperty: true })) continue;
@@ -53,6 +56,7 @@ const problems = (page: Page) =>
       const s = getComputedStyle(e);
       if (r.width <= 1 || r.height <= 1) continue; // only for screen readers
       const words = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+      if (/(auto|scroll)/.test(s.overflowY) && e.scrollWidth > e.clientWidth && s.overflowX === 'hidden') found.push(`${e.scrollWidth} wide inside: ${name(e)}`);
       if (words && (r.left < -0.5 || r.right > width + 0.5) && !scrolls(e.parentElement)) found.push(`beyond the edge: ${name(e)}`);
       if (words && e.scrollWidth > e.clientWidth + 1 && s.display !== 'inline' && s.textOverflow !== 'ellipsis' && !scrolls(e)) found.push(`cut off: ${name(e)}`);
       if (e.matches('a, button, select, input:not([type=file]), textarea') && (r.height < 43.5 || r.width < 43.5)) {

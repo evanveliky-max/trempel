@@ -42,3 +42,32 @@ test('reload on a person page stays there', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Alex' })).toBeVisible();
 });
+
+test('the bottom bar stays while the page scrolls, and Back finds the place again', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('./?stub=fast#/profile?tab=data');
+  const top = async () => (await page.getByRole('banner').boundingBox())!.y;
+  const nav = page.getByRole('navigation');
+  const scroll = async () => {
+    await page.mouse.move(195, 250);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(top).toBe(-120);
+  };
+  await expect(page.getByRole('button', { name: 'Save my card' })).toBeEnabled();
+  const place = await nav.boundingBox();
+  await scroll();
+  expect(await nav.boundingBox()).toEqual(place);
+
+  await page.getByRole('link', { name: 'Chat' }).click();
+  await expect(page).toHaveURL(/#\/chat$/);
+  expect(await top()).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/tab=data$/);
+  await expect.poll(top).toBe(-120);
+  await page.reload();
+  await expect.poll(top).toBe(-120);
+
+  await page.getByRole('link', { name: 'People' }).click();
+  await expect(page).not.toHaveURL(/tab=data/);
+  await expect.poll(top).toBe(0);
+});

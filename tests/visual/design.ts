@@ -30,7 +30,7 @@ export async function expectMatchesDesign(
   await page.setViewportSize({ width: want.width, height: want.height });
   await page.evaluate(() => document.fonts.ready);
   // A click may have scrolled the page while the window was smaller.
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.getByRole('main').evaluateAll((all) => all.forEach((main) => (main.parentElement!.parentElement!.scrollTop = 0)));
   await page.waitForLoadState('networkidle');
   const buffer = await page.screenshot({ animations: 'disabled' });
   const got = PNG.sync.read(buffer);

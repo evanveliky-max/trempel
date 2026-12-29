@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, redirect, replace, ScrollRestoration, type RouteObject } from 'react-router';
+import { Outlet, redirect, replace, type RouteObject } from 'react-router';
 import { foundCard } from '../card/found';
 import { MAX_PEOPLE } from '../domain/people';
 import { CardPage } from '../pages/card';
@@ -36,7 +36,6 @@ function Root() {
     <>
       <Outlet />
       <Toaster />
-      <ScrollRestoration />
     </>
   );
 }

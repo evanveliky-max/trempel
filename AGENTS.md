@@ -41,6 +41,7 @@ There is none yet. `src/api/contract.ts` says what the app needs, `src/api/stub`
 - Merging to `main` publishes the site, so it needs the owner's OK.
 - Safari may delete what a site saved after 7 days of use without a visit to it. An app on the Home Screen is said to be spared, and it has its own storage, apart from Safari. Source: search results about webkit.org/tracking-prevention and WebKit bugs 209501 and 237350, read on 29 Dec 2026. The pages themselves could not be opened from the sandbox, so check them before promising anything to people.
 - `public/icons/*.png` are made from `public/icons/icon.svg`. Change all of them together.
+- The page itself must never scroll, only the part of `Shell` above the bar (the feed has its own). When a page scrolls, browsers on a phone hide their own bars, the height and the safe area change late, and a bar at the bottom trembles: seen in Chrome on an iPhone on 29 Dec 2026. `every-page.spec.ts` checks it. `useScrollPlace` therefore replaces the router's `ScrollRestoration`.
 
 ## Saved data
 

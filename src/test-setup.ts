@@ -16,7 +16,6 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false;
 };
 
-window.scrollTo = () => {}; // jsdom only prints that it cannot scroll
 
 await initI18n('en');
 afterEach(cleanup);
