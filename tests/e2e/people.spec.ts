@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectSaved, phonePhoto, savedPhotos, seed } from './helpers';
+import { expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
 
 async function upload(page: Page, button: 'Upload' | 'Change') {
   const file = await phonePhoto(page, 1600, 1200);
@@ -8,6 +8,8 @@ async function upload(page: Page, button: 'Upload' | 'Change') {
   await page.getByRole('button', { name: button }).click();
   await (await chooser).setFiles(file);
 }
+const savedStyle = async (page: Page, id: string) =>
+  ((await readSaved(page, 'people')) as { id: string; style: object }[]).find((p) => p.id === id)?.style;
 const person = (id: string, name: string) => ({
   id,
   name,
@@ -24,11 +26,16 @@ test('edits are still there after a reload', async ({ page }) => {
   await minus.click();
   await minus.click();
   await expect(temperature).toHaveText('18°C');
-  await page.getByRole('button', { name: 'Snowy' }).click();
+  const snowy = page.getByRole('button', { name: 'Snowy' });
+  await snowy.click();
+  await expect(snowy).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Shopping for').selectOption('Women');
+  await expect(snowy).toHaveAttribute('aria-pressed', 'true');
+  // A reload in the same moment can stop the last save.
+  await expect.poll(() => savedStyle(page, 'you')).toMatchObject({ temperatureC: 18, conditions: ['snowy'], shoppingFor: 'women' });
   await page.reload();
   await expect(temperature).toHaveText('18°C');
-  await expect(page.getByRole('button', { name: 'Snowy' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(snowy).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Shopping for')).toHaveValue('women');
 });
 

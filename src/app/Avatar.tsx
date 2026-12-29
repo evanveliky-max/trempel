@@ -2,22 +2,26 @@ import { useState } from 'react';
 import type { Person } from '../domain/types';
 import { isFigure } from './figure';
 import { Icon } from '../ui/Icon';
+import { Picture } from '../ui/Picture';
 import { usePhotoUrl } from './usePhotoUrl';
 
 /** Round face of a person. Decoration: the name stands next to it or in the label around it. */
 export function Avatar({ person, size }: { person: Pick<Person, 'photoId'>; size: number }) {
-  const url = usePhotoUrl(person.photoId);
+  return <Face src={usePhotoUrl(person.photoId)} size={size} />;
+}
+
+export function Face({ src, size }: { src: string | Blob | null; size: number }) {
   const [ratio, setRatio] = useState<number | null>(null);
   // The design zooms in on the face of a full-length figure.
   const figure = ratio !== null && isFigure(ratio);
   return (
     <span
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ${url ? 'bg-photo' : 'bg-control text-muted'}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ${src ? 'bg-photo' : 'bg-control text-muted'}`}
       style={{ width: size, height: size }}
     >
-      {url ? (
-        <img
-          src={url}
+      {src ? (
+        <Picture
+          src={src}
           alt=""
           onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
           className={`absolute max-w-none ${ratio === null ? 'opacity-0' : ''} ${figure ? '' : 'size-full object-cover object-top'}`}

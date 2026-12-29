@@ -2,11 +2,11 @@ import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { showToast } from '../ui/Toast';
 import { PhotoError, processPhoto } from './processPhoto';
+import { useFile } from './useFile';
 
-/** Lets the person choose a picture. `field` must be on the page, `choose` opens the phone's own chooser. */
+/** Like useFile, for a photo of a person: gives it small and without hidden data, or says what is wrong with it. */
 export function usePhotoFile(onPhoto: (photo: Blob) => void): { field: ReactNode; choose(): void } {
   const { t } = useTranslation('tryOn');
-  const input = useRef<HTMLInputElement>(null);
   const latest = useRef(0);
 
   const read = async (file: File) => {
@@ -20,20 +20,5 @@ export function usePhotoFile(onPhoto: (photo: Blob) => void): { field: ReactNode
     }
   };
 
-  return {
-    choose: () => input.current?.click(),
-    field: (
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const file = e.currentTarget.files?.[0];
-          e.currentTarget.value = ''; // so that the same file can be chosen again
-          if (file) void read(file);
-        }}
-      />
-    ),
-  };
+  return useFile((file) => void read(file));
 }

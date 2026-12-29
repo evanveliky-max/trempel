@@ -6,6 +6,17 @@ import { PNG } from 'pngjs';
 
 const dir = join(import.meta.dirname, '../../design/reference');
 
+type Mask = Pick<Locator, 'boundingBox'>;
+
+/** The QR code on a picture of the card: the design holds other data. */
+export const codeOf = (card: Locator): Mask => ({
+  boundingBox: async () => {
+    const { x, y, width } = (await card.boundingBox())!;
+    const s = width / 330;
+    return { x: x + 31 * s, y: y + 371 * s, width: 130 * s, height: 130 * s };
+  },
+});
+
 /**
  * Compares the page with a picture of the design (design/reference/<name>.png).
  * Masked places are painted the same colour in both pictures, so only the rest counts.
@@ -13,7 +24,7 @@ const dir = join(import.meta.dirname, '../../design/reference');
 export async function expectMatchesDesign(
   page: Page,
   reference: string,
-  { mask = [], maxDiffRatio = 0.02 }: { mask?: Locator[]; maxDiffRatio?: number } = {},
+  { mask = [], maxDiffRatio = 0.02 }: { mask?: Mask[]; maxDiffRatio?: number } = {},
 ): Promise<void> {
   const want = PNG.sync.read(readFileSync(join(dir, `${reference}.png`)));
   await page.setViewportSize({ width: want.width, height: want.height });

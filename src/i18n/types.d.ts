@@ -1,4 +1,5 @@
 import 'i18next';
+import type card from '../locales/en/card.json';
 import type catalog from '../locales/en/catalog.json';
 import type chat from '../locales/en/chat.json';
 import type common from '../locales/en/common.json';
@@ -10,6 +11,6 @@ import type tryOn from '../locales/en/tryOn.json';
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common';
-    resources: { catalog: typeof catalog; chat: typeof chat; common: typeof common; feed: typeof feed; profile: typeof profile; tryOn: typeof tryOn };
+    resources: { card: typeof card; catalog: typeof catalog; chat: typeof chat; common: typeof common; feed: typeof feed; profile: typeof profile; tryOn: typeof tryOn };
   }
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useApi } from '../../api/client';
 import { useLoad } from '../../app/useLoad';
 import { totalCents } from '../../domain/picks';
+import { likedIds } from '../../domain/reactions';
 import type { Outfit } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { useApp } from '../../state/store';
@@ -20,8 +21,7 @@ export function LikedTab() {
   const { reactions, react } = useApp();
   const tryOnOutfit = useTryOnOutfit();
   const locale = i18n.language;
-  /** The newest first: a new like goes to the end of the saved list. */
-  const liked = Object.keys(reactions).filter((id) => reactions[id] === 'like').reverse();
+  const liked = likedIds(reactions).reverse(); // the newest first
   // Likes only leave this page or come back to it, so one question is enough.
   const [asked] = useState(liked);
   const loaded = useLoad(locale, async (signal) =>

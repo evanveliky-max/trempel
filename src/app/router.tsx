@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, redirect, ScrollRestoration, type RouteObject } from 'react-router';
+import { foundCard } from '../card/found';
 import { MAX_PEOPLE } from '../domain/people';
 import { CardPage } from '../pages/card';
 import { CatalogPage } from '../pages/catalog';
@@ -60,7 +61,7 @@ export const routes: RouteObject[] = [
       { path: '/profile/new', element: <NewPersonPage />, loader: needs((s) => s.people.length < MAX_PEOPLE, '/profile') },
       { path: '/profile/:id', element: <PersonPage />, loader: needs((s, id) => s.people.some((p) => p.id === id), '/profile') },
       { path: '/card', element: <CardPage /> },
-      { path: '/restore', element: <RestorePage />, loader: needs(() => false, '/profile?tab=data') },
+      { path: '/restore', element: <RestorePage />, loader: needs(() => !!foundCard(), '/profile?tab=data') },
       { path: '*', loader: () => redirect('/') },
     ],
   },
