@@ -177,6 +177,8 @@ test('no accessibility problems in any state, nothing is cut off at 320 px', asy
   expect(await problems()).toEqual([]);
   await generate(page).click();
   await expect(working(page)).toBeVisible();
+  // It fades in, and half-transparent text has no contrast.
+  await working(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   expect(await problems()).toEqual([]);
   await page.getByRole('button', { name: 'Cancel' }).click();
   await who(page, 'Alex').click();

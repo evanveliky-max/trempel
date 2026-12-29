@@ -64,7 +64,8 @@ test('try-on takes the outfit on the screen, and Back returns to it', async ({ p
   await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
   await expect(page).toHaveURL(/#\/try-on$/);
   await expectSaved(page, 'picks', ['red-wrap-dress', 'black-boots']);
-  await expect(page.getByRole('status')).toBeEmpty();
+  await expect(page.getByText('Red wrap dress')).toBeVisible();
+  await expect(page.getByText('Your picks were replaced')).toBeHidden();
   await page.getByRole('link', { name: 'Back' }).click();
   await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
 });
@@ -74,7 +75,7 @@ test('replaced picks can be brought back', async ({ page }) => {
   await page.getByRole('link', { name: 'Back' }).click();
   await next(page);
   await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
-  await expect(page.getByRole('status')).toContainText('Your picks were replaced');
+  await expect(page.getByText('Your picks were replaced')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expectSaved(page, 'picks', ['green-coat', 'striped-knit', 'blue-jeans', 'black-boots']);
 });
