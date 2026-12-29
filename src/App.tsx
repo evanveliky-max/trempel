@@ -1,7 +1,9 @@
+import { useState } from 'react';
+import { createHashRouter, RouterProvider } from 'react-router';
+import { routes } from './app/router';
+
 export function App() {
-  return (
-    <main className="min-h-dvh">
-      <h1 className="sr-only">{document.title}</h1>
-    </main>
-  );
+  // Made on the first render: the routes check the saved data, which is loaded before that.
+  const [router] = useState(() => createHashRouter(routes));
+  return <RouterProvider router={router} />;
 }

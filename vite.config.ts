@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   base: '/trempel/',
+  build: { chunkSizeWarningLimit: 800 },
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'jsdom',

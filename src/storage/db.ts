@@ -20,6 +20,8 @@ const KEY = 'app';
 let db: IDBPDatabase<Schema> | null = null;
 /** Photos of this visit. Keeps the app usable when storage is missing or full. */
 const memory = new Map<string, Blob>();
+/** Addresses for <img>, one per photo. */
+const urls = new Map<string, string>();
 let onProblem: () => void = () => {};
 
 const open = async () =>
@@ -71,6 +73,7 @@ export const saveData = (data: AppData): Promise<void> => write((d) => d.put('st
 /** Deletes everything, also data of a newer version: the person asked for it. */
 export async function wipeAll(): Promise<void> {
   memory.clear();
+  for (const id of [...urls.keys()]) forgetUrl(id);
   try {
     db ??= await open();
   } catch {
@@ -106,6 +109,7 @@ export async function getPhoto(id: string): Promise<Blob | null> {
 
 export async function deletePhoto(id: string): Promise<void> {
   memory.delete(id);
+  forgetUrl(id);
   await write((d) => d.delete('photos', id));
 }
 
@@ -113,4 +117,20 @@ export async function deletePhotosExcept(keep: ReadonlySet<string>): Promise<voi
   await write(async (d) => {
     for (const id of await d.getAllKeys('photos')) if (!keep.has(id)) await d.delete('photos', id);
   });
+}
+
+function forgetUrl(id: string): void {
+  const url = urls.get(id);
+  if (url) URL.revokeObjectURL(url);
+  urls.delete(id);
+}
+
+/** The address if this photo was already shown, so that pages do not flicker. */
+export const knownPhotoUrl = (id: string): string | null => urls.get(id) ?? null;
+
+export async function loadPhotoUrl(id: string): Promise<string | null> {
+  const photo = await getPhoto(id);
+  if (!photo) return null;
+  if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo));
+  return urls.get(id)!;
 }

@@ -89,14 +89,7 @@ function appData(s: AppState): AppData {
   return { version, people, activePersonId, picks, reactions, thread, result };
 }
 
-const SAVE_DELAY_MS = 300;
-let timer: ReturnType<typeof setTimeout> | undefined;
-
-export async function saveNow(): Promise<void> {
-  clearTimeout(timer);
-  timer = undefined;
-  await saveData(appData(useApp.getState()));
-}
+export const saveNow = (): Promise<void> => saveData(appData(useApp.getState()));
 
 /** Loads the saved data, or the demo people on the first visit, and keeps saving from then on. */
 export async function bootstrap(): Promise<void> {
@@ -108,10 +101,6 @@ export async function bootstrap(): Promise<void> {
   if (storageOk) await deletePhotosExcept(usedPhotos(data));
   await saveNow();
 
-  useApp.subscribe(() => {
-    timer ??= setTimeout(() => void saveNow(), SAVE_DELAY_MS);
-  });
-  window.addEventListener('pagehide', () => {
-    if (timer) void saveNow();
-  });
+  // Saved at once, not after a pause: a phone may close the page right after a tap.
+  useApp.subscribe(() => void saveNow());
 }

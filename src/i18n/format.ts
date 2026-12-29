@@ -14,3 +14,6 @@ export function formatPrice(cents: number, locale: string): string {
 export function formatDate(d: Date, locale: string): string {
   return new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 }
+
+export const formatTemperature = (celsius: number, locale: string): string =>
+  new Intl.NumberFormat(intlLocale(locale), { style: 'unit', unit: 'celsius' }).format(celsius);
