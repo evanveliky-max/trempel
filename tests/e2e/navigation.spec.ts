@@ -49,8 +49,8 @@ test('the bottom bar stays while the page scrolls, and Back finds the place agai
   const top = async () => (await page.getByRole('banner').boundingBox())!.y;
   const nav = page.getByRole('navigation');
   const scroll = async () => {
-    await page.mouse.move(195, 250);
-    await page.mouse.wheel(0, 120);
+    // Not with the wheel: WebKit for phones has none.
+    await page.getByRole('main').evaluate((main) => (main.parentElement!.parentElement!.scrollTop = 120));
     await expect.poll(top).toBe(-120);
   };
   await expect(page.getByRole('button', { name: 'Save my card' })).toBeEnabled();
