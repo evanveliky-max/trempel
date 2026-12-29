@@ -32,7 +32,10 @@ export function DataTab() {
             void useApp
               .getState()
               .wipe()
-              .then(() => showToast(t('deleted')));
+              .then(
+                () => showToast(t('deleted')),
+                () => showToast(t('notDeleted')),
+              );
           }}
         />
       )}

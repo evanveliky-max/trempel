@@ -26,5 +26,6 @@
   "picked_other": "{{count}} clothes picked",
   "bringBack": "Bring everything back",
   "replaces": "This replaces what is on this phone now, chats too.",
-  "isBack": "Everything is back"
+  "isBack": "Everything is back",
+  "notRestored": "The card couldn’t be restored. Nothing was changed."
 }

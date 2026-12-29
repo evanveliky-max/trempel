@@ -14,6 +14,7 @@ export function NewPersonPage() {
   const back = useBack('/profile');
   const [person, setPerson] = useState<Omit<Person, 'id'>>({ name: '', relationship: '', style: EMPTY_STYLE, photoId: null });
   const [nameMissing, setNameMissing] = useState(false);
+  const [readingPhoto, setReadingPhoto] = useState(false);
   const name = useRef<HTMLInputElement>(null);
   const saved = useRef(false);
 
@@ -39,7 +40,7 @@ export function NewPersonPage() {
     <Shell
       header={<PageHeader title={t('common:title.newPerson')} back="/profile" />}
       bar={
-        <Button look="primary" onClick={save}>
+        <Button look="primary" disabled={readingPhoto} onClick={save}>
           {t('save')}
         </Button>
       }
@@ -49,6 +50,7 @@ export function NewPersonPage() {
         onChange={(change) => setPerson((p) => ({ ...p, ...change }))}
         nameMissing={nameMissing}
         nameRef={name}
+        onReadingPhoto={setReadingPhoto}
         onName={(next) => {
           setPerson((p) => ({ ...p, name: next }));
           if (next) setNameMissing(false);

@@ -37,3 +37,5 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | My data | After saving the button says "Card saved", after the share menu "Done", not "Saved to your photos" | A site cannot know where the picture went |
 | My data | A line says how many of the oldest likes had no room on the card | A code has a limit, nothing may be lost in silence |
 | Restore | "Style" for a person without a photo, and a line that everything on this phone will be replaced | Not in the design; the person must know before the tap |
+| Person, Try-on | The upload button says "Reading the photo" while it is read, a new person cannot be saved then | Not in the design; the photo would be lost |
+| All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |

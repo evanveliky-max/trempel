@@ -18,10 +18,11 @@ interface Props {
   /** The text of the name field, also when it is empty and not saved. */
   onName(name: string): void;
   nameRef?: Ref<HTMLInputElement>;
+  onReadingPhoto?(reading: boolean): void;
 }
 
 /** Photo, name, style and weather of a person. */
-export function PersonForm({ person, onChange, nameMissing, onName, nameRef }: Props) {
+export function PersonForm({ person, onChange, nameMissing, onName, nameRef, onReadingPhoto }: Props) {
   const { t } = useTranslation(['profile', 'common', 'tryOn']);
   const { t: common } = useTranslation();
   const isYou = person.id === YOU_ID;
@@ -41,6 +42,7 @@ export function PersonForm({ person, onChange, nameMissing, onName, nameRef }: P
         // As in the design: you see yourself whole, the others closer.
         figureHeight={isYou ? 150 : 462}
         onChange={(photoId) => onChange({ photoId })}
+        onReading={onReadingPhoto}
       />
       {!isYou && (
         <Section>

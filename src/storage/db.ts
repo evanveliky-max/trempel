@@ -1,10 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { appDataSchema, DATA_VERSION, type AppData } from '../state/appData';
+import { DATA_VERSION, readAppData, type AppData } from '../state/appData';
 
 interface Schema extends DBSchema {
   state: { key: string; value: unknown };
   // Bytes instead of a Blob: some browsers lose Blobs in IndexedDB.
-  photos: { key: string; value: { type: string; bytes: ArrayBuffer } };
+  photos: { key: string; value: { type: string; bytes: ArrayBuffer; savedAt?: number } };
 }
 
 export type Opened =
@@ -14,48 +14,98 @@ export type Opened =
   /** No storage here, or it holds data of a newer app version. Nothing is written then. */
   | { kind: 'unavailable' };
 
+/** What the rest of the app hears about the storage. */
+export interface Listener {
+  /** false: changes are not saved. true: they are again. */
+  onSaving(ok: boolean): void;
+  /** Another tab has saved something. */
+  onOtherTab(data: AppData): void;
+}
+
 const NAME = 'trempel';
 const KEY = 'app';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-let db: IDBPDatabase<Schema> | null = null;
+/** Who saved the state last. */
+interface Stamp {
+  tab: string;
+  id: string;
+}
+const stampOf = (raw: unknown) => (raw as { savedBy?: Stamp } | undefined)?.savedBy;
+
+const tab = crypto.randomUUID();
+/** The last save of another tab that is shown here. */
+let seen: string | undefined;
+let channel: BroadcastChannel | null = null;
+
+/** Nothing is saved: there is no storage, or it belongs to a newer version. */
+let off = true;
+let connection: Promise<IDBPDatabase<Schema>> | null = null;
 /** Photos of this visit. Keeps the app usable when storage is missing or full. */
 const memory = new Map<string, Blob>();
 /** Addresses for <img>, one per photo. */
 const urls = new Map<string, string>();
-let onProblem: () => void = () => {};
+let listener: Listener = { onSaving: () => {}, onOtherTab: () => {} };
 
-const open = async () =>
-  openDB<Schema>(NAME, 1, {
+function connect(): Promise<IDBPDatabase<Schema>> {
+  const mine = openDB<Schema>(NAME, 1, {
     upgrade(d) {
       d.createObjectStore('state');
       d.createObjectStore('photos');
     },
+    // A newer version of the app in another tab needs the database for itself.
+    blocking: () => disconnect(mine),
+    terminated: () => disconnect(mine),
   });
+  return mine;
+}
+function disconnect(which: typeof connection): void {
+  if (connection === which) connection = null;
+  which?.then(
+    (d) => d.close(),
+    () => {},
+  );
+}
 
-/** Runs a write. A failure never breaks the app: it only reports that saving does not work. */
-async function write(fn: (d: IDBPDatabase<Schema>) => Promise<unknown>): Promise<void> {
-  if (!db) return;
+/** Works with the database. A phone may drop the connection of an app in the background, so it is opened again once. */
+async function run<T>(fn: (d: IDBPDatabase<Schema>) => Promise<T>): Promise<T> {
+  const first = (connection ??= connect());
   try {
-    await fn(db);
+    return await fn(await first);
   } catch (e) {
-    console.warn('Saving failed', e);
-    onProblem();
+    console.warn('The database is opened again', e);
+    disconnect(first);
+    const second = (connection ??= connect());
+    try {
+      return await fn(await second);
+    } catch (again) {
+      disconnect(second);
+      throw again;
+    }
   }
 }
 
-export async function openStorage(problem: () => void): Promise<Opened> {
-  onProblem = problem;
+/** Runs a write. A failure never breaks the app: the listener hears that saving does not work. */
+async function write(fn: (d: IDBPDatabase<Schema>) => Promise<unknown>): Promise<boolean> {
+  if (off) return true;
   try {
-    db = await open();
-    const raw = await db.get('state', KEY);
-    if (raw === undefined) return { kind: 'empty' };
-    const version = (raw as { version?: unknown } | null)?.version;
-    if (typeof version === 'number' && version > DATA_VERSION) {
-      closeStorage();
-      return { kind: 'unavailable' };
-    }
-    const parsed = appDataSchema.safeParse(raw);
-    return parsed.success ? { kind: 'data', data: parsed.data } : { kind: 'broken' };
+    await run(fn);
+    listener.onSaving(true);
+    return true;
+  } catch (e) {
+    console.warn('Saving failed', e);
+    listener.onSaving(false);
+    return false;
+  }
+}
+
+export async function openStorage(events: Listener): Promise<Opened> {
+  listener = events;
+  try {
+    const raw = await run((d) => d.get('state', KEY));
+    off = false;
+    listenToTabs();
+    return understand(raw);
   } catch (e) {
     console.warn('Storage is not available', e);
     closeStorage();
@@ -63,60 +113,156 @@ export async function openStorage(problem: () => void): Promise<Opened> {
   }
 }
 
-export function closeStorage(): void {
-  db?.close();
-  db = null;
-}
-
-export const saveData = (data: AppData): Promise<void> => write((d) => d.put('state', data, KEY));
-
-/** Deletes everything, also data of a newer version: the person asked for it. */
-export async function wipeAll(): Promise<void> {
-  memory.clear();
-  for (const id of [...urls.keys()]) forgetUrl(id);
-  try {
-    db ??= await open();
-  } catch {
-    return;
+function understand(raw: unknown): Opened {
+  if (raw === undefined) return { kind: 'empty' };
+  const version = (raw as { version?: unknown } | null)?.version;
+  if (typeof version === 'number' && version > DATA_VERSION) {
+    closeStorage();
+    return { kind: 'unavailable' };
   }
-  await write(async (d) => {
-    const tx = d.transaction(['state', 'photos'], 'readwrite');
-    await Promise.all([tx.objectStore('state').clear(), tx.objectStore('photos').clear(), tx.done]);
-  });
+  seen = stampOf(raw)?.id;
+  const data = readAppData(raw);
+  return data ? { kind: 'data', data } : { kind: 'broken' };
 }
 
+export function closeStorage(): void {
+  off = true;
+  disconnect(connection);
+  channel?.close();
+  channel = null;
+  document.removeEventListener('visibilitychange', onVisible);
+}
+
+function listenToTabs(): void {
+  if (typeof BroadcastChannel === 'undefined') return;
+  channel = new BroadcastChannel(NAME);
+  channel.onmessage = () => void lookAtOtherTab();
+  // A sleeping page may have missed the message.
+  document.addEventListener('visibilitychange', onVisible);
+}
+const onVisible = () => {
+  if (document.visibilityState === 'visible') void lookAtOtherTab();
+};
+
+const isFromOtherTab = (raw: unknown) => {
+  const stamp = stampOf(raw);
+  return !!stamp && stamp.tab !== tab && stamp.id !== seen;
+};
+
+/** Takes over what another tab has saved. */
+async function lookAtOtherTab(): Promise<void> {
+  if (off) return;
+  try {
+    const raw = await run((d) => d.get('state', KEY));
+    if (!isFromOtherTab(raw)) return;
+    const found = understand(raw);
+    if (found.kind === 'data') listener.onOtherTab(found.data);
+    if (found.kind === 'unavailable') listener.onSaving(false);
+  } catch (e) {
+    console.warn('The other tab could not be read', e);
+  }
+}
+
+/** Returns false if nothing was saved: it failed, or another tab was first and its data is shown now. */
+export async function saveData(data: AppData, { replace = false } = {}): Promise<boolean> {
+  let late = false;
+  const ok = await write(async (d) => {
+    const tx = d.transaction('state', 'readwrite');
+    late = !replace && isFromOtherTab(await tx.store.get(KEY));
+    await Promise.all([late || tx.store.put(stamped(data), KEY), tx.done]);
+  });
+  if (late) await lookAtOtherTab();
+  else if (ok) channel?.postMessage('saved');
+  return ok && !late;
+}
+const stamped = (data: AppData): AppData & { savedBy: Stamp } => ({ ...data, savedBy: { tab, id: crypto.randomUUID() } });
+
+/** Deletes everything, also data of a newer version: the person asked for it. Returns false if it did not work. */
+export async function wipeAll(data: AppData): Promise<boolean> {
+  if (off) {
+    try {
+      await run((d) => d.count('state'));
+      off = false;
+      listenToTabs();
+    } catch {
+      forgetPhotos([...memory.keys()]);
+      return true; // no storage, nothing to delete
+    }
+  }
+  const ok = await write(async (d) => {
+    const tx = d.transaction(['state', 'photos'], 'readwrite');
+    await Promise.all([tx.objectStore('photos').clear(), tx.objectStore('state').put(stamped(data), KEY), tx.done]);
+  });
+  if (!ok) return false;
+  forgetPhotos([...memory.keys()]);
+  channel?.postMessage('saved');
+  return true;
+}
+
+/** Keeps a photo. If there is no room, it lives until the tab is closed: enough for a try-on. */
 export async function putPhoto(photo: Blob): Promise<string> {
   const id = crypto.randomUUID();
+  await store(id, photo);
   memory.set(id, photo);
-  const bytes = await photo.arrayBuffer();
-  await write((d) => d.put('photos', { type: photo.type, bytes }, id));
   return id;
 }
 
+/** Saves a photo that takes the place of another. Fails when there is no room, so that the old one is not given up. */
+export async function savePhoto(photo: Blob): Promise<string> {
+  const id = crypto.randomUUID();
+  if (!(await store(id, photo))) throw new Error('No room for the photo');
+  memory.set(id, photo);
+  return id;
+}
+
+async function store(id: string, photo: Blob): Promise<boolean> {
+  const bytes = await photo.arrayBuffer();
+  return write((d) => d.put('photos', { type: photo.type, bytes, savedAt: Date.now() }, id));
+}
+
+/** null: there is no such photo. Fails when the storage cannot be read. */
 export async function getPhoto(id: string): Promise<Blob | null> {
-  const seen = memory.get(id);
-  if (seen) return seen;
+  const known = memory.get(id);
+  if (known || off) return known ?? null;
+  const row = await run((d) => d.get('photos', id));
+  if (!row) return null;
+  const photo = new Blob([row.bytes], { type: row.type });
+  memory.set(id, photo);
+  return photo;
+}
+
+/** null: they cannot be read now. */
+export async function savedPhotoIds(): Promise<Set<string> | null> {
+  if (off) return null;
   try {
-    const row = await db?.get('photos', id);
-    if (!row) return null;
-    const photo = new Blob([row.bytes], { type: row.type });
-    memory.set(id, photo);
-    return photo;
+    return new Set(await run((d) => d.getAllKeys('photos')));
   } catch {
     return null;
   }
 }
 
 export async function deletePhoto(id: string): Promise<void> {
-  memory.delete(id);
-  forgetUrl(id);
+  forgetPhotos([id]);
   await write((d) => d.delete('photos', id));
 }
 
-export async function deletePhotosExcept(keep: ReadonlySet<string>): Promise<void> {
+/** Deletes photos that belong to nobody. New ones stay: another tab may be about to save them. */
+export async function deleteOldPhotosExcept(keep: ReadonlySet<string>): Promise<void> {
   await write(async (d) => {
-    for (const id of await d.getAllKeys('photos')) if (!keep.has(id)) await d.delete('photos', id);
+    for (const id of await d.getAllKeys('photos')) {
+      if (keep.has(id)) continue;
+      const row = await d.get('photos', id);
+      if ((row?.savedAt ?? 0) < Date.now() - DAY_MS) await d.delete('photos', id);
+    }
   });
+}
+
+/** Frees the memory. The photos stay in the storage. */
+export function forgetPhotos(ids: string[]): void {
+  for (const id of ids) {
+    memory.delete(id);
+    forgetUrl(id);
+  }
 }
 
 function forgetUrl(id: string): void {
@@ -129,7 +275,7 @@ function forgetUrl(id: string): void {
 export const knownPhotoUrl = (id: string): string | null => urls.get(id) ?? null;
 
 export async function loadPhotoUrl(id: string): Promise<string | null> {
-  const photo = await getPhoto(id);
+  const photo = await getPhoto(id).catch(() => null);
   if (!photo) return null;
   if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo));
   return urls.get(id)!;

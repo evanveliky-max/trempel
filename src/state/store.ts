@@ -3,8 +3,8 @@ import { MAX_PEOPLE, YOU_ID } from '../domain/people';
 import { MAX_PICKS, togglePick } from '../domain/picks';
 import { toggleReaction } from '../domain/reactions';
 import type { Person, Reaction } from '../domain/types';
-import { deletePhoto, deletePhotosExcept, openStorage, saveData, wipeAll } from '../storage/db';
-import { withoutRunningWork, type AppData, type Thread, type TryOnResult } from './appData';
+import { deleteOldPhotosExcept, deletePhoto, forgetPhotos, openStorage, savedPhotoIds, saveData, wipeAll } from '../storage/db';
+import { withoutLostPhotos, withoutRunningWork, type AppData, type Thread, type TryOnResult } from './appData';
 import { demoData, emptyData } from './demo';
 
 interface AppState extends AppData {
@@ -26,7 +26,9 @@ interface AppState extends AppData {
   setResult(result: TryOnResult | null): void;
   /** Deletes a photo unless something still shows it. */
   dropPhoto(id: string): void;
+  /** Fails if the data is still there. */
   wipe(): Promise<void>;
+  /** Fails, and changes nothing, if the new data cannot be saved. */
   replaceAll(data: AppData): Promise<void>;
 }
 
@@ -36,12 +38,15 @@ const usedPhotos = (d: AppData): Set<string> =>
 let previousPicks: string[] = [];
 
 export const useApp = create<AppState>()((set, get) => {
-  /** Changes the state, then deletes the photos that this change left without an owner. */
+  const deleteUnused = async (before: Set<string>) => {
+    const after = usedPhotos(get());
+    await Promise.all([...before].filter((id) => !after.has(id)).map(deletePhoto));
+  };
+  /** Changes the state. The photos that this left without an owner are deleted only once the change is saved. */
   const setAndTidy = async (change: Partial<AppData>) => {
     const before = usedPhotos(get());
     set(change);
-    const after = usedPhotos(get());
-    await Promise.all([...before].filter((id) => !after.has(id)).map(deletePhoto));
+    if (await saveNow()) await deleteUnused(before);
   };
 
   return {
@@ -83,15 +88,17 @@ export const useApp = create<AppState>()((set, get) => {
       if (!usedPhotos(get()).has(id)) void deletePhoto(id);
     },
     wipe: async () => {
-      await wipeAll();
+      const data = emptyData();
+      if (!(await wipeAll(data))) throw new Error('The data could not be deleted');
       previousPicks = [];
-      set(emptyData());
-      await saveNow();
+      show(data);
     },
     replaceAll: async (data) => {
+      if (!(await saveData(data, { replace: true }))) throw new Error('The data could not be saved');
+      const before = usedPhotos(get());
       previousPicks = [];
-      await setAndTidy(withoutRunningWork(data));
-      await saveNow();
+      show(data);
+      await deleteUnused(before);
     },
   };
 });
@@ -101,18 +108,42 @@ function appData(s: AppState): AppData {
   return { version, people, activePersonId, picks, reactions, thread, result };
 }
 
-export const saveNow = (): Promise<void> => saveData(appData(useApp.getState()));
+export const saveNow = (): Promise<boolean> => saveData(appData(useApp.getState()));
+
+let showing = false;
+/** Shows data that is already saved. */
+function show(data: AppData): void {
+  showing = true;
+  useApp.setState(data);
+  showing = false;
+}
 
 /** Loads the saved data, or the demo people on the first visit, and keeps saving from then on. */
 export async function bootstrap(): Promise<void> {
-  const opened = await openStorage(() => useApp.setState({ storageOk: false }));
-  const storageOk = opened.kind !== 'unavailable';
-  if (opened.kind === 'broken') await wipeAll();
-  const data = opened.kind === 'data' ? withoutRunningWork(opened.data) : await demoData();
-  useApp.setState({ ...data, storageOk });
-  if (storageOk) await deletePhotosExcept(usedPhotos(data));
-  await saveNow();
+  const opened = await openStorage({
+    onSaving: (ok) => {
+      if (useApp.getState().storageOk !== ok) useApp.setState({ storageOk: ok });
+    },
+    onOtherTab: (data) => {
+      const before = usedPhotos(useApp.getState());
+      show(data);
+      const after = usedPhotos(data);
+      forgetPhotos([...before].filter((id) => !after.has(id)));
+    },
+  });
+  useApp.setState({ storageOk: opened.kind !== 'unavailable' });
+  if (opened.kind === 'data') {
+    const saved = await savedPhotoIds();
+    show(withoutRunningWork(saved ? withoutLostPhotos(opened.data, saved) : opened.data));
+  } else {
+    show(await demoData());
+    await saveNow();
+  }
+  await deleteOldPhotosExcept(usedPhotos(useApp.getState()));
 
   // Saved at once, not after a pause: a phone may close the page right after a tap.
-  useApp.subscribe(() => void saveNow());
+  useApp.subscribe((now, before) => {
+    const [a, b] = [appData(now), appData(before)];
+    if (!showing && (Object.keys(a) as (keyof AppData)[]).some((k) => a[k] !== b[k])) void saveNow();
+  });
 }

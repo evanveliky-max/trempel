@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, redirect, ScrollRestoration, type RouteObject } from 'react-router';
+import { Outlet, redirect, replace, ScrollRestoration, type RouteObject } from 'react-router';
 import { foundCard } from '../card/found';
 import { MAX_PEOPLE } from '../domain/people';
 import { CardPage } from '../pages/card';
@@ -20,9 +20,15 @@ import { useApp } from '../state/store';
 import { showToast, Toaster } from '../ui/Toast';
 import { ErrorPage } from './ErrorPage';
 
+/** Whether a page is already shown. */
+let started = false;
+
 function Root() {
   const { t } = useTranslation();
   const storageOk = useApp((s) => s.storageOk);
+  useEffect(() => {
+    started = true;
+  }, []);
   useEffect(() => {
     if (!storageOk) showToast(t('notSaved'));
   }, [storageOk, t]);
@@ -35,11 +41,14 @@ function Root() {
   );
 }
 
+/** The first address of a visit is replaced: otherwise Back would lead to it, and from there here again. */
+const leadTo = (path: string) => (started ? redirect(path) : replace(path));
+
 /** Lets the page open only with the data it needs, otherwise leads to the nearest page that works. */
 const needs =
   (ready: (state: AppData, id: string | undefined) => boolean, otherwise: string): RouteObject['loader'] =>
   ({ params }) =>
-    ready(useApp.getState(), params.id) ? null : redirect(otherwise);
+    ready(useApp.getState(), params.id) ? null : leadTo(otherwise);
 
 export const routes: RouteObject[] = [
   {
@@ -64,7 +73,7 @@ export const routes: RouteObject[] = [
       { path: '/profile/:id', element: <PersonPage />, loader: needs((s, id) => s.people.some((p) => p.id === id), '/profile') },
       { path: '/card', element: <CardPage /> },
       { path: '/restore', element: <RestorePage />, loader: needs(() => !!foundCard(), '/profile?tab=data') },
-      { path: '*', loader: () => redirect('/') },
+      { path: '*', loader: () => leadTo('/') },
     ],
   },
 ];

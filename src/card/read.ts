@@ -8,6 +8,8 @@ import { CARD_SIZE, contain, photoSlots, QR, type Rect } from './layout';
 /** A code on a small picture is read better when it is enlarged, on a huge one when it is made smaller. */
 const WIDTHS = [1485, 990];
 const MAX_WIDTH = 2000;
+/** More takes seconds on a phone, and an iPhone has a limit for a canvas. */
+const MAX_PIXELS = 4_000_000;
 /** About 3 degrees. The reader itself is wrong by up to 1. */
 const MAX_SLANT = 0.05;
 
@@ -42,7 +44,8 @@ export async function readCard(file: File): Promise<FoundCard> {
 async function findCode(image: HTMLImageElement): Promise<{ code: QRCode; scale: number }> {
   const { default: jsQR } = await import('jsqr'); // large, and rarely needed
   const { naturalWidth: w, naturalHeight: h } = image;
-  for (const width of new Set([Math.min(w, MAX_WIDTH), ...WIDTHS])) {
+  const widest = Math.sqrt((MAX_PIXELS * w) / h);
+  for (const width of new Set([Math.min(w, MAX_WIDTH), ...WIDTHS].map((x) => Math.floor(Math.min(x, widest))))) {
     const scale = width / w;
     const { canvas, ctx } = newCanvas(width, h * scale);
     ctx.fillStyle = '#ffffff';

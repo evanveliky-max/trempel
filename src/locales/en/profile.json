@@ -54,5 +54,6 @@
   "deleteText": "This removes your people, photos, chats and outfits. A saved card brings back everything except chats.",
   "keepData": "Keep my data",
   "delete": "Delete",
-  "deleted": "Everything is deleted"
+  "deleted": "Everything is deleted",
+  "notDeleted": "Your data couldn’t be deleted. Try again."
 }

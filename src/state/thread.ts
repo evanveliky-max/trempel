@@ -1,10 +1,10 @@
 import type { StylistEvent } from '../api/contract';
 import { sameIds } from '../domain/picks';
 import type { Outfit, Product } from '../domain/types';
-import type { Message, StepState, Thread } from './appData';
+import { failed, type Message, type StepState, type Thread, type WorkMessage } from './appData';
 import { useApp } from './store';
 
-export type WorkMessage = Extract<Message, { kind: 'work' }>;
+export type { WorkMessage };
 export type OutfitMessage = Extract<Message, { kind: 'outfit' }>;
 
 /*
@@ -52,9 +52,7 @@ export function withEvent(thread: Thread, workId: string, event: StylistEvent): 
   return changeWork(thread, workId, (w) => ({ steps: w.steps.map((s) => (s.step === step ? { step, status, detail, swatches } : s)) }));
 }
 
-/** Steps that were not finished wait again, nothing keeps turning. */
-export const withFailure = (thread: Thread, workId: string): Thread =>
-  changeWork(thread, workId, (w) => ({ status: 'failed', steps: w.steps.map((s) => (s.status === 'active' ? { ...s, status: 'waiting' } : s)) }));
+export const withFailure = (thread: Thread, workId: string): Thread => changeWork(thread, workId, failed);
 
 export const withProduct = (thread: Thread, messageId: string, old: string, product: Product): Thread => ({
   messages: thread.messages.map((m) =>
@@ -67,6 +65,7 @@ export const withProduct = (thread: Thread, messageId: string, old: string, prod
 /** Opens a conversation about these clothes. If the last one is already about them, it goes on. */
 export function startThreadFromProducts(products: Product[]): void {
   const { thread, setThread } = useApp.getState();
+  if (products.length === 0) return; // the shop has none of them any more
   const ids = (list: Product[]) => list.map((p) => p.id);
   if (sameIds(ids(currentOutfit(thread)?.products ?? []), ids(products))) return;
   const outfit: Outfit = { id: newId(), title: products.map((p) => p.name).join(', '), note: null, audience: null, products, figure: null };

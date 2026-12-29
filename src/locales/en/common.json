@@ -43,5 +43,7 @@
   "picksReplaced": "Your picks were replaced",
   "undo": "Undo",
   "actions": "Actions",
-  "notSaved": "Your changes won’t be saved in this browser."
+  "notSaved": "Your changes won’t be saved in this browser.",
+  "photoNotSaved": "The photo couldn’t be saved. Nothing was changed.",
+  "readingPhoto": "Reading the photo"
 }

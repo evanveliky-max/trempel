@@ -13,7 +13,8 @@ export async function saveCard(png: Blob, day: string): Promise<'shared' | 'down
       await navigator.share({ files: [file] });
       return 'shared';
     } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
+      // Closed by the person, or a second tap while the menu is open.
+      if (e instanceof DOMException && ['AbortError', 'InvalidStateError'].includes(e.name)) return 'cancelled';
       console.warn('Sharing failed', e);
     }
   }

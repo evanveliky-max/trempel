@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PersonPhoto } from '../app/PersonPhoto';
 import { usePhotoUrl } from '../app/usePhotoUrl';
-import { putPhoto } from '../storage/db';
+import { savePhoto } from '../storage/db';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
+import { showToast } from '../ui/Toast';
 import { usePhotoFile } from './usePhotoFile';
 
 interface Props {
@@ -17,12 +19,21 @@ interface Props {
   figureHeight?: number;
   /** Gets the id of the new photo. Who keeps it also deletes the old one. */
   onChange(photoId: string): void;
+  /** Whether a chosen photo is still being read. */
+  onReading?(reading: boolean): void;
 }
 
-export function PhotoBlock({ photoId, title, alt = title, small = false, figureHeight = 150, onChange }: Props) {
-  const { t } = useTranslation('tryOn');
+export function PhotoBlock({ photoId, title, alt = title, small = false, figureHeight = 150, onChange, onReading }: Props) {
+  const { t } = useTranslation(['tryOn', 'common']);
   const url = usePhotoUrl(photoId);
-  const { field, choose } = usePhotoFile((photo) => void putPhoto(photo).then(onChange));
+  const { field, choose, reading } = usePhotoFile(async (photo) => {
+    try {
+      onChange(await savePhoto(photo));
+    } catch {
+      showToast(t('common:photoNotSaved')); // the old photo is still there
+    }
+  });
+  useEffect(() => onReading?.(reading), [reading, onReading]);
   return (
     <section className={`grid items-center gap-4 ${small ? 'grid-cols-[minmax(90px,116px)_minmax(min-content,1fr)]' : 'grid-cols-[minmax(90px,132px)_minmax(min-content,1fr)]'}`}>
       <div
@@ -39,8 +50,8 @@ export function PhotoBlock({ photoId, title, alt = title, small = false, figureH
         <p className="text-base/[22px] text-[#d4d4d8]">{t('photoUse')}</p>
         {field}
         <Button onClick={choose} className={small ? 'h-12!' : 'mt-1'}>
-          <Icon name="upload" size={20} />
-          {t(photoId ? 'change' : 'upload')}
+          <Icon name={reading ? 'spinner' : 'upload'} size={20} className={reading ? 'motion-safe:animate-spin' : undefined} />
+          {reading ? t('common:readingPhoto') : t(photoId ? 'change' : 'upload')}
         </Button>
       </div>
     </section>

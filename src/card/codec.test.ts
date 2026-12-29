@@ -89,3 +89,21 @@ test('a card with impossible data is refused', async () => {
     await expect(decodeCard(text), JSON.stringify(data).slice(0, 200)).rejects.toMatchObject({ code: 'damaged' });
   }
 });
+
+test('the text of a card saved on 29 Dec 2026 can still be read', async () => {
+  // Never replace this text: people have such cards in their photos.
+  const saved =
+    'TRM1.Tc5BTgMxDADAr1S-4lTdhBT4ABfUF0Q5uGyqjZR1UJLtspz4AIfekXpE3PoAHrFv4AV9Aor2gmRZtiyPbUBu5FY0UsgHQGMAsMYYe8eA0NwLdQsoNBrIHMcJLG7Wd9qigflzvsw_82V1PZ--f98_rufTFyA8Uu_D9M_Q-gZQNmigG3rf1onndpH0VlVqR6--98ET0-opci7ExXN8qVzyjusS8QTIQwhLMhabtVLKWpRo4OBcK54jFcClbpPLGSrOdJzEPtCbS_V254sTReTOp7L84kRJccguZUDYpziyCJEOtbf2Dw';
+  expect(await decodeCard(saved)).toEqual({
+    date: '2026-12-29',
+    people: [
+      { name: '', relationship: '', style: { shoppingFor: 'women', ageGroup: '18-34', temperatureC: -5, conditions: ['snowy'] } },
+      { name: 'Мама 👩‍👧', relationship: 'Family', style: { shoppingFor: 'women', ageGroup: '55+', temperatureC: 21, conditions: ['humid', 'windy'] } },
+      { name: 'Maximiliana Konstantinop', relationship: 'Friend', style: { shoppingFor: 'any', ageGroup: null, temperatureC: null, conditions: [] } },
+    ],
+    photo: [{ ratio: 0.75 }, { ratio: 0.563 }, { ratio: 1.333 }],
+    activeIndex: 2,
+    likedIds: ['feed-coat', 'feed-dress'],
+    picks: ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'],
+  });
+});

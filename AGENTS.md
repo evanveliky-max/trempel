@@ -42,11 +42,21 @@ There is none yet. `src/api/contract.ts` says what the app needs, `src/api/stub`
 - Safari may delete what a site saved after 7 days of use without a visit to it. An app on the Home Screen is said to be spared, and it has its own storage, apart from Safari. Source: search results about webkit.org/tracking-prevention and WebKit bugs 209501 and 237350, read on 29 Dec 2026. The pages themselves could not be opened from the sandbox, so check them before promising anything to people.
 - `public/icons/*.png` are made from `public/icons/icon.svg`. Change all of them together.
 
+## Saved data
+
+`src/storage/db.ts` is the only place that touches IndexedDB. Rules that keep people and photos safe, each with a test in `store.test.ts` or `safety.spec.ts`:
+
+- A failed write opens the database again once. If it still fails, the app says so and goes on.
+- Every save carries a stamp of its tab. A tab that is behind does not write, it shows what the other one saved.
+- A new photo is saved before the old one is given up, and an old one is deleted only after the new state is saved.
+- Saved data is read part by part: an unreadable part is dropped, the people stay.
+- A photo without an owner is deleted at start only when it is older than a day: another tab may be about to use it.
+
 ## The card
 
 One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR code, photos as pixels. There is no other copy.
 
-- `codec.ts` makes the text of the code, `layout.ts` the places, `render.ts` draws, `read.ts` finds the code and cuts the photos out. Cards that people already saved must stay readable: if `layout.ts` or the text changes, raise the version `TRM1` and keep reading the old one.
+- `codec.ts` makes the text of the code, `layout.ts` the places, `render.ts` draws, `read.ts` finds the code and cuts the photos out. Cards that people already saved must stay readable: if `layout.ts` or the text changes, raise the version `TRM1` and keep reading the old one. `tests/fixtures/cards` holds cards saved on 29 Dec 2026. If `old-cards.spec.ts` fails, the change is wrong, not the files: never make them anew.
 - The code holds at most 997 characters while there are likes to drop, the oldest go first.
 - Chats are not on the card.
 - Photos are cut out as upright rectangles. An earlier version with `DOMMatrix` cut each photo at another angle, only in WebKit; the reason was not found. After a change here look at the WebKit job in CI, not only at Chromium.

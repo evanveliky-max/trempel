@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { MAX_PEOPLE, YOU_ID } from '../domain/people';
+import { EMPTY_STYLE, MAX_PEOPLE, YOU_ID } from '../domain/people';
 import { MAX_PICKS } from '../domain/picks';
-import { outfitSchema, personSchema, reactionSchema } from '../domain/schemas';
+import { outfitSchema, personFields, reactionSchema, styleFields } from '../domain/schemas';
 import type { Outfit, Person, Reaction } from '../domain/types';
 
 export type StepNumber = 1 | 2 | 3 | 4;
@@ -15,6 +15,7 @@ export type Message =
   | { id: string; kind: 'user'; text: string }
   | { id: string; kind: 'work'; steps: StepState[]; status: 'running' | 'done' | 'failed' }
   | { id: string; kind: 'outfit'; outfit: Outfit };
+export type WorkMessage = Extract<Message, { kind: 'work' }>;
 export interface Thread {
   messages: Message[];
 }
@@ -56,29 +57,77 @@ const messageSchema = z.discriminatedUnion('kind', [
   z.object({ id: z.string(), kind: z.literal('outfit'), outfit: outfitSchema }),
 ]);
 
-export const appDataSchema: z.ZodType<AppData> = z
-  .object({
-    version: z.literal(DATA_VERSION),
-    people: z.array(personSchema).min(1).max(MAX_PEOPLE),
-    activePersonId: z.string(),
-    picks: z.array(z.string()).max(MAX_PICKS),
-    reactions: z.record(z.string(), reactionSchema),
-    thread: z.object({ messages: z.array(messageSchema) }).nullable(),
-    result: z
-      .object({
-        beforeId: z.string(),
-        imageId: z.string(),
-        productIds: z.array(z.string()),
-        personId: z.string().nullable(),
-        fromChat: z.boolean(),
-      })
-      .nullable(),
-  })
-  .refine((d) => d.people[0]!.id === YOU_ID && d.people.some((p) => p.id === d.activePersonId));
+const threadSchema: z.ZodType<Thread> = z.object({ messages: z.array(messageSchema) });
+const resultSchema: z.ZodType<TryOnResult> = z.object({
+  beforeId: z.string(),
+  imageId: z.string(),
+  productIds: z.array(z.string()),
+  personId: z.string().nullable(),
+  fromChat: z.boolean(),
+});
+
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const valid = <T>(schema: z.ZodType<T>, value: unknown): T[] => {
+  const parsed = schema.safeParse(value);
+  return parsed.success ? [parsed.data] : [];
+};
+
+/** Only the id, the name and the photo are needed. An unknown value of the rest is dropped. */
+const savedPersonSchema: z.ZodType<Person> = z.object({
+  id: personFields.id,
+  name: personFields.name,
+  photoId: personFields.photoId,
+  relationship: personFields.relationship.catch(''),
+  style: z
+    .object({
+      shoppingFor: styleFields.shoppingFor.catch(null),
+      ageGroup: styleFields.ageGroup.catch(null),
+      temperatureC: styleFields.temperatureC.catch(null),
+      conditions: z.array(z.unknown()).transform((all) => all.flatMap((c) => valid(styleFields.conditions.element, c))),
+    })
+    .catch(EMPTY_STYLE),
+});
+
+/** Reads saved data part by part: one bad part must not cost the people and their photos. null: no people in it. */
+export function readAppData(raw: unknown): AppData | null {
+  const d = (raw ?? {}) as Partial<Record<keyof AppData, unknown>>;
+  const found = list(d.people).flatMap((p) => valid(savedPersonSchema, p));
+  const you = found.find((p) => p.id === YOU_ID);
+  if (d.version !== DATA_VERSION || !you) return null;
+  const people = [you, ...found.filter((p) => p.id !== YOU_ID)].slice(0, MAX_PEOPLE);
+  return {
+    version: DATA_VERSION,
+    people,
+    activePersonId: people.find((p) => p.id === d.activePersonId)?.id ?? YOU_ID,
+    picks: list(d.picks)
+      .flatMap((id) => valid(z.string(), id))
+      .slice(0, MAX_PICKS),
+    reactions: Object.fromEntries(Object.entries(d.reactions ?? {}).flatMap(([id, r]) => valid(reactionSchema, r).map((ok) => [id, ok]))),
+    thread: valid(threadSchema, d.thread)[0] ?? null,
+    result: valid(resultSchema, d.result)[0] ?? null,
+  };
+}
+
+/** Photos may be lost. Then the person has none and can get a new one. */
+export function withoutLostPhotos(data: AppData, saved: ReadonlySet<string>): AppData {
+  const { people, result } = data;
+  return {
+    ...data,
+    people: people.map((p) => (p.photoId && !saved.has(p.photoId) ? { ...p, photoId: null } : p)),
+    result: result && saved.has(result.beforeId) && saved.has(result.imageId) ? result : null,
+  };
+}
+
+/** Steps that were not finished wait again, nothing keeps turning. */
+export const failed = (work: WorkMessage): WorkMessage => ({
+  ...work,
+  status: 'failed',
+  steps: work.steps.map((s) => (s.status === 'active' ? { ...s, status: 'waiting' } : s)),
+});
 
 /** After a restart nobody works on it any more. */
 export function withoutRunningWork(data: AppData): AppData {
   if (!data.thread) return data;
-  const messages = data.thread.messages.map((m) => (m.kind === 'work' && m.status === 'running' ? { ...m, status: 'failed' as const } : m));
+  const messages = data.thread.messages.map((m) => (m.kind === 'work' && m.status === 'running' ? failed(m) : m));
   return { ...data, thread: { messages } };
 }

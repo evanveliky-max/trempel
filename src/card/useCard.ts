@@ -39,6 +39,7 @@ export function useCard(): Loaded<Card> {
       likedIds: likedIds(reactions),
       picks,
     };
+    // A photo that cannot be read is an error here: the card may be the only copy.
     const photos = await Promise.all(people.map((p) => (p.photoId ? getPhoto(p.photoId) : null)));
     const texts = { names, date: formatDate(new Date(), i18n.language), title: t('keep'), note: t('private') };
     const card = { ...(await renderCard(data, photos, texts)), day, names };

@@ -21,7 +21,13 @@ export function RestorePage() {
   const bringBack = async () => {
     if (started.current) return; // a double tap
     started.current = true;
-    await restore(card);
+    try {
+      await restore(card);
+    } catch (e) {
+      console.warn('The card could not be restored', e);
+      started.current = false;
+      return showToast(t('notRestored'));
+    }
     setFoundCard(null);
     showToast(t('isBack'));
     void navigate('/profile', { replace: true });
