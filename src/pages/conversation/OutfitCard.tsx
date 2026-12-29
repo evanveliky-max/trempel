@@ -38,7 +38,7 @@ export function OutfitCard({ message: { id, outfit } }: { message: OutfitMessage
       id={id}
       tabIndex={-1}
       aria-labelledby={titleId}
-      className="flex flex-col gap-3.5 rounded-[4px_20px_20px_20px] border border-line bg-sheet p-4"
+      className="flex scroll-mt-3 flex-col gap-3.5 rounded-[4px_20px_20px_20px] border border-line bg-sheet p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 id={titleId} className="min-w-0 text-[21px]/[26px] font-semibold tracking-[-0.01em]">

@@ -139,3 +139,9 @@ test('no accessibility problems in any state, nothing is cut off at 320 px', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(await problems()).toEqual([]);
 });
+
+test('on a low screen the outfit opens at its top', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await interview(page);
+  await expect(card(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
+});

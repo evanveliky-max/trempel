@@ -48,7 +48,10 @@ function Messages({ thread }: { thread: Thread }) {
   const see = (outfit: OutfitMessage) => {
     flushSync(() => useApp.getState().setThread(openOutfit(thread)));
     // The button is gone, so the focus goes to what it opened.
-    document.getElementById(outfit.id)?.focus({ preventScroll: true });
+    const card = document.getElementById(outfit.id);
+    card?.focus({ preventScroll: true });
+    // The button was below the steps. On a low screen the top of the outfit is then out of sight.
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
   };
 
   return messages.map((m, i) => {
