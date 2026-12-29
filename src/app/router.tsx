@@ -18,6 +18,7 @@ import { TryOnPage } from '../pages/try-on';
 import type { AppData } from '../state/appData';
 import { useApp } from '../state/store';
 import { showToast, Toaster } from '../ui/Toast';
+import { ErrorPage } from './ErrorPage';
 
 function Root() {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ const needs =
 export const routes: RouteObject[] = [
   {
     element: <Root />,
+    errorElement: <ErrorPage />,
     HydrateFallback: () => null,
     children: [
       { path: '/', element: <FeedPage /> },

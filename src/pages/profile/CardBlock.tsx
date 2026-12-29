@@ -39,7 +39,7 @@ export function CardBlock() {
       else if (e instanceof PhotoError) showToast(t(`tryOn:${e.code}`));
       else {
         console.warn('The card could not be read', e);
-        showToast(t('damaged'));
+        showToast(t('common:loadError')); // not the fault of the picture
       }
     } finally {
       setReading(false);

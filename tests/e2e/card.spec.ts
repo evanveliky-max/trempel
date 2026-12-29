@@ -200,3 +200,13 @@ test('the card opens large, no accessibility problems, nothing is cut off at 320
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
   await check('restore');
 });
+
+test('if the reader cannot be loaded, the card is not blamed', async ({ page }) => {
+  await noShareMenu(page);
+  await data(page);
+  const card = await saved(page);
+  await page.route(/jsQR/, (route) => route.abort());
+  await choose(page, card);
+  await expect(page.getByText('Something went wrong.')).toBeVisible();
+  await page.unroute(/jsQR/);
+});
