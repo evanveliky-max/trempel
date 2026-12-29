@@ -64,7 +64,7 @@ export function CatalogPage() {
           e.preventDefault();
           search(typed);
         }}
-        className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 pl-4"
+        className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white"
       >
         <label htmlFor={searchId} className="sr-only">
           {t('search')}
@@ -77,7 +77,7 @@ export function CatalogPage() {
           placeholder={t('search')}
           enterKeyHint="search"
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 text-[17px] text-ellipsis outline-offset-0"
+          className="h-11 min-w-0 flex-1 text-[17px] text-ellipsis outline-none"
         />
         <button type="submit" aria-label={t('searchButton')} className="grid size-11 shrink-0 place-items-center rounded-[11px] bg-[#3e3e46] text-white">
           <Icon name="search" size={20} />
