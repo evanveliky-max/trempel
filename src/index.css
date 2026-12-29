@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk';
+
+@theme {
+  --color-bg: #0d0d0d;
+  --color-surface: #151518;
+  --color-sheet: #18181b;
+  --color-control: #242426;
+  --color-line: #303036;
+  --color-border: #45454d;
+  --color-muted: #a1a1aa;
+  --color-text: #f4f4f5;
+  --color-primary: #e4e4e7;
+  --color-on-primary: #131315;
+  --color-photo: #ececee;
+  --color-danger: #c22745;
+  --font-sans: var(--font-app);
+}
+
+@layer base {
+  /* Space Grotesk has no Cyrillic. A language that needs another font overrides this with :lang(). */
+  :root {
+    --font-app: 'Space Grotesk Variable', 'Avenir Next', Helvetica, sans-serif;
+    color-scheme: dark;
+  }
+  html {
+    font-family: var(--font-app);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
