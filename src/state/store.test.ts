@@ -382,3 +382,14 @@ test('a step the stylist was busy with waits again after a reload', async () => 
   a.db.closeStorage();
   expect((await start()).app().thread!.messages[0]).toMatchObject({ status: 'failed', steps: [{ status: 'waiting' }] });
 });
+
+test('an open tab does not stand in the way of a newer version of the app', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const { app } = await start();
+  const newer = await openDB('trempel', 2);
+  expect(newer.version).toBe(2);
+  app().togglePick('a');
+  await vi.waitFor(() => expect(app().storageOk).toBe(false));
+  expect((await newer.get('state', 'app')).picks).toEqual([]);
+  newer.close();
+});
