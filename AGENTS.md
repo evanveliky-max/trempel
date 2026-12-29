@@ -49,6 +49,7 @@ One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR
 - `codec.ts` makes the text of the code, `layout.ts` the places, `render.ts` draws, `read.ts` finds the code and cuts the photos out. Cards that people already saved must stay readable: if `layout.ts` or the text changes, raise the version `TRM1` and keep reading the old one.
 - The code holds at most 997 characters while there are likes to drop, the oldest go first.
 - Chats are not on the card.
+- Photos are cut out as upright rectangles. An earlier version with `DOMMatrix` cut each photo at another angle, only in WebKit; the reason was not found. After a change here look at the WebKit job in CI, not only at Chromium.
 - On an iPhone the share menu opens only right after a tap, so the picture is made before it.
 
 Which reader finds the code, 29 Dec 2026, 7 cards (1, 2 and 6 people, few and many likes, the longest names) as JPEG 0.9, 0.6 and 0.4, in Chromium:
