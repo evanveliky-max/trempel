@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { CardError } from '../../card/codec';
@@ -20,13 +20,6 @@ export function CardBlock() {
   const card = useCard(); // made at once: on an iPhone the share menu opens only right after the tap
   const [saved, setSaved] = useState<{ png: Blob; how: 'shared' | 'saved' } | null>(null);
   const [reading, setReading] = useState(false);
-  const here = useRef(true);
-  useEffect(() => {
-    here.current = true;
-    return () => {
-      here.current = false;
-    };
-  }, []);
   const ready = card.state === 'ready' ? card.data : null;
   /** Only for the card as it is now. */
   const how = saved && saved.png === ready?.png ? saved.how : null;
@@ -37,14 +30,17 @@ export function CardBlock() {
     if (end !== 'cancelled') setSaved({ png: ready.png, how: end === 'shared' ? 'shared' : 'saved' });
   };
   const { field, choose } = useFile(async (file) => {
+    // The address changes at once, the page itself a moment later.
+    const address = location.href;
+    const left = () => location.href !== address;
     setReading(true);
     try {
       const found = await readCard(file);
-      if (!here.current) return; // the person went to another page meanwhile
+      if (left()) return;
       setFoundCard(found);
       void navigate('/restore');
     } catch (e) {
-      if (!here.current) return;
+      if (left()) return;
       if (e instanceof CardError) showToast(t(e.code));
       else if (e instanceof PhotoError) showToast(t(`tryOn:${e.code}`));
       else {

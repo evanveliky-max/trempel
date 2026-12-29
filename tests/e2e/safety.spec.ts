@@ -129,17 +129,25 @@ test('leaving while a card is read does not bring the person back', async ({ pag
   await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
   await page.goto('./?stub=fast#/profile?tab=data');
   const card = await saveCard(page);
-  let go = () => {};
-  const wait = new Promise<void>((done) => (go = done));
-  await page.route(/jsQR/, async (route) => {
-    await wait;
-    await route.continue();
+  // The worst moment: the card is read right after the tap on Chat, before the new page is drawn.
+  await page.evaluate(() => {
+    const real = Response.prototype.arrayBuffer;
+    Response.prototype.arrayBuffer = async function () {
+      const bytes = await real.call(this);
+      await new Promise((done) => Object.assign(window, { finish: done }));
+      return bytes;
+    };
   });
   await choose(page, 'Restore from a card', card);
   await expect(page.getByRole('button', { name: 'Reading the card' })).toBeVisible();
-  await page.getByRole('link', { name: 'Chat' }).click();
-  go();
-  await page.waitForTimeout(1000);
+  await page.waitForFunction(() => 'finish' in window);
+  await page.getByRole('link', { name: 'Chat' }).evaluate((chat: HTMLElement) => {
+    chat.click();
+    const next = new MessageChannel();
+    next.port1.onmessage = () => (window as unknown as { finish(): void }).finish();
+    next.port2.postMessage(null);
+  });
+  await page.waitForTimeout(500);
   await expect(page).toHaveURL(/#\/chat$/);
 });
 
