@@ -1,0 +1,47 @@
+{
+  "products": {
+    "navy-blazer": "Navy blazer",
+    "striped-knit": "Striped knit",
+    "blue-jeans": "Blue jeans",
+    "green-coat": "Green coat",
+    "blue-shirt": "Blue shirt",
+    "white-sneakers": "White sneakers",
+    "white-t-shirt": "White T-shirt",
+    "wine-trousers": "Wine trousers",
+    "grey-trousers": "Grey trousers",
+    "brown-loafers": "Brown loafers",
+    "black-boots": "Black boots",
+    "red-wrap-dress": "Red wrap dress",
+    "blue-striped-knit": "Blue striped knit",
+    "sand-trousers": "Sand trousers",
+    "denim-jacket": "Denim jacket",
+    "pink-roll-neck": "Pink roll neck",
+    "pleated-skirt": "Pleated skirt",
+    "dark-trousers": "Dark trousers",
+    "canvas-bag": "Canvas bag",
+    "wine-scarf": "Wine scarf",
+    "leather-belt": "Leather belt"
+  },
+  "outfits": {
+    "feed-coat": { "title": "Green coat, striped knit, jeans" },
+    "feed-dress": { "title": "Red wrap dress, tall boots" },
+    "feed-stripes": { "title": "Blue striped knit, sand trousers" },
+    "feed-denim": { "title": "Denim jacket, pink roll neck, skirt" },
+    "feed-shirt": { "title": "Blue shirt, dark trousers, loafers" },
+    "chat-interview": {
+      "title": "Navy blazer, relaxed underneath",
+      "note": "The blazer keeps it smart. The plain T-shirt keeps it from feeling stiff.",
+      "steps": ["Relaxed tailoring in navy, wine and white", "21 products", "Colors, cut and the occasion", "Jacket, top, trousers and shoes"]
+    },
+    "chat-weekend": {
+      "title": "Green coat, striped knit, jeans",
+      "note": "The coat and the knit keep you warm. The boots are ready for a long walk.",
+      "steps": ["Warm layers in green, navy and white", "21 products", "Colors, warmth and the trip", "Coat, knit, jeans and boots"]
+    },
+    "chat-jeans": {
+      "title": "Denim jacket, white T-shirt, sneakers",
+      "note": "Light blue and white stand out against black jeans.",
+      "steps": ["Easy denim in blue and white", "21 products", "Colors and your black jeans", "Jacket, top and shoes"]
+    }
+  }
+}

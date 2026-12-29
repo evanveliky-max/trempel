@@ -8,3 +8,5 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | All | Messages like "Your picks were replaced" appear at the top | Not in the design; the bottom belongs to the buttons |
 | All | One common "loading" and one "could not load" state | Not in the design |
 | All | Back goes to the previous page; the design's fixed link is used after a direct entry | The try-on opens from several places |
+| Catalog | Three more products: canvas bag, wine scarf, leather belt | The design has no accessories, the owner asked for the category |
+| Chat, step 2 | "21 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
