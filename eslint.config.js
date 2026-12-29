@@ -26,7 +26,7 @@ export default defineConfig(
   {
     // Screens know the API contract only. The stub is swapped for a real client in src/api/client.ts.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/api/**'],
+    ignores: ['src/api/**', '**/*.test.tsx'],
     rules: { 'no-restricted-imports': ['error', { patterns: ['**/api/stub', '**/api/stub/**'] }] },
   },
 );

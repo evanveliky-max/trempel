@@ -1,0 +1,133 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { expectSaved } from './helpers';
+
+const COAT = 'Green coat, striped knit, jeans, €71';
+const DRESS = 'Red wrap dress, tall boots, €46';
+const slide = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+const next = (page: Page) => page.getByRole('region', { name: 'Outfits, swipe up for the next one' }).evaluate((el) => el.scrollBy({ top: el.clientHeight, behavior: 'instant' }));
+
+test.beforeEach(({ page }) => page.goto('./?stub=fast'));
+
+test('price tag opens the items with that item highlighted', async ({ page }) => {
+  const tag = slide(page, COAT).getByRole('button', { name: 'Striped knit, €12. Show items' });
+  await tag.click();
+  const sheet = page.getByRole('dialog', { name: 'In this outfit' });
+  await expect(sheet).toContainText('€71');
+  await expect(sheet.getByRole('listitem')).toHaveCount(4);
+  await expect(sheet.locator('[aria-current=true]')).toHaveText(/Striped knit/);
+
+  // The sheet keeps the focus and gives it back.
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement!.closest('dialog'))).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(tag).toBeFocused();
+});
+
+test('a tap outside closes the items', async ({ page }) => {
+  await slide(page, COAT).getByRole('button', { name: '4 items' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.locator('[aria-current=true]')).toHaveCount(0);
+  await page.mouse.click(195, 100);
+  await expect(sheet).toBeHidden();
+});
+
+test('dislike moves on, clears a like, and the outfit comes last next time', async ({ page }) => {
+  const like = slide(page, COAT).getByRole('button', { name: 'Show more like this' });
+  const dislike = slide(page, COAT).getByRole('button', { name: 'Show less like this' });
+  await like.click();
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  await dislike.click();
+  await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
+  await expect(like).toHaveAttribute('aria-pressed', 'false');
+  await expect(dislike).toHaveAttribute('aria-pressed', 'true');
+  await expectSaved(page, 'reactions', { 'feed-coat': 'dislike' });
+  await page.reload();
+  await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
+  await expect(page.getByRole('region', { name: /€/ }).last()).toHaveAccessibleName(COAT);
+});
+
+test('feed follows the chosen person', async ({ page }) => {
+  await expect(page.getByRole('region', { name: /€/ })).toHaveCount(5);
+  await page.getByRole('button', { name: 'Styling for, settings' }).click();
+  await page.getByRole('button', { name: /Alex/ }).click();
+  await expect(page.getByRole('region', { name: /€/ })).toHaveCount(2);
+  await expect(slide(page, 'Blue shirt, dark trousers, loafers, €49')).toBeAttached();
+});
+
+test('try-on takes the outfit on the screen, and Back returns to it', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Try-on 4 clothes picked' })).toBeVisible();
+  await next(page);
+  await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
+  await expect(page).toHaveURL(/#\/try-on$/);
+  await expectSaved(page, 'picks', ['red-wrap-dress', 'black-boots']);
+  await expect(page.getByRole('status')).toBeEmpty();
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
+});
+
+test('replaced picks can be brought back', async ({ page }) => {
+  await page.getByRole('button', { name: 'Try-on 4 clothes picked' }).click();
+  await page.getByRole('link', { name: 'Back' }).click();
+  await next(page);
+  await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
+  await expect(page.getByRole('status')).toContainText('Your picks were replaced');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expectSaved(page, 'picks', ['green-coat', 'striped-knit', 'blue-jeans', 'black-boots']);
+});
+
+test('shop button explains there is no link, above the open sheet', async ({ page }) => {
+  await slide(page, COAT).getByRole('button', { name: '4 items' }).click();
+  await page.getByRole('button', { name: 'View in shop: Blue jeans' }).click();
+  const toast = page.getByText('No shop link yet');
+  await expect(toast).toBeVisible();
+  const box = (await toast.boundingBox())!;
+  const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.textContent, [box.x + 5, box.y + box.height / 2]);
+  expect(top).toBe('No shop link yet');
+});
+
+test('asking from the feed opens the chat', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Describe an outfit or occasion' }).fill('Warm outfit');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/chat/);
+});
+
+test('without a connection there is a retry that works', async ({ page }) => {
+  await page.goto('./?stub=offline');
+  await expect(page.getByRole('alert')).toContainText('Something went wrong.');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible();
+  await expect(page.getByRole('alert')).toBeVisible();
+  // The rest of the page still works.
+  await expect(page.getByRole('textbox', { name: 'Describe an outfit or occasion' })).toBeVisible();
+});
+
+test('no accessibility problems, also with the sheet and the menu open', async ({ page }) => {
+  await expect(slide(page, COAT)).toBeVisible();
+  const problems = async () => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`);
+  expect(await problems()).toEqual([]);
+  await page.getByRole('button', { name: 'Styling for, settings' }).click();
+  expect(await problems()).toEqual([]);
+  await page.keyboard.press('Escape');
+  await slide(page, COAT).getByRole('button', { name: '4 items' }).click();
+  await page.getByRole('dialog').evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
+  expect(await problems()).toEqual([]);
+});
+
+test('nothing is cut off at 320 px, also with long texts', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./?stub=fast&lang=en-XA');
+  await expect(page.getByRole('region', { name: /€/ }).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('on a low screen the sheet scrolls to the item, its cross stays', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await slide(page, COAT).getByRole('button', { name: 'Black boots, €16. Show items' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('listitem').last()).toBeInViewport({ ratio: 0.9 });
+  await expect(sheet.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+});
