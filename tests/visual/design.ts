@@ -34,6 +34,7 @@ export async function expectMatchesDesign(
   const ratio = pixels / (want.width * want.height);
   await test.info().attach(`${reference}-got`, { body: buffer, contentType: 'image/png' });
   await test.info().attach(`${reference}-diff`, { body: PNG.sync.write(diff), contentType: 'image/png' });
+  if (process.env.SHOW_DIFF) console.log(`${reference}: ${(ratio * 100).toFixed(2)}% differs`);
   expect(ratio, `${reference} differs from the design`).toBeLessThanOrEqual(maxDiffRatio);
 }
 

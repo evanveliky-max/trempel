@@ -1,0 +1,15 @@
+{
+  "outfits": "Outfits, swipe up for the next one",
+  "outfit": "{{title}}, {{price}}",
+  "showItem": "{{name}}, {{price}}. Show items",
+  "showItems": "Show items",
+  "more": "Show more like this",
+  "less": "Show less like this",
+  "tryOn": "Try-on",
+  "tryOnPicked_one": "item picked",
+  "tryOnPicked_other": "clothes picked",
+  "ask": "Describe an outfit or occasion",
+  "askPlaceholder": "Describe an outfit",
+  "openChat": "Open the chat",
+  "empty": "No outfits here yet."
+}

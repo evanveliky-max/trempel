@@ -33,5 +33,11 @@
     "newPerson": "New person",
     "card": "Your card",
     "restore": "Restore"
-  }
+  },
+  "inThisOutfit": "In this outfit",
+  "viewInShop": "View in shop: {{name}}",
+  "noShopLink": "No shop link yet",
+  "tryOn": "Try on",
+  "picksReplaced": "Your picks were replaced",
+  "undo": "Undo"
 }

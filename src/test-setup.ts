@@ -8,6 +8,7 @@ import { initI18n } from './i18n';
 let urls = 0;
 URL.createObjectURL ??= () => `blob:test-${++urls}`;
 URL.revokeObjectURL ??= () => {};
+window.matchMedia ??= () => ({ matches: false }) as MediaQueryList;
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
 };

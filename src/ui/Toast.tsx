@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { create } from 'zustand';
 
 interface Toast {
@@ -7,14 +7,20 @@ interface Toast {
 }
 
 const SHOW_MS = 6000;
-const useToast = create<{ toast: Toast | null }>()(() => ({ toast: null }));
+/** hosts: places that can show a message. An open sheet covers the page, so it has its own; the last one shows it. */
+const useToast = create<{ toast: Toast | null; hosts: string[] }>()(() => ({ toast: null, hosts: [] }));
 const hide = () => useToast.setState({ toast: null });
 
 export const showToast = (text: string, action?: Toast['action']): void => useToast.setState({ toast: { text, action } });
 
 /** Sits at the top: the bottom belongs to the navigation and the buttons. */
 export function Toaster() {
-  const { toast } = useToast();
+  const id = useId();
+  const toast = useToast((s) => (s.hosts.at(-1) === id ? s.toast : null));
+  useEffect(() => {
+    useToast.setState((s) => ({ hosts: [...s.hosts, id] }));
+    return () => useToast.setState((s) => ({ hosts: s.hosts.filter((h) => h !== id) }));
+  }, [id]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(hide, SHOW_MS);

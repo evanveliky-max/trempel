@@ -10,3 +10,5 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | All | Back goes to the previous page; the design's fixed link is used after a direct entry | The try-on opens from several places |
 | Catalog | Three more products: canvas bag, wine scarf, leather belt | The design has no accessories, the owner asked for the category |
 | Chat, step 2 | "21 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
+| Feed | The number on Try-on is the number of clothes in the outfit on the screen | The design always shows 4, also for an outfit of two |
+| Feed | A tap on the list of a low screen scrolls to the chosen item, the title stays | The design has no low screen |

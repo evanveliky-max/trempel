@@ -16,6 +16,13 @@
   --color-danger: #c22745;
   --font-sans: var(--font-app);
   --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* Shows once that the feed can be swiped. */
+  --animate-nudge: nudge 1s 0.9s ease-in-out;
+  @keyframes nudge {
+    45% {
+      transform: translateY(-72px);
+    }
+  }
   @keyframes rise {
     from {
       transform: translateY(100%);
@@ -37,6 +44,10 @@
     margin: 0;
     background: var(--color-bg);
     color: var(--color-text);
+  }
+  ::placeholder {
+    color: #92929c;
+    opacity: 1;
   }
   button:not(:disabled) {
     cursor: pointer;
