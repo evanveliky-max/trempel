@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useApi } from '../../api/client';
 import { PageHeader } from '../../app/PageHeader';
 import { Shell } from '../../app/Shell';
-import { useLoad } from '../../app/useLoad';
+import { useOptions } from '../../app/useOptions';
 import { MAX_PICKS, totalCents } from '../../domain/picks';
 import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
@@ -92,19 +91,8 @@ interface OptionsProps {
 
 /** Goes through what the trousers can be changed for. An outfit without them uses its first item that has options. */
 function Options({ id, products, onChange }: OptionsProps) {
-  const { t, i18n } = useTranslation(['catalog', 'common']);
-  const api = useApi();
-  const locale = i18n.language;
-  // Asked once for the outfit, not after every change: the order of the options must stay.
-  const found = useLoad(`${locale} ${id}`, async (signal) => {
-    const inOrder = [...products.filter((p) => p.category === 'bottoms'), ...products.filter((p) => p.category !== 'bottoms')];
-    for (const p of inOrder) {
-      const keepIds = products.flatMap((x) => (x === p ? [] : x.id));
-      const options = await api.getAlternatives({ locale, productId: p.id, keepIds }, signal);
-      if (options.length > 1) return { place: products.indexOf(p), options };
-    }
-    return null;
-  });
+  const { t } = useTranslation(['catalog', 'common']);
+  const found = useOptions(id, products);
 
   if (found.state === 'error')
     return (

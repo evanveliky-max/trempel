@@ -4,10 +4,10 @@ import 'fake-indexeddb/auto';
 import { afterEach } from 'vitest';
 import { initI18n } from './i18n';
 
-// jsdom has no object URLs and no modal dialogs. Real ones are checked in tests/e2e.
+// jsdom has no object URLs (Vitest's own ones cannot read its Blobs) and no modal dialogs. Real ones are checked in tests/e2e.
 let urls = 0;
-URL.createObjectURL ??= () => `blob:test-${++urls}`;
-URL.revokeObjectURL ??= () => {};
+URL.createObjectURL = () => `blob:test-${++urls}`;
+URL.revokeObjectURL = () => {};
 window.matchMedia ??= () => ({ matches: false }) as MediaQueryList;
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;

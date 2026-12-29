@@ -1,7 +1,8 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from './IconButton';
 import { Toaster } from './Toast';
+import { useModal } from './useModal';
 
 interface Props {
   open: boolean;
@@ -21,15 +22,8 @@ export function Sheet(props: Props) {
 
 function OpenSheet({ onClose, title, aside, compact = false, children }: Props) {
   const { t } = useTranslation();
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useModal();
   const titleId = useId();
-
-  useLayoutEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    // Closing before removal is what returns the focus to the button that opened the sheet.
-    return () => dialog.close();
-  }, []);
 
   return (
     <dialog

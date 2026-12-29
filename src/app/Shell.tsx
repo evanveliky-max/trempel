@@ -24,7 +24,7 @@ export function Shell({ header, children, bar, nav = true, wide = false }: Props
       <div className="sticky bottom-0">
         {bar && (
           <section aria-label={t('actions')} className="border-t border-[#242427] bg-bg">
-            <div className={`mx-auto box-border flex max-w-[600px] flex-col gap-2.5 px-4 pt-3 ${nav ? 'pb-3' : 'pb-[calc(12px+env(safe-area-inset-bottom))]'}`}>
+            <div className={`mx-auto box-border flex max-w-[600px] flex-col gap-2.5 px-4 pt-3 ${nav ? 'pb-3' : 'pb-[calc(16px+env(safe-area-inset-bottom))]'}`}>
               {bar}
             </div>
           </section>

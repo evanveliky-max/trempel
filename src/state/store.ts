@@ -24,6 +24,8 @@ interface AppState extends AppData {
   removePerson(id: string): Promise<void>;
   setThread(thread: Thread | null): void;
   setResult(result: TryOnResult | null): void;
+  /** Deletes a photo unless something still shows it. */
+  dropPhoto(id: string): void;
   wipe(): Promise<void>;
   replaceAll(data: AppData): Promise<void>;
 }
@@ -73,6 +75,9 @@ export const useApp = create<AppState>()((set, get) => {
     },
     setThread: (thread) => set({ thread }),
     setResult: (result) => void setAndTidy({ result }),
+    dropPhoto: (id) => {
+      if (!usedPhotos(get()).has(id)) void deletePhoto(id);
+    },
     wipe: async () => {
       await wipeAll();
       previousPicks = [];

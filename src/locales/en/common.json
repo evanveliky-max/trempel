@@ -29,6 +29,8 @@
     "catalog": "Catalog",
     "tryOn": "Virtual try-on",
     "result": "On you",
+    "resultOn": "On {{name}}",
+    "resultOther": "Try-on",
     "profile": "Profile",
     "newPerson": "New person",
     "card": "Your card",
