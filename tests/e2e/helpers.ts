@@ -62,6 +62,8 @@ export interface SavedPhoto {
   hasMetadata: boolean;
   /** Colour in the middle of the chest. */
   chest: number[];
+  /** Colours all over the picture. */
+  all: number[][];
 }
 
 /** The pictures in the storage of the app, as the browser shows them. */
@@ -89,7 +91,11 @@ export const savedPhotos = (page: Page): Promise<SavedPhoto[]> =>
         const ctx = canvas.getContext('2d')!;
         ctx.drawImage(image, 0, 0);
         const chest = [...ctx.getImageData(Math.round(width / 2), Math.round(height * 0.25), 1, 1).data.slice(0, 3)];
-        return { id: String(keys[i]), type, width, height, chest, hasMetadata: new TextDecoder('latin1').decode(bytes).includes('Exif') };
+        // From edge to edge, but not the corners: the tiles of the card are round.
+        const places = [0.02, 0.25, 0.5, 0.75, 0.98];
+        const inside = places.flatMap((x) => places.map((y) => [x, y] as const)).filter(([x, y]) => Math.abs(x - 0.5) + Math.abs(y - 0.5) < 0.9);
+        const all = inside.map(([x, y]) => [...ctx.getImageData(Math.floor(width * x), Math.floor(height * y), 1, 1).data.slice(0, 3)]);
+        return { id: String(keys[i]), type, width, height, chest, all, hasMetadata: new TextDecoder('latin1').decode(bytes).includes('Exif') };
       }),
     );
   });

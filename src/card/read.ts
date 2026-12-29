@@ -8,6 +8,8 @@ import { CARD_SIZE, contain, photoSlots, QR, type Rect } from './layout';
 /** A code on a small picture is read better when it is enlarged, on a huge one when it is made smaller. */
 const WIDTHS = [1485, 990];
 const MAX_WIDTH = 2000;
+/** About 3 degrees. The reader itself is wrong by up to 1. */
+const MAX_SLANT = 0.05;
 
 export interface FoundCard {
   data: CardData;
@@ -54,32 +56,35 @@ async function findCode(image: HTMLImageElement): Promise<{ code: QRCode; scale:
   throw new CardError('no_qr');
 }
 
-/** Leads from the pixels of the design to those of the picture. */
-function placeOfCard({ naturalWidth: w, naturalHeight: h }: HTMLImageElement, { location }: QRCode, scale: number): DOMMatrix {
-  const [o, right, down] = [location.topLeftCorner, location.topRightCorner, location.bottomLeftCorner].map((p) => ({ x: p.x / scale, y: p.y / scale }));
-  const byCode = new DOMMatrix([
-    (right!.x - o!.x) / QR.size,
-    (right!.y - o!.y) / QR.size,
-    (down!.x - o!.x) / QR.size,
-    (down!.y - o!.y) / QR.size,
-    o!.x,
-    o!.y,
-  ]).translate(-QR.x, -QR.y);
-  // If the picture is just the card, its edges are more exact than the code. On a screenshot only the code helps.
-  const whole = new DOMMatrix([w / CARD_SIZE.w, 0, 0, h / CARD_SIZE.h, 0, 0]);
-  const corner = whole.transformPoint({ x: QR.x, y: QR.y });
-  const near = 6 * whole.a;
-  return Math.abs(corner.x - o!.x) < near && Math.abs(corner.y - o!.y) < near && Math.abs(whole.a / whole.d - 1) < 0.02 ? whole : byCode;
+/** Where the card stands in the picture: its corner, and pixels of the picture per pixel of the design. */
+interface Place {
+  x: number;
+  y: number;
+  scale: number;
 }
 
-function cutOut(image: HTMLImageElement, place: DOMMatrix, rect: Rect): Promise<Blob> {
-  // As many pixels as the picture has there.
-  const size = Math.hypot(place.a, place.b);
-  // Half a pixel of the design stays outside: there the white tile shines through.
-  const { x, y, w, h } = { x: rect.x + 0.5, y: rect.y + 0.5, w: rect.w - 1, h: rect.h - 1 };
-  const { canvas, ctx } = newCanvas(w * size, h * size);
-  ctx.setTransform(new DOMMatrix().scale(size).translate(-x, -y).multiply(place.inverse()));
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, 0, 0);
+/** The card stands upright in a saved picture and on a screenshot. A tilted one was photographed, its photos would be cut askew. */
+function placeOfCard({ naturalWidth: w, naturalHeight: h }: HTMLImageElement, { location }: QRCode, scale: number): Place {
+  const { topLeftCorner: tl, topRightCorner: tr, bottomLeftCorner: bl, bottomRightCorner: br } = location;
+  // All four sides together are more exact than one.
+  const [left, right] = [(tl.x + bl.x) / 2 / scale, (tr.x + br.x) / 2 / scale];
+  const [top, bottom] = [(tl.y + tr.y) / 2 / scale, (bl.y + br.y) / 2 / scale];
+  const size = (right - left + bottom - top) / 2;
+  const slant = Math.max(Math.abs(tr.y - tl.y), Math.abs(br.y - bl.y), Math.abs(bl.x - tl.x), Math.abs(br.x - tr.x)) / scale;
+  if (size <= 0 || slant > size * MAX_SLANT) throw new CardError('damaged');
+
+  // If the picture is just the card, its edges are more exact than the code.
+  const whole = w / CARD_SIZE.w;
+  const near = (a: number, b: number) => Math.abs(a - b) < 6 * whole;
+  if (Math.abs(h / CARD_SIZE.h / whole - 1) < 0.02 && near(left, QR.x * whole) && near(top, QR.y * whole)) return { x: 0, y: 0, scale: whole };
+  const byCode = size / QR.size;
+  return { x: left - QR.x * byCode, y: top - QR.y * byCode, scale: byCode };
+}
+
+function cutOut(image: HTMLImageElement, { x, y, scale }: Place, rect: Rect): Promise<Blob> {
+  // A pixel of the design stays outside: there the white tile shines through.
+  const [w, h] = [(rect.w - 2) * scale, (rect.h - 2) * scale];
+  const { canvas, ctx } = newCanvas(w, h);
+  ctx.drawImage(image, x + (rect.x + 1) * scale, y + (rect.y + 1) * scale, w, h, 0, 0, canvas.width, canvas.height);
   return toBlob(canvas, 'image/jpeg', 0.92);
 }

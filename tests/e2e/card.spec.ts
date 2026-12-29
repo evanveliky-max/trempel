@@ -24,9 +24,9 @@ async function saved(page: Page): Promise<Picture> {
   return { name: 'card.png', mimeType: 'image/png', buffer: readFileSync(await file.path()) };
 }
 /** What a messenger does to a picture. around: other things beside it, as on a screenshot. */
-async function squeeze(page: Page, card: Picture, width: number, around = 0): Promise<Picture> {
+async function squeeze(page: Page, card: Picture, width: number, around = 0, turn = 0): Promise<Picture> {
   const base64 = await page.evaluate(
-    async ([src, w, edge]) => {
+    async ([src, w, edge, angle]) => {
       const image = new Image();
       image.src = src;
       await image.decode();
@@ -35,10 +35,11 @@ async function squeeze(page: Page, card: Picture, width: number, around = 0): Pr
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#0d0d0d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.rotate(angle);
       ctx.drawImage(image, edge, 4 * edge, w, h);
       return canvas.toDataURL('image/jpeg', 0.6).split(',')[1]!;
     },
-    [`data:image/png;base64,${card.buffer.toString('base64')}`, width, around] as const,
+    [`data:image/png;base64,${card.buffer.toString('base64')}`, width, around, turn] as const,
   );
   return { name: 'card.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') };
 }
@@ -104,12 +105,13 @@ for (const count of [1, 2, 6])
       expect(((await readSaved(page, 'people')) as SavedPerson[]).map((p) => p.name)).toEqual(['', ...extra.map((p) => p.name)]);
       const photos = await savedPhotos(page);
       expect(photos).toHaveLength(count);
-      for (const { width, height, chest, type } of photos) {
+      for (const { width, height, all, type } of photos) {
         expect(type).toBe('image/jpeg');
         expect(width / height).toBeCloseTo(0.75, 1);
         expect(height).toBeGreaterThan(150);
-        // The green of phonePhoto, no white edge and no neighbour.
-        [0x7f, 0x9a, 0x6b].forEach((c, i) => expect(Math.abs(chest[i]! - c)).toBeLessThan(12));
+        // The green of phonePhoto everywhere: no white edge, no neighbour, not askew.
+        const others = all.filter((c) => c.some((v, i) => Math.abs(v - [0x7f, 0x9a, 0x6b][i]!) > 12));
+        expect(others).toEqual([]);
       }
     }
   });
@@ -142,6 +144,15 @@ test('a picture that is not a card changes nothing and says why', async ({ page 
   await choose(page, { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('Hi') });
   await expect(page.getByText('This picture can’t be opened. Try another one.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Restore from a card' })).toBeEnabled();
+});
+
+test('a tilted photo of a card is not cut askew, the person is asked for the saved picture', async ({ page }) => {
+  await noShareMenu(page);
+  await data(page);
+  const card = await saved(page);
+  await choose(page, await squeeze(page, card, 800, 60, 0.09));
+  await expect(page.getByText('This card can’t be read. Try the picture you saved first, not a copy.')).toBeVisible();
+  await expect(page).toHaveURL(/tab=data$/);
 });
 
 test('on an iPhone the share menu opens, closing it is not an error', async ({ page }) => {
