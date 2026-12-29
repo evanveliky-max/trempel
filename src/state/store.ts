@@ -12,9 +12,11 @@ interface AppState extends AppData {
   storageOk: boolean;
   setActivePerson(id: string): void;
   togglePick(id: string): void;
-  /** Returns true if this replaced other picks, so the screen can offer Undo. */
+  /** Returns true if this dropped other picks, so the screen can offer Undo. */
   replacePicks(ids: string[]): boolean;
   undoPicks(): void;
+  /** Another product takes the place of a picked one. */
+  swapPick(oldId: string, newId: string): void;
   react(outfitId: string, reaction: Reaction): void;
   /** Returns the new id, or null when the list is full. */
   addPerson(person: Omit<Person, 'id'>): string | null;
@@ -49,11 +51,12 @@ export const useApp = create<AppState>()((set, get) => {
       const old = get().picks;
       const next = [...new Set(ids)].slice(0, MAX_PICKS);
       set({ picks: next });
-      const replaced = old.length > 0 && (old.length !== next.length || old.some((id) => !next.includes(id)));
+      const replaced = old.some((id) => !next.includes(id));
       if (replaced) previousPicks = old;
       return replaced;
     },
     undoPicks: () => set({ picks: previousPicks }),
+    swapPick: (oldId, newId) => set({ picks: [...new Set(get().picks.map((id) => (id === oldId ? newId : id)))] }),
     react: (outfitId, reaction) => set({ reactions: toggleReaction(get().reactions, outfitId, reaction) }),
     addPerson: (person) => {
       const { people } = get();

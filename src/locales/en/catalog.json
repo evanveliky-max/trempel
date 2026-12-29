@@ -55,5 +55,12 @@
     "summer": "Summer",
     "autumn": "Autumn",
     "winter": "Winter"
-  }
+  },
+  "fromChat": "Outfit from chat",
+  "closeOutfit": "Close it and show the whole catalog",
+  "option": "Option {{n}} of {{count}}",
+  "previousOption": "Previous option",
+  "nextOption": "Next option",
+  "pickAll_one": "Pick it",
+  "pickAll_other": "Pick all {{count}}"
 }

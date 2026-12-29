@@ -99,6 +99,8 @@ test('long text and markup are shown as text', async ({ page }) => {
 test('asking from the feed starts a new conversation', async ({ page }) => {
   await interview(page);
   await page.getByRole('link', { name: 'Feed' }).click();
+  // Both pages have a text field: wait for the one of the feed.
+  await expect(page.getByRole('region', { name: /^Outfits/ })).toBeVisible();
   await page.getByRole('textbox').fill('Warm outfit');
   await page.getByRole('textbox').press('Enter');
   await page.getByRole('button', { name: 'See the outfit' }).click();

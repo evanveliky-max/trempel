@@ -187,3 +187,16 @@ test('work of the stylist that a reload cut off is marked as failed', async () =
   const b = await start();
   expect(b.app().thread!.messages.map((m) => m.kind === 'work' && m.status)).toEqual([false, 'done', 'failed']);
 });
+
+test('adding to the picks is not replacing them, and a swapped product stays picked', async () => {
+  const { app } = await start();
+  app().togglePick('a');
+  expect(app().replacePicks(['a', 'b'])).toBe(false);
+  expect(app().replacePicks(['b', 'c'])).toBe(true);
+  app().swapPick('b', 'd');
+  expect(app().picks).toEqual(['d', 'c']);
+  app().swapPick('d', 'c');
+  expect(app().picks).toEqual(['c']);
+  app().swapPick('x', 'y');
+  expect(app().picks).toEqual(['c']);
+});

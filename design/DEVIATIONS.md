@@ -19,3 +19,4 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Chat | A step shows its second line only when the stylist gets to it | The design knows the future; a real stylist does not |
 | Chat | If the stylist fails or the app was closed meanwhile: "Something went wrong" with "Try again" | Not in the design |
 | Chat | Every item can be swapped | In the design only the trousers |
+| Outfit from chat | An outfit without trousers goes through the options of its first item that has any | The design has only an outfit with trousers |

@@ -11,15 +11,17 @@ interface Props {
   /** No more products can be picked. */
   full: boolean;
   onToggle(): void;
+  /** A little lower picture, for an outfit. */
+  low?: boolean;
 }
 
-export function ProductCard({ product, picked, full, onToggle }: Props) {
+export function ProductCard({ product, picked, full, onToggle, low = false }: Props) {
   const { t, i18n } = useTranslation('catalog');
   const blocked = full && !picked;
   return (
     <article aria-label={product.name} className="flex min-w-0 flex-col gap-2.5">
-      <div className="grid h-56 place-items-center rounded-2xl bg-photo">
-        <ProductThumb product={product} size={{ w: 130, h: 200 }} />
+      <div className={`grid place-items-center rounded-2xl bg-photo ${low ? 'h-53' : 'h-56'}`}>
+        <ProductThumb product={product} size={{ w: 130, h: low ? 190 : 200 }} />
       </div>
       <div className="flex-1">
         <div className="text-[15px]/5 text-muted">{product.shopName}</div>
