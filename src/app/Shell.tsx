@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BottomNav } from './BottomNav';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 /** Frame of every page except the feed. */
 export function Shell({ header, children, bar, nav = true, wide = false }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-dvh flex-col">
       {header}
@@ -21,11 +23,11 @@ export function Shell({ header, children, bar, nav = true, wide = false }: Props
       </main>
       <div className="sticky bottom-0">
         {bar && (
-          <div className="border-t border-[#242427] bg-bg">
+          <section aria-label={t('actions')} className="border-t border-[#242427] bg-bg">
             <div className={`mx-auto box-border flex max-w-[600px] flex-col gap-2.5 px-4 pt-3 ${nav ? 'pb-3' : 'pb-[calc(12px+env(safe-area-inset-bottom))]'}`}>
               {bar}
             </div>
-          </div>
+          </section>
         )}
         {nav && <BottomNav />}
       </div>

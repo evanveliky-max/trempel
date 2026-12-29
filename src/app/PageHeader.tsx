@@ -17,7 +17,7 @@ export function PageHeader({ title, back, right = <PersonMenu /> }: Props) {
   const { key } = useLocation();
   return (
     <header className="shrink-0 pt-[env(safe-area-inset-top)]">
-      <div className={`mx-auto box-border flex min-h-13 max-w-[1080px] items-center gap-1 pt-2 pr-3 pb-1 ${back ? 'pl-1' : 'pl-4'}`}>
+      <div className={`mx-auto box-content flex min-h-13 max-w-[1080px] items-center gap-1 pt-2 pr-3 pb-1 ${back ? 'pl-1' : 'pl-4'}`}>
         {back && (
           <Link
             to={back}
