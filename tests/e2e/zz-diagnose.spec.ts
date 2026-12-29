@@ -62,33 +62,34 @@ const grid = (page: Page, p: { mimeType: string; buffer: Buffer }, n = 11) =>
     return `${c.width}x${c.height}\n` + rows.join('\n');
   }, [`data:${p.mimeType};base64,${p.buffer.toString('base64')}`, n] as const);
 
-for (let round = 0; round < 8; round++)
-  test(`diagnose ${round}`, async ({ page }) => {
+const restored = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => { const o = indexedDB.open('trempel'); o.onsuccess = () => ok(o.result); });
+    const get = <T>(r: IDBRequest<T>) => new Promise<T>((ok) => { r.onsuccess = () => ok(r.result); });
+    const app = await get(db.transaction('state').objectStore('state').get('app')); const out = [];
+    for (const p of app.people) { const row = await get(db.transaction('photos').objectStore('photos').get(p.photoId)); let b = ''; for (const c of new Uint8Array(row.bytes)) b += String.fromCharCode(c); out.push(btoa(b)); }
+    db.close(); return out;
+  });
+
+for (const count of [1, 2, 3])
+  test(`diagnose ${count}`, async ({ page }) => {
     await noShareMenu(page);
-    page.on('console', (m) => console.log(`[${round}] console: ${m.text()}`));
-    const extra = [person('p0', 'Мама 0 👩‍👧')];
+    const extra = Array.from({ length: count - 1 }, (_, i) => person(`p${i}`, `Мама ${i} 👩‍👧`));
     await seed(page, { people: [person('you', ''), ...extra] });
     const photo = await phonePhoto(page, 1200, 900);
-    for (const id of ['you', 'p0']) {
+    for (const id of ['you', ...extra.map((p) => p.id)]) {
       await page.goto(`./?stub=fast#/profile/${id}`);
       const chooser = page.waitForEvent('filechooser');
       await page.getByRole('button', { name: 'Upload' }).click();
       await (await chooser).setFiles(photo);
       await expect(page.getByRole('button', { name: 'Change' })).toBeVisible();
     }
-    console.log(`[${round}] uploaded ${JSON.stringify(await savedPhotos(page))}`);
     await data(page);
     const card = await saved(page);
-    const pictures = [await squeeze(page, card, 660), await squeeze(page, card, 800, 60)];
-    for (const [i, picture] of pictures.entries()) {
-      await data(page);
-      await wipe(page);
-      await choose(page, picture);
-      await page.getByRole('button', { name: 'Bring everything back' }).click();
-      await expect(page.getByText('Everything is back')).toBeVisible();
-      const photos = await savedPhotos(page);
-      const bad = photos.some((p) => Math.abs(p.chest[0]! - 0x7f) > 12);
-      console.log(`[${round}] picture ${i} ${bad ? 'BAD' : 'ok'} ${JSON.stringify(photos)}`);
-      if (bad) console.log(`[${round}] card\n${await grid(page, card)}\nsqueezed\n${await grid(page, picture)}`);
-    }
+    const picture = await squeeze(page, card, 800, 60);
+    console.log(`B64 ${count} ${picture.buffer.toString('base64')}`);
+    await choose(page, picture);
+    await page.getByRole('button', { name: 'Bring everything back' }).click();
+    await expect(page.getByText('Everything is back')).toBeVisible();
+    for (const [i, b64] of (await restored(page)).entries()) console.log(`GRID ${count} person ${i}\n${await grid(page, { mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') }, 8)}`);
   });
