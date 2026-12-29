@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const url = 'http://127.0.0.1:4173/trempel/';
-const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+/** Height without the bars of the browser, as on the iPhone 13 below. */
+const phone = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
 
 export default defineConfig({
   outputDir: 'test-results',
@@ -18,7 +19,7 @@ export default defineConfig({
     {
       name: 'visual',
       testDir: 'tests/visual',
-      use: { ...devices['Desktop Chrome'], viewport: phone.viewport, deviceScaleFactor: 1, contextOptions: { reducedMotion: 'reduce' } },
+      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, contextOptions: { reducedMotion: 'reduce' } },
     },
   ],
   webServer: { command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort', url, reuseExistingServer: false },

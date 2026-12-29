@@ -47,10 +47,12 @@ test('refining adds a new round and keeps the old one', async ({ page }) => {
   await field(page).fill('no heels');
   await field(page).press('Enter');
   await expect(field(page)).toHaveValue('');
-  await page.getByRole('button', { name: 'See the outfit' }).click();
-  await expect(page.getByRole('region', { name: /./ }).filter({ hasText: '€' })).toHaveCount(2);
-  await expect(card(page)).toBeAttached();
   await expect(page.getByText('no heels', { exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'See the outfit' }).click();
+  const cards = page.getByRole('region').filter({ hasText: '€' });
+  await expect(cards).toHaveCount(2);
+  await expect(card(page)).toBeAttached();
+  await expect(cards.last().getByRole('heading')).toBeInViewport({ ratio: 1 });
 });
 
 test('reload during work offers Try again', async ({ page }) => {
@@ -121,6 +123,7 @@ test('Try on takes the outfit as it is now', async ({ page }) => {
 
 test('no accessibility problems in any state, nothing is cut off at 320 px', async ({ page }) => {
   const problems = async () => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`);
+  await expect(example(page)).toBeVisible();
   expect(await problems()).toEqual([]);
   await example(page).click();
   await send(page).click();
