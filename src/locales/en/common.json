@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "main": "Main",
+    "feed": "Feed",
+    "chat": "Chat",
+    "catalog": "Catalog",
+    "you": "You"
+  },
+  "you": "You",
+  "yourProfile": "Your profile",
+  "back": "Back",
+  "close": "Close",
+  "stylingFor": "Styling for",
+  "stylingForMenu": "Styling for, settings",
+  "closeMenu": "Close menu",
+  "settings": "Settings",
+  "loading": "Loading",
+  "loadError": "Something went wrong.",
+  "tryAgain": "Try again",
+  "items_one": "{{count}} item",
+  "items_other": "{{count}} items",
+  "notSet": "Not set",
+  "increase": "Increase: {{label}}",
+  "decrease": "Decrease: {{label}}",
+  "clear": "Clear: {{label}}",
+  "title": {
+    "feed": "Outfits for you",
+    "chat": "Style assistant",
+    "catalog": "Catalog",
+    "tryOn": "Virtual try-on",
+    "result": "On you",
+    "profile": "Profile",
+    "newPerson": "New person",
+    "card": "Your card",
+    "restore": "Restore"
+  }
+}

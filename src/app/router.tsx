@@ -1,0 +1,58 @@
+import { Outlet, redirect, ScrollRestoration, type RouteObject } from 'react-router';
+import { CardPage } from '../pages/card';
+import { CatalogPage } from '../pages/catalog';
+import { CatalogOutfitPage } from '../pages/catalog-outfit';
+import { ChatPage } from '../pages/chat';
+import { ConversationPage } from '../pages/conversation';
+import { FeedPage } from '../pages/feed';
+import { NewPersonPage } from '../pages/new-person';
+import { PersonPage } from '../pages/person';
+import { ProfilePage } from '../pages/profile';
+import { RestorePage } from '../pages/restore';
+import { ResultPage } from '../pages/result';
+import { TryOnPage } from '../pages/try-on';
+import type { AppData } from '../state/appData';
+import { useApp } from '../state/store';
+import { Toaster } from '../ui/Toast';
+
+function Root() {
+  return (
+    <>
+      <Outlet />
+      <Toaster />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+/** Lets the page open only with the data it needs, otherwise leads to the nearest page that works. */
+const needs =
+  (ready: (state: AppData, id: string | undefined) => boolean, otherwise: string): RouteObject['loader'] =>
+  ({ params }) =>
+    ready(useApp.getState(), params.id) ? null : redirect(otherwise);
+
+export const routes: RouteObject[] = [
+  {
+    element: <Root />,
+    HydrateFallback: () => null,
+    children: [
+      { path: '/', element: <FeedPage /> },
+      { path: '/chat', element: <ChatPage /> },
+      { path: '/chat/current', element: <ConversationPage />, loader: needs((s) => !!s.thread, '/chat') },
+      { path: '/catalog', element: <CatalogPage /> },
+      {
+        path: '/catalog/outfit',
+        element: <CatalogOutfitPage />,
+        loader: needs((s) => !!s.thread?.messages.some((m) => m.kind === 'outfit'), '/catalog'),
+      },
+      { path: '/try-on', element: <TryOnPage /> },
+      { path: '/try-on/result', element: <ResultPage />, loader: needs((s) => !!s.result, '/try-on') },
+      { path: '/profile', element: <ProfilePage /> },
+      { path: '/profile/new', element: <NewPersonPage /> },
+      { path: '/profile/:id', element: <PersonPage />, loader: needs((s, id) => s.people.some((p) => p.id === id), '/profile') },
+      { path: '/card', element: <CardPage /> },
+      { path: '/restore', element: <RestorePage />, loader: needs(() => false, '/profile?tab=data') },
+      { path: '*', loader: () => redirect('/') },
+    ],
+  },
+];
