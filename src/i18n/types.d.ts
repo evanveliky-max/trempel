@@ -1,5 +1,6 @@
 import 'i18next';
 import type catalog from '../locales/en/catalog.json';
+import type chat from '../locales/en/chat.json';
 import type common from '../locales/en/common.json';
 import type feed from '../locales/en/feed.json';
 
@@ -7,6 +8,6 @@ import type feed from '../locales/en/feed.json';
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common';
-    resources: { catalog: typeof catalog; common: typeof common; feed: typeof feed };
+    resources: { catalog: typeof catalog; chat: typeof chat; common: typeof common; feed: typeof feed };
   }
 }

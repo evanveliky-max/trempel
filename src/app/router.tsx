@@ -37,7 +37,8 @@ export const routes: RouteObject[] = [
     HydrateFallback: () => null,
     children: [
       { path: '/', element: <FeedPage /> },
-      { path: '/chat', element: <ChatPage /> },
+      // The tab leads to the last conversation. Its Back starts a new one.
+      { path: '/chat', element: <ChatPage />, loader: needs((s) => !s.thread, '/chat/current') },
       { path: '/chat/current', element: <ConversationPage />, loader: needs((s) => !!s.thread, '/chat') },
       { path: '/catalog', element: <CatalogPage /> },
       {

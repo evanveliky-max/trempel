@@ -4,7 +4,7 @@ import { MAX_PICKS, togglePick } from '../domain/picks';
 import { toggleReaction } from '../domain/reactions';
 import type { Person, Reaction } from '../domain/types';
 import { deletePhoto, deletePhotosExcept, openStorage, saveData, wipeAll } from '../storage/db';
-import type { AppData, Thread, TryOnResult } from './appData';
+import { withoutRunningWork, type AppData, type Thread, type TryOnResult } from './appData';
 import { demoData, emptyData } from './demo';
 
 interface AppState extends AppData {
@@ -78,7 +78,7 @@ export const useApp = create<AppState>()((set, get) => {
     },
     replaceAll: async (data) => {
       previousPicks = [];
-      await setAndTidy(data);
+      await setAndTidy(withoutRunningWork(data));
       await saveNow();
     },
   };
@@ -96,7 +96,7 @@ export async function bootstrap(): Promise<void> {
   const opened = await openStorage(() => useApp.setState({ storageOk: false }));
   const storageOk = opened.kind !== 'unavailable';
   if (opened.kind === 'broken') await wipeAll();
-  const data = opened.kind === 'data' ? opened.data : await demoData();
+  const data = opened.kind === 'data' ? withoutRunningWork(opened.data) : await demoData();
   useApp.setState({ ...data, storageOk });
   if (storageOk) await deletePhotosExcept(usedPhotos(data));
   await saveNow();

@@ -1,15 +1,12 @@
 import { useNavigate } from 'react-router';
+import { useStylist } from './useStylist';
 
-/** What the chat page finds in the address state when it was opened with a question. */
-export interface ChatEntry {
-  ask: string;
-}
-
-/** Opens the chat with this question. Without a question it only opens the chat. */
+/** Starts a new conversation with this question. Without a question it only opens the chat. */
 export function useAskInChat(): (text: string) => void {
   const navigate = useNavigate();
+  const { askAnew } = useStylist();
   return (text) => {
-    const ask = text.trim();
-    void navigate('/chat', ask ? { state: { ask } satisfies ChatEntry } : undefined);
+    askAnew(text);
+    void navigate(text.trim() ? '/chat/current' : '/chat');
   };
 }

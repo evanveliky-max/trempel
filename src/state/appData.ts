@@ -75,3 +75,10 @@ export const appDataSchema: z.ZodType<AppData> = z
       .nullable(),
   })
   .refine((d) => d.people[0]!.id === YOU_ID && d.people.some((p) => p.id === d.activePersonId));
+
+/** After a restart nobody works on it any more. */
+export function withoutRunningWork(data: AppData): AppData {
+  if (!data.thread) return data;
+  const messages = data.thread.messages.map((m) => (m.kind === 'work' && m.status === 'running' ? { ...m, status: 'failed' as const } : m));
+  return { ...data, thread: { messages } };
+}

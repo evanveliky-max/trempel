@@ -16,3 +16,6 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Filters | Ten colours instead of four, "Outerwear" and "Bottoms" instead of "Jackets" and "Trousers", also Dresses and Accessories | The catalog has these products, the owner chose the categories |
 | Filters | The sheet button counts with the search text too | It must say how many products will be on the page |
 | Catalog | "No products found" with a button that clears the search and the filters | Not in the design |
+| Chat | A step shows its second line only when the stylist gets to it | The design knows the future; a real stylist does not |
+| Chat | If the stylist fails or the app was closed meanwhile: "Something went wrong" with "Try again" | Not in the design |
+| Chat | Every item can be swapped | In the design only the trousers |

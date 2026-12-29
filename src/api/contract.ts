@@ -15,7 +15,10 @@ export interface TrempelApi {
   searchProducts(q: { locale: string; text: string; filters: Filters }, s?: AbortSignal): Promise<{ items: Product[]; total: number }>;
   /** Keeps the order of the ids. Unknown ids are left out. */
   getByIds(q: { locale: string; productIds: string[]; outfitIds: string[] }, s?: AbortSignal): Promise<{ products: Product[]; outfits: Outfit[] }>;
-  /** Steps as they happen, then one outfit. previousProductIds: the outfit that this text wants changed. */
+  /**
+   * Steps as they happen, then one outfit. text: the request, and below it, each on a new line, what was added before the answer.
+   * previousProductIds: the outfit that this text wants changed.
+   */
   askStylist(q: { locale: string; text: string; style: Style; previousProductIds: string[] }, s?: AbortSignal): AsyncIterable<StylistEvent>;
   /** What could replace a product. The product itself is first. keepIds: the rest of the outfit. */
   getAlternatives(q: { locale: string; productId: string; keepIds: string[] }, s?: AbortSignal): Promise<Product[]>;
