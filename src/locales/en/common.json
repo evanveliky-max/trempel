@@ -1,0 +1,16 @@
+{
+  "nav": { "main": "Main", "feed": "Feed", "chat": "Chat", "catalog": "Catalog", "you": "You" },
+  "you": "You",
+  "yourProfile": "Your profile",
+  "back": "Back",
+  "close": "Close",
+  "stylingFor": "Styling for",
+  "stylingForMenu": "Styling for, settings",
+  "closeMenu": "Close menu",
+  "settings": "Settings",
+  "loading": "Loading",
+  "loadError": "Something went wrong.",
+  "tryAgain": "Try again",
+  "items_one": "{{count}} item",
+  "items_other": "{{count}} items"
+}
