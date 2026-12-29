@@ -39,3 +39,4 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Restore | "Style" for a person without a photo, and a line that everything on this phone will be replaced | Not in the design; the person must know before the tap |
 | Person, Try-on | The upload button says "Reading the photo" while it is read, a new person cannot be saved then | Not in the design; the photo would be lost |
 | All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |
+| Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |

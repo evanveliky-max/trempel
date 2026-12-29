@@ -70,7 +70,7 @@ test('reload during work offers Try again', async ({ page }) => {
 
 test('the conversation waits behind the Chat tab, Back starts a new one', async ({ page }) => {
   await interview(page);
-  await page.getByRole('link', { name: 'Catalog' }).click();
+  await page.getByRole('link', { name: 'Catalog', exact: true }).click();
   await page.getByRole('link', { name: 'Chat' }).click();
   await expect(card(page)).toBeVisible();
   await page.reload();

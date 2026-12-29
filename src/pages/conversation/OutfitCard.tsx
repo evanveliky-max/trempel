@@ -5,14 +5,20 @@ import { formatPrice } from '../../i18n/format';
 import type { OutfitMessage } from '../../state/thread';
 import { useStylist } from '../../state/useStylist';
 import { useTryOnOutfit } from '../../state/useTryOnOutfit';
-import { Button } from '../../ui/Button';
+import { Button, LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
 import { ProductThumb } from '../../ui/ProductThumb';
 import { ShopLink } from '../../ui/ShopLink';
 import { showToast } from '../../ui/Toast';
 
-export function OutfitCard({ message: { id, outfit } }: { message: OutfitMessage }) {
+interface Props {
+  message: OutfitMessage;
+  /** The catalog shows the latest outfit of the chat only. */
+  latest: boolean;
+}
+
+export function OutfitCard({ message: { id, outfit }, latest }: Props) {
   const { t, i18n } = useTranslation(['chat', 'common']);
   const { swap } = useStylist();
   const tryOnOutfit = useTryOnOutfit();
@@ -78,6 +84,7 @@ export function OutfitCard({ message: { id, outfit } }: { message: OutfitMessage
         <Icon name="wand" size={20} />
         {t('common:tryOn')}
       </Button>
+      {latest && <LinkButton to="/catalog/outfit">{t('openInCatalog')}</LinkButton>}
     </section>
   );
 }

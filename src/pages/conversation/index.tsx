@@ -36,6 +36,7 @@ function Messages({ thread }: { thread: Thread }) {
   const { t } = useTranslation(['chat', 'common']);
   const { retry } = useStylist();
   const { messages } = thread;
+  const latest = messages.findLast((m) => m.kind === 'outfit');
 
   // The last question goes to the top, with its answer below. The first one is there already.
   const lastQuestion = useRef<HTMLDivElement>(null);
@@ -86,6 +87,6 @@ function Messages({ thread }: { thread: Thread }) {
     }
     // Waits behind the button above.
     if (messages[i - 1]?.kind === 'work') return null;
-    return <OutfitCard key={m.id} message={m} />;
+    return <OutfitCard key={m.id} message={m} latest={m === latest} />;
   });
 }

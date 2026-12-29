@@ -37,6 +37,31 @@ test('chat → outfit → try-on → its items in the catalog → try-on → res
   await expect(total(page)).toHaveText('€75');
 });
 
+test('chat → the latest outfit in the catalog → back to the chat', async ({ page }) => {
+  await page.goto('./?stub=fast#/chat');
+  await page.getByRole('button', { name: /^Job interview/ }).click();
+  await page.getByRole('button', { name: 'Put an outfit together' }).click();
+  await page.getByRole('button', { name: 'See the outfit' }).click();
+  const link = page.getByRole('link', { name: 'Open in catalog' });
+  await expect(link).toHaveCount(1);
+
+  await page.getByRole('textbox').fill('no heels');
+  await page.getByRole('button', { name: 'Put an outfit together' }).click();
+  await page.getByRole('button', { name: 'See the outfit' }).click();
+  // The catalog shows the latest outfit only, so an older one has no link.
+  const cards = page.getByRole('main').getByRole('region');
+  await expect(cards).toHaveCount(2);
+  await expect(link).toHaveCount(1);
+  const title = await cards.last().getByRole('heading').innerText();
+  await cards.last().getByRole('link', { name: 'Open in catalog' }).click();
+
+  await expect(page).toHaveURL(/#\/catalog\/outfit$/);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/#\/chat\/current$/);
+  await expect(cards).toHaveCount(2);
+});
+
 test('catalog → filter → five items → try-on', async ({ page }) => {
   await page.goto('./?stub=fast#/catalog');
   await page.getByRole('button', { name: /^Filters/ }).click();
