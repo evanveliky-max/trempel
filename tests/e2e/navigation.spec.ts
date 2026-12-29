@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectSaved } from './helpers';
 
 test('four tabs open and are marked', async ({ page }) => {
   await page.goto('./');
@@ -28,6 +29,7 @@ test('the demo people have faces in the menu', async ({ page }) => {
   await page.goto('./#/catalog');
   await page.getByRole('button', { name: 'Styling for, settings' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
+  await expectSaved(page, 'activePersonId', 'alex');
   await page.reload();
   await page.getByRole('button', { name: 'Styling for, settings' }).click();
   await expect(page.getByRole('button', { name: /Alex/ })).toHaveAttribute('aria-pressed', 'true');
