@@ -5,6 +5,7 @@ import type { Product } from '../../domain/types';
 import { Icon } from '../../ui/Icon';
 import { useModal } from '../../ui/useModal';
 import { inLayers } from './places';
+import { Sweep } from './Sweep';
 
 interface Props {
   photoId: string;
@@ -47,7 +48,7 @@ export function Generating({ photoId, products, imageId, onCancel }: Props) {
             imageId ? (
               <span className="absolute inset-x-0 h-[3px] animate-edge bg-white shadow-[0_0_24px_10px_rgba(255,255,255,.9)] motion-reduce:hidden" />
             ) : (
-              <span className="absolute inset-x-0 top-0 h-[90px] animate-sweep bg-linear-to-b from-white/0 to-white/85 motion-reduce:hidden" />
+              <Sweep />
             )
           }
         >

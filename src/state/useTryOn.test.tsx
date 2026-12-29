@@ -29,7 +29,7 @@ test('sends the photo and the clothes, keeps the picture and says when it is don
   const createTryOn = vi.fn(stub.createTryOn);
   const { result, input, onDone, state } = await start({ createTryOn });
   expect(state()).toBe('idle');
-  act(() => result.current.run(input));
+  act(() => void result.current.run(input));
   expect(state()).toBe('generating');
   await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
   const [{ photo, productIds }] = createTryOn.mock.calls[0]!;
@@ -43,7 +43,7 @@ test('sends the photo and the clothes, keeps the picture and says when it is don
 
 test('shows the finished picture for a moment before it is done', async () => {
   const { result, input, onDone, state } = await start({}, 80);
-  act(() => result.current.run(input));
+  act(() => void result.current.run(input));
   await waitFor(() => expect(state()).toBe('reveal'));
   expect(await (await getPhoto(result.current.imageId!))!.text()).toBe('made');
   expect(onDone).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ test.each([
 ] as const)('cancelled %s it leaves nothing behind', async (_, when) => {
   const slow = createStubApi({ delayMs: 200, fail: 'none', compose: async () => png('made') });
   const { result, input, onDone, state } = await start(slow, 200);
-  act(() => result.current.run(input));
+  act(() => void result.current.run(input));
   await waitFor(() => expect(state()).toBe(when));
   const { imageId } = result.current;
   act(() => result.current.cancel());
@@ -72,7 +72,7 @@ test('leaving the page cancels the try-on', async () => {
   const slow = createStubApi({ delayMs: 200, fail: 'none', compose: async () => png('made') });
   let signal: AbortSignal | undefined;
   const { result, input, onDone, unmount } = await start({ createTryOn: (q, s) => slow.createTryOn(q, (signal = s)) });
-  act(() => result.current.run(input));
+  act(() => void result.current.run(input));
   await waitFor(() => expect(signal).toBeDefined());
   unmount();
   expect(signal!.aborted).toBe(true);
@@ -85,16 +85,16 @@ test('after an error it can be tried again', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   const createTryOn = vi.fn(stub.createTryOn).mockRejectedValueOnce(new Error('no'));
   const { result, input, onDone, state } = await start({ createTryOn });
-  act(() => result.current.run(input));
+  act(() => void result.current.run(input));
   await waitFor(() => expect(state()).toBe('error'));
   expect(useApp.getState().result).toBeNull();
-  act(() => result.current.run(input));
+  act(() => void result.current.run(input));
   await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
 });
 
 test('a photo that is gone is an error', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   const { result, input, state } = await start();
-  act(() => result.current.run({ ...input, photoId: 'gone' }));
+  act(() => void result.current.run({ ...input, photoId: 'gone' }));
   await waitFor(() => expect(state()).toBe('error'));
 });

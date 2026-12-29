@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useNavigationType } from 'react-router';
-import { useApi } from '../../api/client';
 import { displayName } from '../../app/displayName';
 import { PageHeader } from '../../app/PageHeader';
 import { Shell } from '../../app/Shell';
-import { useLoad } from '../../app/useLoad';
+import { useProducts } from '../../app/useProducts';
 import { YOU_ID } from '../../domain/people';
 import { sameIds } from '../../domain/picks';
-import type { Product } from '../../domain/types';
 import { PhotoBlock } from '../../photo/PhotoBlock';
 import { usePhotoFile } from '../../photo/usePhotoFile';
 import { useApp } from '../../state/store';
@@ -45,7 +43,7 @@ export function TryOnPage() {
     if (!photoId || !products?.length) return;
     const productIds = products.map((p) => p.id);
     const inChat = currentOutfit(useApp.getState().thread)?.products.map((p) => p.id) ?? [];
-    tryOn.run({ photoId, productIds, personId: other.chosen ? null : person.id, fromChat: sameIds(productIds, inChat) });
+    void tryOn.run({ photoId, productIds, personId: other.chosen ? null : person.id, fromChat: sameIds(productIds, inChat) });
   };
 
   return (
@@ -152,17 +150,4 @@ function useOtherPhoto(activePersonId: string) {
     /** The first tap asks for a photo, a tap on the chosen one asks for another. */
     choose: () => (photoId && !chosen ? setChosenOver(activePersonId) : choose()),
   };
-}
-
-/** The products with these ids, in this order. Asks the backend only for ids it has not asked for yet. */
-function useProducts(ids: string[]): { state: 'loading' | 'error' | 'ready'; data: Product[] | null; retry(): void } {
-  const api = useApi();
-  const locale = useTranslation().i18n.language;
-  const [asked, setAsked] = useState(ids);
-  const added = ids.filter((id) => !asked.includes(id));
-  if (added.length > 0) setAsked([...asked, ...added]);
-  const { state, data, retry } = useLoad(`${locale} ${asked.join()}`, (signal) =>
-    asked.length > 0 ? api.getByIds({ locale, productIds: asked, outfitIds: [] }, signal).then((r) => r.products) : Promise.resolve([]),
-  );
-  return { state, data: data && ids.flatMap((id) => data.find((p) => p.id === id) ?? []), retry };
 }

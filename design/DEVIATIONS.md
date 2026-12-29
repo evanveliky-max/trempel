@@ -23,3 +23,6 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Try-on | Other photo asks for a picture at once, a second tap asks for another | In the design it can be chosen but not filled |
 | Try-on | A person without a photo gets the block "Your photo" of the first try-on screen (AppTryOn) | The screen with people has no such state |
 | Try-on | Not enabled buttons are grey as in AppTryOn, also in the filters | One look for the same thing |
+| Try-on result | On a low screen the picture is lower than 500 px | Otherwise the buttons at the bottom cover Before and After |
+| Try-on result | "Change in chat" opens the conversation, "View items" the outfit in the catalog, or a list if the outfit is not from the chat | In the design both lead to the same page |
+| Try-on result | "Other trousers" becomes "Other tops", "Other shoes" and so on for clothes without trousers | The design has only an outfit with trousers |
