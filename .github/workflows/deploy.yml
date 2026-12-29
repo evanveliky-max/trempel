@@ -5,38 +5,35 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 permissions:
   contents: read
+  actions: read
+  pages: write
+  id-token: write
 
 jobs:
+  # The same commit was usually tested on its branch already. Then the tests are not repeated.
+  tested:
+    runs-on: ubuntu-latest
+    outputs:
+      before: ${{ steps.look.outputs.before }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)
+          echo "Successful test runs of this commit: $n"
+          if [ "$n" -gt 0 ]; then echo before=yes >> "$GITHUB_OUTPUT"; else echo before=no >> "$GITHUB_OUTPUT"; fi
+
   ci:
+    needs: tested
+    if: needs.tested.outputs.before != 'yes'
     uses: ./.github/workflows/ci.yml
 
-  build:
-    needs: ci
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+  pages:
+    needs: [tested, ci]
+    if: ${{ !cancelled() && needs.tested.result == 'success' && (needs.tested.outputs.before == 'yes' || needs.ci.result == 'success') }}
+    uses: ./.github/workflows/pages.yml
+    with:
+      main: ${{ github.sha }}

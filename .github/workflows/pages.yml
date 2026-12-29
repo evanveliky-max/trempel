@@ -1,0 +1,58 @@
+name: Put both sites online
+
+# The real app at /trempel/ and the draft at /trempel/draft/. GitHub replaces the whole site each time, so both are built.
+on:
+  workflow_call:
+    inputs:
+      main:
+        description: Tested commit for the real app. Empty = the one that is online now.
+        type: string
+        default: ''
+      draft:
+        description: Commit for the draft. Empty = the newest commit of any other branch.
+        type: string
+        default: ''
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    # One at a time, and none is stopped halfway.
+    concurrency: { group: pages, cancel-in-progress: false }
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN: ${{ inputs.main }}
+          DRAFT: ${{ inputs.draft }}
+          RUNS: repos/${{ github.repository }}/actions/workflows
+        run: |
+          [ -n "$MAIN" ] || MAIN=$(gh api "$RUNS/deploy.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          [ -n "$DRAFT" ] || DRAFT=$(gh api "$RUNS/ci.yml/runs?event=push&per_page=1" --jq '.workflow_runs[0].head_sha')
+          [[ "$MAIN" =~ ^[0-9a-f]{40}$ && "$DRAFT" =~ ^[0-9a-f]{40}$ ]]
+          echo "main=$MAIN" >> "$GITHUB_OUTPUT"
+          echo "draft=$DRAFT" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.commits.outputs.main }}', path: main }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.commits.outputs.draft }}', path: draft }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: '*/package-lock.json' }
+      - run: npm ci && npm run build
+        working-directory: main
+      - run: npm ci && npx vite build --base /trempel/draft/
+        working-directory: draft
+        # A broken draft must not hold up the real app.
+        continue-on-error: ${{ inputs.main != '' }}
+      - run: if [ -d draft/dist ]; then mv draft/dist main/dist/draft; fi
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: main/dist }
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -22,5 +22,5 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, contextOptions: { reducedMotion: 'reduce' } },
     },
   ],
-  webServer: { command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort', url, reuseExistingServer: false },
+  webServer: { command: 'npm run build && npm run build:draft && npx vite preview --host 127.0.0.1 --port 4173 --strictPort', url, reuseExistingServer: false },
 });

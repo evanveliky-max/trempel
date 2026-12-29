@@ -1,0 +1,19 @@
+name: Draft
+
+# Starts together with the tests of a branch and does not wait for them: the draft is for a first look on a phone.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [requested]
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    uses: ./.github/workflows/pages.yml
+    with:
+      draft: ${{ github.event.workflow_run.head_sha }}

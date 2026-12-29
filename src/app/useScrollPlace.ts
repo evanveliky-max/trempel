@@ -1,20 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject, type UIEvent } from 'react';
 import { NavigationType, useLocation, useNavigationType } from 'react-router';
+import { SCROLL_KEY } from '../storage/names';
 
-const STORE = 'scroll';
 /** How far each page of this visit was scrolled. The browser and the router remember that only for the whole window. */
 const places = new Map<string, number>(read());
 
 function read(): [string, number][] {
   try {
-    return JSON.parse(sessionStorage.getItem(STORE) ?? '[]') as [string, number][];
+    return JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? '[]') as [string, number][];
   } catch {
     return [];
   }
 }
 function save(): void {
   try {
-    sessionStorage.setItem(STORE, JSON.stringify([...places]));
+    sessionStorage.setItem(SCROLL_KEY, JSON.stringify([...places]));
   } catch {
     // Without a storage a reloaded page starts at the top.
   }

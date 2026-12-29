@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { DATA_VERSION, readAppData, type AppData } from '../state/appData';
+import { DATABASE } from './names';
 
 interface Schema extends DBSchema {
   state: { key: string; value: unknown };
@@ -22,7 +23,6 @@ export interface Listener {
   onOtherTab(data: AppData): void;
 }
 
-const NAME = 'trempel';
 const KEY = 'app';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -48,7 +48,7 @@ const urls = new Map<string, string>();
 let listener: Listener = { onSaving: () => {}, onOtherTab: () => {} };
 
 function connect(): Promise<IDBPDatabase<Schema>> {
-  const mine = openDB<Schema>(NAME, 1, {
+  const mine = openDB<Schema>(DATABASE, 1, {
     upgrade(d) {
       d.createObjectStore('state');
       d.createObjectStore('photos');
@@ -135,7 +135,7 @@ export function closeStorage(): void {
 
 function listenToTabs(): void {
   if (typeof BroadcastChannel === 'undefined') return;
-  channel = new BroadcastChannel(NAME);
+  channel = new BroadcastChannel(DATABASE);
   channel.onmessage = () => void lookAtOtherTab();
   // A sleeping page may have missed the message.
   document.addEventListener('visibilitychange', onVisible);

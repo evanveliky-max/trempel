@@ -1,12 +1,12 @@
 import i18n, { type Resource, type ResourceLanguage } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { LOCALE_KEY } from '../storage/names';
 import { pseudo } from './pseudo';
 
 /** Add a language: a folder in src/locales with the same files as "en", and its code here. */
 export const SUPPORTED_LOCALES: readonly string[] = ['en'];
 /** Long fake texts that show where the layout breaks. Only through ?lang=en-XA. */
 const PSEUDO_LOCALE = 'en-XA';
-const LOCALE_KEY = 'trempel-locale';
 
 const files = import.meta.glob<ResourceLanguage[string]>('../locales/*/*.json', { eager: true, import: 'default' });
 
