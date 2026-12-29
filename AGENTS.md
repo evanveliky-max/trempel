@@ -17,7 +17,7 @@ All three must pass before a commit that changes the app. CI also runs the journ
 
 ## Rules
 
-1. Looks come from `design/source`, never by eye. A deliberate difference needs a line in `design/DEVIATIONS.md`.
+1. Colours come from the tokens in `src/index.css`, icons, figures and animations from `design/source`, never by eye (see `design/README.md`). A deliberate difference needs a line in `design/DEVIATIONS.md`.
 2. Every visible word lives in `src/locales/en`. No text in components (ESLint checks).
 3. Screens use the API contract only and never import `src/api/stub` (ESLint checks).
 4. A person's photo goes to `createTryOn` and nowhere else.

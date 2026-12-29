@@ -15,21 +15,12 @@ export const productSchema: z.ZodType<Product> = z.object({
   image: z.object({ url: z.string(), ratio: z.number().positive() }),
 });
 
-const tagSchema = z.object({
-  productId: z.string(),
-  side: z.enum(['left', 'right']),
-  x: z.number(),
-  y: z.number(),
-  line: z.string(),
-});
-
 export const outfitSchema: z.ZodType<Outfit> = z.object({
   id: z.string().min(1),
   title: z.string(),
   note: z.string().nullable(),
   audience: z.enum(AUDIENCES).nullable(),
   products: z.array(productSchema).min(1),
-  figure: z.object({ url: z.string(), background: z.tuple([z.number(), z.number(), z.number()]), tags: z.array(tagSchema) }).nullable(),
 });
 
 export const styleFields = {

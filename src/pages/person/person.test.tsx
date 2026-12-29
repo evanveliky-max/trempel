@@ -15,18 +15,23 @@ function open(...entries: string[]) {
   return router;
 }
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }));
+/** A button in one of the groups of the page. */
+const choice = (group: string, name: string) => within(screen.getByRole('group', { name: group })).getByRole('button', { name });
 const alex = () => useApp.getState().people.find((p) => p.id === 'alex')!;
 
 test('edits save by themselves', async () => {
   open('/profile/alex');
-  await userEvent.selectOptions(await screen.findByLabelText('Shopping for'), 'Any');
-  await userEvent.selectOptions(screen.getByLabelText('Age group'), '55+');
+  await screen.findByRole('group', { name: 'Shopping for' });
+  await userEvent.click(choice('Shopping for', 'Any'));
+  await userEvent.click(choice('Age group', '18–34'));
+  await userEvent.click(choice('Age group', '55+'));
+  expect(choice('Age group', '18–34')).toHaveAttribute('aria-pressed', 'false');
   await click('Increase: Temperature');
   await click('Decrease: Temperature');
   await click('Rainy');
   await click('Windy');
   expect(alex().style).toEqual({ shoppingFor: 'any', ageGroup: '55+', temperatureC: 19, conditions: ['windy'] });
-  await userEvent.selectOptions(screen.getByLabelText('Age group'), 'Not set');
+  await userEvent.click(choice('Age group', '55+')); // once more takes it back
   await click('Clear: Temperature');
   expect(alex().style).toMatchObject({ ageGroup: null, temperatureC: null });
   await userEvent.type(screen.getByLabelText('Relationship'), ' of mine');
@@ -48,7 +53,8 @@ test('a new name shows in the title, an empty one is not saved', async () => {
 
 test('You has no name field and no Remove', async () => {
   open('/profile/you');
-  expect(await screen.findByLabelText('Shopping for')).toHaveDisplayValue('Not set');
+  const shoppingFor = await screen.findByRole('group', { name: 'Shopping for' });
+  expect(within(shoppingFor).queryByRole('button', { pressed: true })).toBeNull();
   expect(screen.queryByLabelText('Name')).toBeNull();
   expect(screen.queryByLabelText('Relationship')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
@@ -59,7 +65,7 @@ test('new person needs a name', async () => {
   const field = await screen.findByLabelText('Name');
   expect(field).toBeValid();
   await userEvent.type(field, '   ');
-  await click('Save');
+  await click('Save person');
   expect(field).toBeInvalid();
   expect(field).toHaveAccessibleDescription('Enter a name.');
   expect(field).toHaveFocus();
@@ -77,13 +83,13 @@ test('name is cut at 24 characters', async () => {
 test('new person appears in the menu and can be chosen, a double tap adds one', async () => {
   const router = open('/profile', '/profile/new');
   await userEvent.type(await screen.findByLabelText('Name'), 'Mum');
-  await userEvent.selectOptions(screen.getByLabelText('Shopping for'), 'Women');
-  await userEvent.dblClick(screen.getByRole('button', { name: 'Save' }));
+  await userEvent.click(choice('Shopping for', 'Women'));
+  await userEvent.dblClick(screen.getByRole('button', { name: 'Save person' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/profile'));
   expect(useApp.getState().people.map((p) => p.name)).toEqual(['', 'Alex', 'Mum']);
   expect(useApp.getState().people[2]!.style).toEqual({ ...EMPTY_STYLE, shoppingFor: 'women' });
   expect(useApp.getState().activePersonId).toBe('you');
-  await click('Styling for, settings');
+  await click('Styling for, account');
   await userEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: /Mum/ }));
   expect(useApp.getState().people.find((p) => p.id === useApp.getState().activePersonId)!.name).toBe('Mum');
 });

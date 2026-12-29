@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -18,13 +18,14 @@ export const codeOf = (card: Locator): Mask => ({
 });
 
 /**
- * Compares the page with a picture of the design (design/reference/<name>.png).
+ * Compares the page with its approved picture (design/reference/<name>.png).
+ * With UPDATE_REFERENCE=1 it takes a new picture instead: look at it before you commit it.
  * Masked places are painted the same colour in both pictures, so only the rest counts.
  */
 export async function expectMatchesDesign(
   page: Page,
   reference: string,
-  { mask = [], maxDiffRatio = 0.02 }: { mask?: Mask[]; maxDiffRatio?: number } = {},
+  { mask = [], maxDiffRatio = 0.005 }: { mask?: Mask[]; maxDiffRatio?: number } = {},
 ): Promise<void> {
   const want = PNG.sync.read(readFileSync(join(dir, `${reference}.png`)));
   await page.setViewportSize({ width: want.width, height: want.height });
@@ -33,6 +34,7 @@ export async function expectMatchesDesign(
   await page.getByRole('main').evaluateAll((all) => all.forEach((main) => (main.parentElement!.parentElement!.scrollTop = 0)));
   await page.waitForLoadState('networkidle');
   const buffer = await page.screenshot({ animations: 'disabled' });
+  if (process.env.UPDATE_REFERENCE) return writeFileSync(join(dir, `${reference}.png`), buffer);
   const got = PNG.sync.read(buffer);
   expect({ width: got.width, height: got.height }).toEqual({ width: want.width, height: want.height });
 
@@ -48,7 +50,7 @@ export async function expectMatchesDesign(
   await test.info().attach(`${reference}-got`, { body: buffer, contentType: 'image/png' });
   await test.info().attach(`${reference}-diff`, { body: PNG.sync.write(diff), contentType: 'image/png' });
   if (process.env.SHOW_DIFF) console.log(`${reference}: ${(ratio * 100).toFixed(2)}% differs`);
-  expect(ratio, `${reference} differs from the design`).toBeLessThanOrEqual(maxDiffRatio);
+  expect(ratio, `${reference} differs from its picture`).toBeLessThanOrEqual(maxDiffRatio);
 }
 
 function paint(png: PNG, box: { x: number; y: number; width: number; height: number }) {

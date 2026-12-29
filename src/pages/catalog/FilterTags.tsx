@@ -26,7 +26,7 @@ export function FilterTags({ filters, onChange }: { filters: Filters; onChange(f
   const active = activeFilters(filters);
   if (active.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-1.5">
       {active.map((f) => {
         const name = nameOf(f);
         return (
@@ -35,10 +35,10 @@ export function FilterTags({ filters, onChange }: { filters: Filters; onChange(f
             type="button"
             aria-label={t('removeFilter', { name })}
             onClick={() => onChange(f.without)}
-            className="flex h-11 items-center gap-2 rounded-full border border-border bg-control pr-3 pl-4 text-base font-medium"
+            className="pill-40 flex items-center gap-1.5 rounded-full bg-surface pr-3 pl-3.5 text-[15px] font-medium"
           >
             {name}
-            <Icon name="close" size={18} />
+            <Icon name="close" size={15} />
           </button>
         );
       })}

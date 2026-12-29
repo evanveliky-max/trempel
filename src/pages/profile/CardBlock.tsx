@@ -54,27 +54,25 @@ export function CardBlock() {
 
   return (
     <>
-      <Link to="/card" className="grid grid-cols-[132px_minmax(0,1fr)] items-center gap-[18px] rounded-[20px] bg-sheet p-4">
-        <span className="block h-[213px]">{ready && <Picture src={ready.png} alt="" className="size-full" />}</span>
-        <span className="flex min-w-0 flex-col gap-1.5 wrap-anywhere">
-          <span className="text-[19px]/6 font-semibold">{t('title')}</span>
-          <span className="text-base/[23px] text-[#d4d4d8]">{t('text')}</span>
-        </span>
+      <Link to="/card" className="mx-auto flex max-w-80 flex-col items-center gap-3.5 rounded-[22px] pt-1 text-center">
+        <span className="block aspect-[330/532] w-54.5">{ready && <Picture src={ready.png} alt="" className="size-full" />}</span>
+        <span className="text-lg/6 font-semibold">{t('title')}</span>
+        <span className="-mt-3 text-[15px]/[21px] text-muted">{t('text')}</span>
       </Link>
       <div className="flex flex-col gap-2.5">
         {card.state === 'error' && (
-          <p role="alert" className="text-base/[23px] text-[#ff9b9b]">
+          <p role="alert" className="text-[15px]/[21px] text-danger">
             {t('common:loadError')}
           </p>
         )}
         <Button look="primary" disabled={card.state === 'loading'} onClick={() => void save()}>
-          <Icon name={how ? 'check' : 'download'} size={20} className="shrink-0" />
+          <Icon name={how ? 'check' : 'download'} size={18} className="shrink-0" />
           <span aria-live="polite">{card.state === 'error' ? t('common:tryAgain') : t(how ?? 'save')}</span>
         </Button>
         {ready && ready.leftOut > 0 && <p className="text-[15px]/[21px] text-muted">{t('leftOut', { count: ready.leftOut })}</p>}
         {field}
         <Button disabled={reading} onClick={choose}>
-          <Icon name={reading ? 'spinner' : 'image'} size={20} className={`shrink-0 ${reading ? 'motion-safe:animate-spin' : ''}`} />
+          <Icon name={reading ? 'spinner' : 'image'} size={18} className={`shrink-0 ${reading ? 'motion-safe:animate-spin' : ''}`} />
           {t(reading ? 'reading' : 'restore')}
         </Button>
       </div>

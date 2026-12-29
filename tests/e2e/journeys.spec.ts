@@ -3,7 +3,7 @@ import { expectSaved } from './helpers';
 
 const generate = async (page: Page) => {
   await expect(page).toHaveURL(/#\/try-on$/);
-  await page.getByRole('button', { name: 'Generate try-on' }).click();
+  await page.getByRole('button', { name: 'Try it on' }).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
   await expect(page.getByRole('main').getByRole('img')).toHaveJSProperty('complete', true);
   await expect(page.getByRole('heading', { name: 'On you' })).toBeVisible();
@@ -70,7 +70,6 @@ test('catalog → filter → five items → try-on', async ({ page }) => {
   await sheet.getByRole('button', { name: /^Show \d+ products$/ }).click();
   await expect(sheet).toBeHidden();
   for (let i = 0; i < 5; i++) await page.getByRole('article').getByRole('button', { name: /^Pick\b/ }).first().click();
-  await expect(page.getByText('5 of 5 picked')).toBeVisible();
-  await page.getByRole('link', { name: 'Try on' }).click();
+  await page.getByRole('link', { name: 'Try-on 5 pieces' }).click();
   await generate(page);
 });

@@ -31,22 +31,22 @@ export function Generating({ photoId, products, imageId, onCancel }: Props) {
       }}
       className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none animate-show flex-col overflow-hidden border-0 bg-bg p-0 pt-[env(safe-area-inset-top)] text-text"
     >
-      <div className="mx-auto box-border flex h-16 w-full max-w-[1080px] shrink-0 items-center gap-1 pt-2 pr-4 pb-1 pl-1">
-        <button type="button" aria-label={t('cancel')} onClick={onCancel} className="grid h-13 w-12 shrink-0 place-items-center text-white">
-          <Icon name="close" />
+      <div className="mx-auto box-border flex h-14.5 w-full max-w-[1080px] shrink-0 items-center gap-2.5 px-4">
+        <button type="button" aria-label={t('cancel')} onClick={onCancel} className="pill-40 grid w-11 shrink-0 place-items-center rounded-full bg-surface">
+          <Icon name="close" size={19} />
         </button>
-        <span role="status" className="text-[22px]/[28px] font-semibold tracking-[-0.02em]">
+        <span role="status" className="text-2xl/8 font-semibold tracking-[-0.02em]">
           {t(imageId ? 'done' : 'puttingOn')}
         </span>
       </div>
-      <div className="mx-auto box-border w-full max-w-[600px] shrink-0 px-4 pt-3">
+      <div className="mx-auto box-border w-full max-w-[600px] shrink-0 px-4 pt-1">
         <PhotoStage
           photoId={photoId}
           alt=""
           className="h-[min(500px,calc(100svh-88px))]"
           over={
             imageId ? (
-              <span className="absolute inset-x-0 h-[3px] animate-edge bg-white shadow-[0_0_24px_10px_rgba(255,255,255,.9)] motion-reduce:hidden" />
+              <span className="absolute inset-x-0 h-[3px] animate-edge bg-primary motion-reduce:hidden" />
             ) : (
               <Sweep />
             )

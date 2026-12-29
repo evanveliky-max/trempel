@@ -33,7 +33,7 @@ export function BottomDialog({ role, labelledBy, describedBy, onClose, shade, cl
       className={`fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none flex-col justify-end border-0 p-0 text-text backdrop:bg-transparent ${shade}`}
     >
       <div
-        className={`mx-auto box-border flex w-full animate-rise flex-col overflow-y-auto rounded-t-3xl bg-sheet px-4 pb-[calc(20px+env(safe-area-inset-bottom))] ${className}`}
+        className={`mx-auto box-border flex w-full animate-rise flex-col overflow-y-auto rounded-t-[26px] bg-surface px-5 pb-[calc(20px+env(safe-area-inset-bottom))] ${className}`}
       >
         {children}
       </div>

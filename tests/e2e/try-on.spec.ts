@@ -3,14 +3,19 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectSaved, phonePhoto, savedPhotos, seed } from './helpers';
 
 const PICKS = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
-const generate = (page: Page) => page.getByRole('button', { name: 'Generate try-on' });
-const who = (page: Page, name: string) => page.getByRole('group', { name: 'Who is it for?' }).getByRole('button', { name });
+const OTHER = 'Use another photo once';
+const generate = (page: Page) => page.getByRole('button', { name: 'Try it on' });
+const style = async (page: Page, name: string) => {
+  await page.getByRole('button', { name: 'Styling for, account' }).click();
+  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+};
+const once = (page: Page) => page.getByText('Used once and not saved to anyone');
 const working = (page: Page) => page.getByRole('dialog', { name: 'Making your try-on' });
 
 async function open(page: Page, stub = 'fast', change: object = {}) {
   await seed(page, { picks: PICKS, ...change });
   await page.goto(`./?stub=${stub}#/try-on`);
-  await expect(page.getByText('Navy blazer')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Navy blazer' })).toBeVisible();
 }
 async function choose(page: Page, button: string, file: { name: string; mimeType: string; buffer: Buffer }) {
   const chooser = page.waitForEvent('filechooser');
@@ -20,7 +25,7 @@ async function choose(page: Page, button: string, file: { name: string; mimeType
 
 test('generates and opens the result', async ({ page }) => {
   await open(page);
-  await expect(who(page, 'You')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Your try-on appears here')).toBeVisible();
   await expect(page.getByTestId('total')).toHaveText('€78');
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
@@ -60,33 +65,34 @@ test('error keeps photo and clothes', async ({ page }) => {
   await open(page, 'error');
   await generate(page).click();
   await expect(page.getByRole('alert')).toHaveText('The try-on wasn’t created. Your photo and clothes are still here.');
-  await expect(who(page, 'You')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Your try-on appears here')).toBeVisible();
   await expect(page.getByTestId('total')).toHaveText('€78');
   await expect(page.getByRole('button', { name: 'Try again' })).toBeInViewport({ ratio: 1 });
 });
 
 test('person without a photo must add one first', async ({ page }) => {
   await open(page, 'fast', { peopleWithoutPhoto: ['alex'] });
-  await expect(page.getByRole('heading', { name: 'Photo of Alex' })).toBeHidden();
-  await who(page, 'Alex').click();
-  await expect(page.getByRole('heading', { name: 'Photo of Alex' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add a photo to continue' })).toBeDisabled();
-  await choose(page, 'Upload', await phonePhoto(page, 600, 400));
   await expect(generate(page)).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Change' })).toBeVisible();
+  await style(page, 'Alex');
+  await expect(page.getByText('Add a photo of Alex to try this on')).toBeVisible();
+  await expect(generate(page)).toBeDisabled();
+  await choose(page, 'Add photo', await phonePhoto(page, 600, 400));
+  await expect(generate(page)).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible();
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
 });
 
 test('files that are not pictures change nothing', async ({ page }) => {
   await open(page, 'fast', { peopleWithoutPhoto: ['you'] });
-  await choose(page, 'Upload', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  await choose(page, 'Add photo', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   await expect(page.getByText('This file is not a picture.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add your photo to continue' })).toBeDisabled();
-  await choose(page, 'Upload', await phonePhoto(page, 600, 400));
+  await expect(page.getByText('Add a photo of yourself to try this on')).toBeVisible();
+  await expect(generate(page)).toBeDisabled();
+  await choose(page, 'Add photo', await phonePhoto(page, 600, 400));
   await expect(generate(page)).toBeEnabled();
   const before = await savedPhotos(page);
-  await choose(page, 'Change', { name: 'b.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('broken') });
+  await choose(page, 'Change photo', { name: 'b.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('broken') });
   await expect(page.getByText('This picture can’t be opened. Try another one.')).toBeVisible();
   await expect(generate(page)).toBeEnabled();
   expect((await savedPhotos(page)).map((p) => p.id)).toEqual(before.map((p) => p.id));
@@ -96,20 +102,21 @@ test('uploaded photo is upright, at most 1280 px and has no GPS data', async ({ 
   await open(page, 'fast', { peopleWithoutPhoto: ['you'] });
   const file = await phonePhoto(page, 3000, 2000);
   expect(file.buffer.includes('Exif')).toBe(true);
-  await choose(page, 'Upload', file);
+  await choose(page, 'Add photo', file);
   await expect(generate(page)).toBeEnabled();
   const saved = (await savedPhotos(page)).filter((p) => p.type === 'image/jpeg');
   expect(saved).toEqual([expect.objectContaining({ width: 853, height: 1280, hasMetadata: false })]);
 });
 
-test('Other photo is used once and not saved to any person', async ({ page }) => {
+test('a photo for one time is not saved to any person', async ({ page }) => {
   await open(page);
-  await choose(page, 'Other photo', await phonePhoto(page, 900, 600));
-  await expect(who(page, 'Other photo')).toHaveAttribute('aria-pressed', 'true');
-  await expect(who(page, 'You')).toHaveAttribute('aria-pressed', 'false');
-  await who(page, 'Alex').click();
-  await expect(who(page, 'Other photo')).toHaveAttribute('aria-pressed', 'false');
-  await who(page, 'Other photo').click();
+  await choose(page, OTHER, await phonePhoto(page, 900, 600));
+  await expect(once(page)).toBeVisible();
+  // Another person has their own photo.
+  await style(page, 'Alex');
+  await expect(once(page)).toBeHidden();
+  await style(page, 'You');
+  await expect(once(page)).toBeVisible();
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
   const state = await page.evaluate(
@@ -126,23 +133,30 @@ test('Other photo is used once and not saved to any person', async ({ page }) =>
   expect(state.people.map((p) => p.photoId)).not.toContain(state.result.beforeId);
   // Back: the same photo is still chosen.
   await page.goBack();
-  await expect(who(page, 'Other photo')).toHaveAttribute('aria-pressed', 'true');
+  await expect(once(page)).toBeVisible();
 });
 
-test('Other photo is deleted when the page is left without a try-on', async ({ page }) => {
+test('a photo for one time is deleted when it is not used', async ({ page }) => {
   await open(page);
-  await choose(page, 'Other photo', await phonePhoto(page, 600, 400));
-  await expect(who(page, 'Other photo')).toHaveAttribute('aria-pressed', 'true');
-  expect(await savedPhotos(page)).toHaveLength(3);
-  await page.getByRole('link', { name: 'Back' }).click();
-  await expect.poll(async () => (await savedPhotos(page)).length).toBe(2);
+  const count = async () => (await savedPhotos(page)).length;
+  await choose(page, OTHER, await phonePhoto(page, 600, 400));
+  await expect(once(page)).toBeVisible();
+  expect(await count()).toBe(3);
+  await page.getByRole('button', { name: 'Back to your photo' }).click();
+  await expect(page.getByText('Your try-on appears here')).toBeVisible();
+  await expect.poll(count).toBe(2);
+
+  await choose(page, OTHER, await phonePhoto(page, 600, 400));
+  await expect(once(page)).toBeVisible();
+  await page.getByRole('link', { name: 'Feed' }).click();
+  await expect.poll(count).toBe(2);
 });
 
 test('removing all clothes offers Pick clothes', async ({ page }) => {
   await open(page);
   for (const name of ['Navy blazer', 'White T-shirt', 'Wine trousers', 'Brown loafers']) await page.getByRole('button', { name: `Remove: ${name}` }).click();
   await expect(page.getByTestId('total')).toHaveText('€0');
-  await expect(page.getByText('0 of 5')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No clothes yet' })).toBeFocused();
   await expect(generate(page)).toBeHidden();
   await page.getByRole('link', { name: 'Pick clothes' }).click();
   await expect(page).toHaveURL(/#\/catalog$/);
@@ -151,7 +165,7 @@ test('removing all clothes offers Pick clothes', async ({ page }) => {
 
 test('items are drawn over an uploaded photo', async ({ page }) => {
   await open(page);
-  await choose(page, 'Other photo', await phonePhoto(page, 900, 600));
+  await choose(page, OTHER, await phonePhoto(page, 900, 600));
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
   const pictures = (await savedPhotos(page)).filter((p) => p.type === 'image/jpeg');
@@ -164,10 +178,10 @@ test('Undo brings the picks back on this page', async ({ page }) => {
   await open(page);
   await page.goto('./?stub=fast#/');
   await page.getByRole('button', { name: 'Try-on 4 clothes picked' }).click();
-  await expect(page.getByText('Green coat')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Green coat' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByText('Navy blazer')).toBeVisible();
-  await expect(page.getByText('Green coat')).toBeHidden();
+  await expect(page.getByRole('img', { name: 'Navy blazer' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Green coat' })).toBeHidden();
   await expect(page.getByTestId('total')).toHaveText('€78');
 });
 
@@ -181,7 +195,7 @@ test('no accessibility problems in any state, nothing is cut off at 320 px', asy
   await working(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   expect(await problems()).toEqual([]);
   await page.getByRole('button', { name: 'Cancel' }).click();
-  await who(page, 'Alex').click();
+  await style(page, 'Alex');
   expect(await problems()).toEqual([]);
 
   await page.setViewportSize({ width: 320, height: 568 });

@@ -27,15 +27,15 @@ function OpenSheet({ onClose, title, aside, compact = false, children }: Props) 
     <BottomDialog
       labelledBy={titleId}
       onClose={onClose}
-      shade={compact ? 'bg-black/55' : 'bg-black/60'}
+      shade="bg-black/40"
       className={`pt-2 ${compact ? 'max-h-[70dvh] max-w-[520px]' : 'max-h-[90dvh] max-w-[600px] gap-[18px]'}`}
     >
-      <div className={`sticky top-0 z-10 flex shrink-0 items-center gap-3 bg-sheet ${compact ? 'h-15' : '-mb-2 h-13'}`}>
-        <h2 id={titleId} className={`min-w-0 flex-1 font-semibold ${compact ? 'text-xl/[26px]' : 'text-[21px]/[27px]'}`}>
+      <div className={`sticky top-0 z-10 flex shrink-0 items-center gap-3 bg-surface ${compact ? 'h-14' : '-mb-2 h-13'}`}>
+        <h2 id={titleId} className="min-w-0 flex-1 text-lg/6 font-semibold">
           {title}
         </h2>
         {aside}
-        <IconButton icon="close" label={t('close')} onClick={onClose} className="-mr-2" />
+        <IconButton icon="close" label={t('close')} onClick={onClose} className="-mr-3" />
       </div>
       {children}
     </BottomDialog>

@@ -23,7 +23,7 @@ export function ChatPage() {
       header={<PageHeader title={t('common:title.chat')} />}
       bar={<ChatInput value={text} placeholder={t('field')} onChange={setText} onSend={send} />}
     >
-      <p className="max-w-[320px] rounded-[4px_18px_18px_18px] border border-line bg-sheet px-4 py-3.5 text-[17px]/[25px]">{t('hello')}</p>
+      <p className="max-w-[320px] pt-2 text-[17px]/[26px]">{t('hello')}</p>
       <div className="mt-auto flex flex-col gap-2">
         <div className="text-[15px]/5 text-muted">{t('tapExample')}</div>
         {EXAMPLES.map((key) => {
@@ -35,7 +35,7 @@ export function ChatPage() {
               type="button"
               aria-pressed={chosen}
               onClick={() => setText(example)}
-              className={`min-h-13 rounded-[14px] border bg-sheet px-4 py-2.5 text-left text-base/[22px] ${chosen ? 'border-primary' : 'border-line'}`}
+              className={`min-h-11 max-w-full self-start rounded-[22px] px-4 py-2.5 text-left text-[15px]/5 font-medium ${chosen ? 'bg-primary text-on-primary' : 'bg-surface'}`}
             >
               {example}
             </button>

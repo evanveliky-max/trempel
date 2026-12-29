@@ -28,7 +28,7 @@ test('two tabs show the same people, and none of them is lost', async ({ page, c
   const other = await context.newPage();
   await other.goto('./?stub=fast#/profile/new');
   await other.getByLabel('Name').fill('Mum');
-  await other.getByRole('button', { name: 'Save' }).click();
+  await other.getByRole('button', { name: 'Save person' }).click();
   await expect(page.getByRole('button', { name: /^Mum/ })).toBeVisible();
   await page.getByRole('button', { name: /^Alex/ }).click();
   await expectSaved(page, 'activePersonId', 'alex');
@@ -42,7 +42,7 @@ test('without room for a new photo the old one stays', async ({ page }) => {
   await expectSaved(page, 'version', 1);
   const before = (await savedPhotos(page)).map((p) => p.id);
   await noRoomForPhotos(page);
-  await choose(page, 'Change', await phonePhoto(page, 900, 900));
+  await choose(page, 'Change photo', await phonePhoto(page, 900, 900));
   await expect(page.getByText('The photo couldn’t be saved. Nothing was changed.')).toBeVisible();
   await page.reload();
   await expect(photo).toBeVisible();
@@ -116,8 +116,8 @@ test('a new person waits for the photo that is being read', async ({ page }) => 
       return real.call(this);
     };
   });
-  await choose(page, 'Upload', photo);
-  const save = page.getByRole('button', { name: 'Save' });
+  await choose(page, 'Add photo', photo);
+  const save = page.getByRole('button', { name: 'Save person' });
   await expect(page.getByRole('button', { name: 'Reading the photo' })).toBeVisible();
   await expect(save).toBeDisabled();
   await save.click();
@@ -151,12 +151,13 @@ test('leaving while a card is read does not bring the person back', async ({ pag
   await expect(page).toHaveURL(/#\/chat$/);
 });
 
-test('Back works on a page that another address led to', async ({ page }) => {
-  await page.goto('./?stub=fast#/try-on/result');
-  await expect(page).toHaveURL(/#\/try-on$/);
+test('Back works after an address that led somewhere else', async ({ page }) => {
+  await page.goto('./?stub=fast#/profile/nobody');
+  await expect(page).toHaveURL(/#\/profile$/);
+  await page.getByRole('link', { name: 'Edit: Alex' }).click();
+  await expect(page).toHaveURL(/#\/profile\/alex$/);
   await page.getByRole('link', { name: 'Back' }).click();
-  await expect(page).not.toHaveURL(/#\/try-on$/);
-  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page).toHaveURL(/#\/profile$/);
 });
 
 test('a very tall picture without a card is refused soon', async ({ page }) => {

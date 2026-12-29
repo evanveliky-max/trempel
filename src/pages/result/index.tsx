@@ -96,7 +96,7 @@ function Result({ result }: { result: TryOnResult }) {
           right={
             <>
               {products && (
-                <div data-testid="total" className="pr-2.5 text-2xl/8 font-semibold">
+                <div data-testid="total" className="text-lg/6 font-semibold">
                   {formatPrice(totalCents(products), i18n.language)}
                 </div>
               )}
@@ -132,14 +132,14 @@ function Result({ result }: { result: TryOnResult }) {
         over={
           <>
             {busy && <Sweep atOnce />}
-            <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 rounded-[25px] bg-bg p-[3px]">
+            <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 rounded-full bg-surface">
               {[false, true].map((after) => (
                 <button
                   key={String(after)}
                   type="button"
                   aria-pressed={showAfter === after}
                   onClick={() => setShowAfter(after)}
-                  className={`h-11 rounded-[22px] px-4.5 text-base font-medium whitespace-nowrap ${showAfter === after ? 'bg-primary text-on-primary' : 'text-white'}`}
+                  className={`pill-36 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap ${showAfter === after ? 'bg-primary text-on-primary' : ''}`}
                 >
                   {t(after ? 'after' : 'before')}
                 </button>
@@ -156,7 +156,7 @@ function Result({ result }: { result: TryOnResult }) {
         <OtherOptions {...found.data} chosenId={(next ?? products[found.data.place]!).id} onChoose={(p) => void change(products[found.data!.place]!, p)} />
       )}
       {products && listOpen && (
-        <OutfitItemsSheet outfit={{ id: 'result', title, note: null, audience: null, products, figure: null }} highlightId={null} onClose={() => setListOpen(false)} />
+        <OutfitItemsSheet outfit={{ id: 'result', title, note: null, audience: null, products }} highlightId={null} onClose={() => setListOpen(false)} />
       )}
     </Shell>
   );
@@ -166,7 +166,7 @@ function OtherOptions({ options, chosenId, onChoose }: Options & { chosenId: str
   const { t, i18n } = useTranslation('tryOn');
   return (
     <section role="group" aria-labelledby="other" className="flex flex-col gap-2.5">
-      <h2 id="other" className="text-[17px]/[22px] font-medium">
+      <h2 id="other" className="text-[17px]/[23px] font-semibold">
         {t(`other.${options[0]!.category}`)}
       </h2>
       <div className="grid grid-cols-3 gap-2.5">
@@ -176,8 +176,8 @@ function OtherOptions({ options, chosenId, onChoose }: Options & { chosenId: str
             type="button"
             aria-pressed={p.id === chosenId}
             onClick={() => onChoose(p)}
-            className={`flex h-21 items-center justify-center gap-2.5 rounded-[14px] bg-photo px-2.5 text-[17px] font-semibold text-bg ${
-              p.id === chosenId ? 'outline-2 outline-offset-3 outline-white' : ''
+            className={`flex h-21 items-center justify-center gap-2.5 rounded-[20px] bg-surface px-2.5 text-[15px] font-medium ${
+              p.id === chosenId ? 'inset-ring-3 inset-ring-primary' : ''
             }`}
           >
             <ProductThumb product={p} size={{ w: 44, h: 70 }} />

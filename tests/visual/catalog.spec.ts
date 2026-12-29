@@ -16,15 +16,18 @@ test.beforeEach(async ({ page }) => {
 
 test('catalog', async ({ page }) => {
   for (const name of ['Navy blazer', 'Blue jeans']) await page.getByRole('article', { name }).getByRole('button', { name: /^Pick/ }).click();
-  // The design has six products, the app has more: the next row looks out above the bar.
-  await page.addStyleTag({ content: 'article:nth-of-type(n + 7) { visibility: hidden }' });
-  await expectMatchesDesign(page, 'AppCatalog', { mask: [count(page)] });
+  await expectMatchesDesign(page, 'AppCatalog');
+});
+
+test('filters', async ({ page }) => {
+  await filter(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expectMatchesDesign(page, 'AppFilters');
 });
 
 test('filters applied', async ({ page }) => {
   await filter(page);
   await page.getByRole('button', { name: 'Show 2 products' }).click();
   await expect(count(page)).toHaveText('2 products');
-  // The design says "Jackets", which is shorter and moves the next tag.
-  await expectMatchesDesign(page, 'AppFiltersOn', { mask: [page.getByRole('button', { name: /^Remove filter/ }).first(), page.getByRole('button', { name: /^Remove filter/ }).last()] });
+  await expectMatchesDesign(page, 'AppFiltersOn');
 });

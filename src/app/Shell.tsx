@@ -25,15 +25,15 @@ export function Shell({ header, children, bar, nav = true, wide = false }: Props
       <div {...useScrollPlace()} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
         <div className="flex min-h-full flex-col">
           {header}
-          <main className={`mx-auto box-border flex w-full flex-1 flex-col gap-5 px-4 pt-3 pb-6 ${wide ? 'max-w-[1080px]' : 'max-w-[600px]'}`}>
+          <main className={`mx-auto box-border flex w-full flex-1 flex-col gap-4 px-4 pt-1 pb-6 ${wide ? 'max-w-[1080px]' : 'max-w-[600px]'}`}>
             {children}
           </main>
         </div>
       </div>
       <div className="shrink-0">
         {bar && (
-          <section aria-label={t('actions')} className="border-t border-[#242427] bg-bg">
-            <div className={`mx-auto box-border flex max-w-[600px] flex-col gap-2.5 px-4 pt-3 ${nav ? 'pb-3' : 'pb-[calc(16px+env(safe-area-inset-bottom))]'}`}>
+          <section aria-label={t('actions')} className="bg-bg">
+            <div className={`mx-auto box-border flex max-w-[600px] flex-col gap-2.5 px-4 pt-2.5 ${nav ? 'pb-1' : 'pb-[calc(16px+env(safe-area-inset-bottom))]'}`}>
               {bar}
             </div>
           </section>

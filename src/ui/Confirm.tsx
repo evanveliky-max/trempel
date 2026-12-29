@@ -20,14 +20,14 @@ export function Confirm({ title, text, keepLabel, confirmLabel, onKeep, onConfir
       labelledBy={`${id}-title`}
       describedBy={`${id}-text`}
       onClose={onKeep}
-      shade="bg-black/60"
+      shade="bg-black/40"
       className="max-h-[90dvh] max-w-[600px] gap-[18px] pt-[22px]"
     >
       <div className="flex flex-col gap-1.5">
-        <h2 id={`${id}-title`} className="text-[19px]/6 font-semibold wrap-anywhere">
+        <h2 id={`${id}-title`} className="text-lg/6 font-semibold wrap-anywhere">
           {title}
         </h2>
-        <p id={`${id}-text`} className="text-base/[23px] text-[#d4d4d8]">
+        <p id={`${id}-text`} className="text-base/[23px] text-muted">
           {text}
         </p>
       </div>

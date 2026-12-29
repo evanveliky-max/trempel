@@ -30,8 +30,8 @@ export function Toaster() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-4 top-[calc(68px+env(safe-area-inset-top))] z-30 flex justify-center">
       {toast && (
-        <div className="pointer-events-auto flex min-h-12 max-w-full items-center gap-1 rounded-[14px] border border-border bg-control pl-4 text-base/[22px] text-text shadow-[0_16px_40px_rgba(0,0,0,.5)]">
-          <span className="min-w-0 py-2 pr-4">{toast.text}</span>
+        <div className="pointer-events-auto flex min-h-12 max-w-full items-center gap-1 rounded-3xl bg-text pl-5 text-base/[22px] text-surface shadow-[0_12px_32px_rgba(0,0,0,.25)]">
+          <span className="min-w-0 py-2 pr-5">{toast.text}</span>
           {toast.action && (
             <button
               type="button"

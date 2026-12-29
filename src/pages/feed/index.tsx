@@ -100,11 +100,11 @@ function Deck({ outfits }: { outfits: Outfit[] }) {
       <button
         type="button"
         onClick={() => tryOnOutfit(shown.products.map((p) => p.id))}
-        className="absolute bottom-[82px] left-3 box-border flex h-11 items-center gap-[7px] rounded-[22px] border border-border bg-surface pr-3 pl-[13px] text-[15px] font-semibold"
+        className="absolute pill-40 bottom-[70px] left-2.5 flex items-center gap-2 rounded-full bg-primary pr-2.5 pl-3.5 text-[15px] font-medium text-on-primary"
       >
-        <Icon name="wand" size={18} />
+        <Icon name="wand" size={17} />
         {t('tryOn')}
-        <span className="h-5 min-w-5 rounded-[10px] bg-primary text-center text-xs/5 text-on-primary">{shown.products.length}</span>
+        <span className="h-5 min-w-5 rounded-full bg-on-primary text-center text-xs/5 font-semibold text-primary">{shown.products.length}</span>
         <span className="sr-only">{t('tryOnPicked', { count: shown.products.length })}</span>
       </button>
       {sheet && <OutfitItemsSheet outfit={sheet.outfit} highlightId={sheet.productId} onClose={() => setSheet(null)} />}

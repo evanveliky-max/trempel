@@ -90,9 +90,9 @@ for (const count of [1, 2, 6])
     for (const id of ['you', ...extra.map((p) => p.id)]) {
       await page.goto(`./?stub=fast#/profile/${id}`);
       const chooser = page.waitForEvent('filechooser');
-      await page.getByRole('button', { name: 'Upload' }).click();
+      await page.getByRole('button', { name: 'Add photo' }).click();
       await (await chooser).setFiles(photo);
-      await expect(page.getByRole('button', { name: 'Change' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible();
     }
     await data(page);
     const card = await saved(page);

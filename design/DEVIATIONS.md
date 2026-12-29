@@ -3,6 +3,8 @@
 Every difference from `design/reference` that is not a bug gets a line here, with the reason.
 Raising `maxDiffRatio` or changing a reference picture also needs a line.
 
+On 29 December 2026 the owner chose a new look (see `README.md`), and every reference picture was taken anew. "The design" below means the screens the look was made from.
+
 | Screen | Difference | Why |
 |---|---|---|
 | All | Messages like "Your picks were replaced" appear at the top | Not in the design; the bottom belongs to the buttons |
@@ -12,7 +14,6 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Chat, step 2 | "21 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
 | Feed | The number on Try-on is the number of clothes in the outfit on the screen | The design always shows 4, also for an outfit of two |
 | Feed | A tap on the list of a low screen scrolls to the chosen item, the title stays | The design has no low screen |
-| Catalog | "21 products" instead of "3,376 products" | The real number of products in the stub |
 | Filters | Ten colours instead of four, "Outerwear" and "Bottoms" instead of "Jackets" and "Trousers", also Dresses and Accessories | The catalog has these products, the owner chose the categories |
 | Filters | The sheet button counts with the search text too | It must say how many products will be on the page |
 | Catalog | "No products found" with a button that clears the search and the filters | Not in the design |
@@ -20,9 +21,6 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Chat | If the stylist fails or the app was closed meanwhile: "Something went wrong" with "Try again" | Not in the design |
 | Chat | Every item can be swapped | In the design only the trousers |
 | Outfit from chat | An outfit without trousers goes through the options of its first item that has any | The design has only an outfit with trousers |
-| Try-on | Other photo asks for a picture at once, a second tap asks for another | In the design it can be chosen but not filled |
-| Try-on | A person without a photo gets the block "Your photo" of the first try-on screen (AppTryOn) | The screen with people has no such state |
-| Try-on | Not enabled buttons are grey as in AppTryOn, also in the filters | One look for the same thing |
 | Try-on result | On a low screen the picture is lower than 500 px | Otherwise the buttons at the bottom cover Before and After |
 | Try-on result | "Change in chat" opens the conversation, "View items" the outfit in the catalog, or a list if the outfit is not from the chat | In the design both lead to the same page |
 | Try-on result | "Other trousers" becomes "Other tops", "Other shoes" and so on for clothes without trousers | The design has only an outfit with trousers |
@@ -40,3 +38,9 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Person, Try-on | The upload button says "Reading the photo" while it is read, a new person cannot be saved then | Not in the design; the photo would be lost |
 | All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |
 | Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |
+| Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |
+| Person | A tap on a chosen button takes it back | The lists had "Not set", buttons have no place for it |
+| Try-on | "Use another photo once" under "Change photo" | The design has only "Change photo"; the photo for one time was there before and must not get lost |
+| Catalog | The number of products is only read out by a screen reader | The design does not show it |
+| Chat, Try-on result, Card, Restore | Only new colours and shapes | The owner's pictures do not show these screens |
+| Card | The card itself keeps its colours, and the app icon too | Cards that people saved must look the same; the icon is on their Home Screens |

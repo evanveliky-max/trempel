@@ -2,23 +2,27 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { expectSaved, savedPhotos, seed } from './helpers';
 
-const tab = (page: Page, name: string) => page.getByRole('group', { name: 'Profile sections' }).getByRole('button', { name }).click();
+const tab = (page: Page, name: string) => page.getByRole('group', { name: 'Account sections' }).getByRole('button', { name }).click();
+const account = async (page: Page) => {
+  await page.getByRole('button', { name: 'Styling for, account' }).click();
+  await page.getByRole('link', { name: 'Account' }).click();
+};
 const heart = (page: Page) => page.getByRole('region', { name: 'Outfits' }).getByRole('button', { name: 'More like this' }).first();
 
 test('a heart in the feed puts the outfit into Liked, and takes it out', async ({ page }) => {
   await page.goto('./?stub=fast');
   await heart(page).click();
   const nav = page.getByRole('navigation');
-  await nav.getByRole('link', { name: 'You' }).click();
+  await account(page);
   await tab(page, 'Liked');
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
   await page.reload();
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
   await nav.getByRole('link', { name: 'Feed' }).click();
   await heart(page).click();
-  await nav.getByRole('link', { name: 'You' }).click();
+  await account(page);
   await tab(page, 'Liked');
-  await expect(page.getByRole('link', { name: 'Open the feed' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open feed' })).toBeVisible();
 });
 
 test('deleting takes everything, also after a reload', async ({ page }) => {

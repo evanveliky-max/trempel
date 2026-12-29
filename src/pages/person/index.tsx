@@ -11,7 +11,7 @@ import { useApp } from '../../state/store';
 import { Button } from '../../ui/Button';
 import { Confirm } from '../../ui/Confirm';
 import { Icon } from '../../ui/Icon';
-import { PersonForm, Section } from './PersonForm';
+import { PersonForm } from './PersonForm';
 
 export function PersonPage() {
   const { id } = useParams();
@@ -41,15 +41,15 @@ function Details({ person }: { person: Person }) {
           if (next) updatePerson(person.id, { name: next }); // an empty name leaves the old one
         }}
       />
-      <Section>
-        <p className="text-base/[22px] text-muted">{t(storageOk ? 'autosave' : 'common:notSaved')}</p>
+      <div className="flex flex-col gap-2 pt-1.5">
+        <p className="text-[15px]/[21px] text-muted">{t(storageOk ? 'autosave' : 'common:notSaved')}</p>
         {person.id !== YOU_ID && (
           <Button look="warning" onClick={() => setAsking(true)}>
-            <Icon name="trash" size={20} className="shrink-0" />
+            <Icon name="trash" size={18} className="shrink-0" />
             <span className="truncate">{t('removePerson', { name })}</span>
           </Button>
         )}
-      </Section>
+      </div>
       {asking && (
         <Confirm
           title={t('removeTitle', { name })}

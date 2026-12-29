@@ -13,7 +13,7 @@ export function WorkCard({ work, outfit }: { work: WorkMessage; outfit: Outfit |
   const { t } = useTranslation('chat');
   const [open, setOpen] = useState(true);
   return (
-    <section className="relative flex flex-col gap-2.5 rounded-[4px_20px_20px_20px] border border-line bg-sheet px-4 pt-1.5 pb-4">
+    <section className="relative flex flex-col gap-2.5 rounded-[22px] bg-surface px-4 pt-1.5 pb-4">
       {/* Announced from here: inside the button it would take the button's name away. */}
       <span role="status" className="sr-only">
         {t(HEAD[work.status])}
@@ -22,7 +22,7 @@ export function WorkCard({ work, outfit }: { work: WorkMessage; outfit: Outfit |
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex min-h-13 items-center justify-between gap-3 text-left text-[19px]/[25px] font-semibold"
+        className="flex min-h-13 items-center justify-between gap-3 text-left text-lg/6 font-semibold"
       >
         {t(HEAD[work.status])}
         <Icon name="chevronDown" size={20} className={`shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
@@ -33,19 +33,19 @@ export function WorkCard({ work, outfit }: { work: WorkMessage; outfit: Outfit |
             <li
               key={s.step}
               aria-current={s.status === 'active' ? 'step' : undefined}
-              className={`grid grid-cols-[28px_minmax(0,1fr)] gap-3 transition-opacity duration-250 motion-reduce:transition-none ${s.status === 'waiting' ? 'opacity-78' : ''}`}
+              className={`grid grid-cols-[28px_minmax(0,1fr)] gap-3 transition-opacity duration-250 motion-reduce:transition-none ${s.status === 'waiting' ? 'opacity-90' : ''}`}
             >
               <div className="grid size-7 place-items-center">
                 <StepMark status={s.status} />
               </div>
               <div className="flex flex-col gap-0.5">
-                <div className="text-[17px]/7 font-medium">{t(`step.${s.step}`)}</div>
+                <div className="text-base/7 font-medium">{t(`step.${s.step}`)}</div>
                 {/* Keeps its line before the text is there, so the card does not grow at every step. */}
                 <div className="min-h-[21px] text-[15px]/[21px] text-muted">{s.detail}</div>
                 {s.swatches.length > 0 && (
                   <div className="mt-1.5 flex gap-[7px]">
                     {s.swatches.map((color) => (
-                      <span key={color} className="box-border size-[26px] rounded-full border border-[#63636c]" style={{ background: color }} />
+                      <span key={color} className="box-border size-[26px] rounded-full border border-muted" style={{ background: color }} />
                     ))}
                   </div>
                 )}
@@ -70,10 +70,10 @@ export function WorkCard({ work, outfit }: { work: WorkMessage; outfit: Outfit |
 function StepMark({ status }: { status: StepState['status'] }) {
   if (status === 'done')
     return (
-      <span className="grid size-7 place-items-center rounded-full bg-[#3e3e46] text-white">
+      <span className="grid size-7 place-items-center rounded-full bg-primary text-on-primary">
         <Icon name="check" size={17} stroke={2.6} />
       </span>
     );
   if (status === 'active') return <Icon name="spinner" stroke={2.4} className="motion-safe:animate-spin" />;
-  return <span className="box-border size-6 rounded-full border-2 border-[#63636c]" />;
+  return <span className="box-border size-6 rounded-full border-2 border-muted" />;
 }

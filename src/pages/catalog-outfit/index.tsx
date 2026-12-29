@@ -53,16 +53,16 @@ function OutfitInCatalog({ message: { id: messageId, outfit } }: { message: Outf
     >
       <Link
         to="/catalog"
-        className="box-content flex h-11 items-center gap-2 self-start rounded-full border border-border bg-control pr-3 pl-3.5 text-base font-medium"
+        className="box-content flex h-11 items-center gap-2 self-start rounded-full bg-surface pr-3.5 pl-4 text-[15px] font-medium"
       >
         <Icon name="sparkles" size={18} />
         {t('fromChat')}
         <span className="sr-only">. {t('closeOutfit')}</span>
-        <Icon name="close" size={18} />
+        <Icon name="close" size={16} />
       </Link>
       <div className="flex items-start justify-between gap-3">
-        <h2 className="min-w-0 text-[21px]/[27px] font-semibold tracking-[-0.01em]">{outfit.title}</h2>
-        <div data-testid="total" className="shrink-0 text-[28px]/[30px] font-semibold tracking-[-0.02em]">
+        <h2 className="min-w-0 text-lg/6 font-semibold">{outfit.title}</h2>
+        <div data-testid="total" className="shrink-0 text-lg/6 font-semibold">
           {formatPrice(totalCents(products), i18n.language)}
         </div>
       </div>
@@ -74,9 +74,9 @@ function OutfitInCatalog({ message: { id: messageId, outfit } }: { message: Outf
           swapPick(old.id, next.id);
         }}
       />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-3 gap-y-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(160px,calc(50%-5px)),1fr))] gap-2.5">
         {products.map((p, place) => (
-          <ProductCard key={place} low product={p} picked={picks.includes(p.id)} full={picks.length >= MAX_PICKS} onToggle={() => togglePick(p.id)} />
+          <ProductCard key={place} product={p} picked={picks.includes(p.id)} full={picks.length >= MAX_PICKS} onToggle={() => togglePick(p.id)} />
         ))}
       </div>
     </Shell>
@@ -107,14 +107,14 @@ function Options({ id, products, onChange }: OptionsProps) {
   const go = (step: number) => () => {
     if (options.length > 0) onChange(now, options[(n + step + options.length) % options.length]!);
   };
-  const look = 'rounded-xl border border-border bg-control';
+  const look = 'pill-40 rounded-full bg-surface';
   return (
     <div aria-busy={found.state === 'loading'} className="flex items-center justify-between gap-3">
-      <IconButton icon="chevronLeft" iconSize={22} label={t('previousOption')} onClick={go(-1)} className={look} />
-      <span role="status" className="text-center text-[17px] font-medium">
+      <IconButton icon="chevronLeft" iconSize={19} label={t('previousOption')} onClick={go(-1)} className={look} />
+      <span role="status" className="text-center text-base font-medium">
         {options.length > 0 && t('option', { n: n + 1, count: options.length })}
       </span>
-      <IconButton icon="chevronRight" iconSize={22} label={t('nextOption')} onClick={go(1)} className={look} />
+      <IconButton icon="chevronRight" iconSize={19} label={t('nextOption')} onClick={go(1)} className={look} />
     </div>
   );
 }

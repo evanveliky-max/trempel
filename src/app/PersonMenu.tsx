@@ -7,7 +7,7 @@ import { Icon } from '../ui/Icon';
 import { Avatar } from './Avatar';
 import { displayName } from './displayName';
 
-/** Who the whole app is styling for. The feed uses the large button. */
+/** Who the whole app is styling for, and the way to the account. The feed uses the large button. */
 export function PersonMenu({ large = false }: { large?: boolean }) {
   const { t } = useTranslation();
   const { people, activePersonId, setActivePerson } = useApp();
@@ -36,45 +36,43 @@ export function PersonMenu({ large = false }: { large?: boolean }) {
         aria-label={t('stylingForMenu')}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={`box-border flex items-center justify-between rounded-[26px] border border-border bg-surface pr-2.5 pl-[5px] text-muted ${
-          large ? 'h-13 w-19' : 'h-11 w-17'
-        }`}
+        className={`flex items-center gap-2 rounded-full pr-2.5 text-muted ${large ? 'h-11 bg-bg pl-1.5' : 'pill-40 bg-surface pl-1'}`}
       >
-        <Avatar key={active.photoId} person={active} size={large ? 40 : 32} />
-        <Icon name="chevronDown" size={14} />
+        <Avatar key={active.photoId} person={active} size={32} />
+        <Icon name="chevronDown" size={15} />
       </button>
       {open && (
         <>
-          <button type="button" tabIndex={-1} aria-label={t('closeMenu')} onClick={close} className="fixed inset-0 z-10 cursor-default!" />
-          <div
-            className={`absolute right-0 z-20 box-border flex w-64 flex-col rounded-xl border border-line bg-[#09090b] pt-4 pb-2.5 shadow-[0_16px_40px_rgba(0,0,0,.5)] ${
-              large ? 'top-15' : 'top-13'
-            }`}
-          >
-            <div className="px-4 pb-2 text-[11px]/[14px] font-semibold tracking-[.12em] text-[#8b8b95] uppercase">{t('stylingFor')}</div>
-            {people.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={p.id === active.id}
-                onClick={() => {
-                  setActivePerson(p.id);
-                  close();
-                }}
-                className="grid min-h-[46px] grid-cols-[28px_minmax(0,1fr)_20px] items-center gap-2.5 px-3.5 py-1 text-left"
-              >
-                <Avatar person={p} size={28} />
-                <span className="flex flex-col">
-                  <span className="truncate text-sm/[18px] font-medium">{displayName(p, t)}</span>
-                  <span className="truncate text-xs/4 text-muted">{p.id === YOU_ID ? t('yourProfile') : p.relationship}</span>
-                </span>
-                {p.id === active.id && <Icon name="check" size={18} />}
-              </button>
-            ))}
-            <div className="mx-[7px] my-1.5 h-px bg-line" />
-            <Link to="/profile?tab=data" onClick={() => setOpen(false)} className="flex h-11 items-center gap-2.5 px-4 text-sm font-medium text-[#d4d4d8]">
-              <Icon name="settings" size={16} />
-              {t('settings')}
+          <button type="button" tabIndex={-1} aria-label={t('closeMenu')} onClick={close} className="fixed inset-0 z-10 cursor-default! bg-black/40" />
+          <div className="absolute top-12 right-0 z-20 box-border flex w-68 flex-col rounded-[28px] bg-surface p-2 shadow-[0_18px_50px_rgba(0,0,0,.3)]">
+            <div className="px-3 pt-2 pb-1.5 text-[15px]/5 text-muted">{t('stylingFor')}</div>
+            <div className="max-h-[44dvh] overflow-y-auto overscroll-contain [scrollbar-width:none]">
+              {people.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={p.id === active.id}
+                  onClick={() => {
+                    setActivePerson(p.id);
+                    close();
+                  }}
+                  className="flex h-15 w-full items-center gap-3 rounded-[18px] px-3 text-left -outline-offset-3 hover:bg-control"
+                >
+                  <Avatar person={p} size={40} />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[17px]/[22px] font-semibold">{displayName(p, t)}</span>
+                    <span className="truncate text-[15px]/5 text-muted">{p.id === YOU_ID ? t('yourProfile') : p.relationship}</span>
+                  </span>
+                  {p.id === active.id && <Icon name="check" size={21} stroke={2.4} className="shrink-0" />}
+                </button>
+              ))}
+            </div>
+            <div className="mx-3 my-[7px] h-px shrink-0 bg-line" />
+            <Link to="/profile" onClick={() => setOpen(false)} className="flex h-13.5 shrink-0 items-center gap-3 rounded-[18px] px-3 text-[17px] font-medium hover:bg-control">
+              <span className="grid w-10 place-items-center">
+                <Icon name="settings" size={21} stroke={1.9} />
+              </span>
+              {t('account')}
             </Link>
           </div>
         </>

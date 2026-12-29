@@ -3,12 +3,13 @@ import { Link } from 'react-router';
 
 type Look = 'primary' | 'secondary' | 'danger' | 'warning';
 
-const BASE = 'flex h-13 shrink-0 items-center justify-center gap-2 rounded-[14px] box-border';
+const BASE = 'box-border flex h-11.5 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-center text-base/5 font-semibold';
 const LOOKS: Record<Look, string> = {
-  primary: 'px-4 bg-primary text-on-primary text-[17px] font-semibold disabled:bg-[#333338] disabled:text-[#c9c9cf]',
-  secondary: 'px-3.5 border border-border bg-control text-text text-base font-medium disabled:opacity-50',
-  danger: 'px-3.5 bg-danger text-white text-base font-semibold',
-  warning: 'px-3.5 border border-[#ff8080] text-[#ff9b9b] text-base font-medium',
+  primary: 'bg-primary text-on-primary disabled:bg-control disabled:text-muted',
+  // A sheet is as white as this button.
+  secondary: 'bg-surface text-text in-[dialog]:bg-control disabled:opacity-50',
+  danger: 'bg-danger text-on-primary',
+  warning: 'text-danger',
 };
 const classes = (look: Look, extra = '') => `${BASE} ${LOOKS[look]} ${extra}`;
 

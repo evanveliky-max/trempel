@@ -2,18 +2,23 @@
 @import '@fontsource-variable/space-grotesk';
 
 @theme {
-  --color-bg: #0d0d0d;
-  --color-surface: #151518;
-  --color-sheet: #18181b;
-  --color-control: #242426;
-  --color-line: #303036;
-  --color-border: #45454d;
-  --color-muted: #a1a1aa;
-  --color-text: #f4f4f5;
-  --color-primary: #e4e4e7;
-  --color-on-primary: #131315;
-  --color-photo: #ececee;
-  --color-danger: #c22745;
+  /* The page, and what lies on it: cards, sheets, fields and quiet buttons. */
+  --color-bg: #eff1ef;
+  --color-surface: #ffffff;
+  /* Quiet buttons on white, and stronger ones on the page. */
+  --color-control: #e2e6e3;
+  --color-raised: #d5dbd7;
+  --color-line: #d3d9d5;
+  --color-muted: #5b625e;
+  --color-text: #1b1d1c;
+  /* The only accent. It marks the main button, what is chosen and what is counted. */
+  --color-primary: #7a1430;
+  --color-on-primary: #ffffff;
+  /* The accent, thinned with white: a button that adds something. */
+  --color-tint: #ead9de;
+  /* Behind clothes and figures. */
+  --color-photo: #dfe2df;
+  --color-danger: #b3261e;
   --font-sans: var(--font-app);
   --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
   /* Shows once that the feed can be swiped. */
@@ -89,11 +94,28 @@
   }
 }
 
+/*
+ * A finger needs 44 px, the design draws many buttons 40 or 36 px high. The colour of these ends at the inner edge of a
+ * clear border. Each still needs its own rounding.
+ */
+@utility pill-40 {
+  box-sizing: border-box;
+  height: 44px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+@utility pill-36 {
+  box-sizing: border-box;
+  height: 44px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+
 @layer base {
   /* Space Grotesk has no Cyrillic. A language that needs another font overrides this with :lang(). */
   :root {
     --font-app: 'Space Grotesk Variable', 'Avenir Next', Helvetica, sans-serif;
-    color-scheme: dark;
+    color-scheme: light;
   }
   html {
     font-family: var(--font-app);
@@ -105,14 +127,14 @@
     color: var(--color-text);
   }
   ::placeholder {
-    color: #92929c;
+    color: var(--color-muted);
     opacity: 1;
   }
   button:not(:disabled) {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 3px solid var(--color-primary);
     outline-offset: 2px;
   }
   html:has(dialog[open]) {

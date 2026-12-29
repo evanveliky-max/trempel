@@ -61,7 +61,7 @@ function Messages({ thread }: { thread: Thread }) {
         <div
           key={m.id}
           ref={m.id === lastId ? lastQuestion : undefined}
-          className="max-w-[290px] scroll-mt-3 self-end rounded-[18px_18px_4px_18px] bg-[#3e3e46] px-4 py-3 text-[17px]/6 wrap-anywhere"
+          className="max-w-[280px] scroll-mt-3 self-end rounded-[22px] bg-surface px-4 py-3 text-[17px]/6 wrap-anywhere"
         >
           {m.text}
         </div>

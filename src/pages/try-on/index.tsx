@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useNavigationType } from 'react-router';
-import { displayName } from '../../app/displayName';
 import { PageHeader } from '../../app/PageHeader';
 import { Shell } from '../../app/Shell';
 import { useProducts } from '../../app/useProducts';
-import { YOU_ID } from '../../domain/people';
 import { sameIds } from '../../domain/picks';
-import { PhotoBlock } from '../../photo/PhotoBlock';
 import { usePhotoFile } from '../../photo/usePhotoFile';
 import { useApp } from '../../state/store';
 import { currentOutfit } from '../../state/thread';
@@ -16,45 +13,43 @@ import { putPhoto } from '../../storage/db';
 import { Button, LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { LoadState } from '../../ui/LoadState';
-import { ClothesList } from './ClothesList';
+import { ClothesRow } from './ClothesRow';
 import { Generating } from './Generating';
-import { WhoPicker } from './WhoPicker';
+import { PersonStage } from './PersonStage';
 
 /** Length of the reveal in the design. */
 const REVEAL_MS = 560;
 
 export function TryOnPage() {
   const { t } = useTranslation(['tryOn', 'common']);
-  const { t: common } = useTranslation();
   const navigate = useNavigate();
-  const { people, activePersonId, setActivePerson, updatePerson, picks, togglePick } = useApp();
+  const { people, activePersonId, updatePerson, picks, togglePick } = useApp();
   const person = people.find((p) => p.id === activePersonId)!;
   const other = useOtherPhoto(activePersonId);
   const clothes = useProducts(picks);
   const tryOn = useTryOn(() => void navigate('/try-on/result'), REVEAL_MS);
-  /** People who got a photo here. Their photo block stays, so that the photo can be changed. */
-  const [added, setAdded] = useState<string[]>([]);
+  // Another person in the menu: what went wrong was about the one before.
+  const cancel = useEffectEvent(tryOn.cancel);
+  useEffect(() => cancel(), [activePersonId]);
 
-  const photoId = other.chosen ? other.photoId : person.photoId;
+  const photoId = other.photoId ?? person.photoId;
   const products = clothes.data;
-  const isYou = person.id === YOU_ID;
 
   const generate = () => {
     if (!photoId || !products?.length) return;
     const productIds = products.map((p) => p.id);
     const inChat = currentOutfit(useApp.getState().thread)?.products.map((p) => p.id) ?? [];
-    void tryOn.run({ photoId, productIds, personId: other.chosen ? null : person.id, fromChat: sameIds(productIds, inChat) });
+    void tryOn.run({ photoId, productIds, personId: other.photoId ? null : person.id, fromChat: sameIds(productIds, inChat) });
   };
 
   return (
     <Shell
-      nav={false}
-      header={<PageHeader title={t('common:title.tryOn')} back="/" />}
+      header={<PageHeader title={t('common:title.tryOn')} />}
       bar={
         <>
           {tryOn.state === 'error' && (
-            <div role="alert" className="grid grid-cols-[24px_minmax(0,1fr)] gap-3 rounded-[14px] border border-[#8a4650] bg-[#2c181b] px-3.5 py-3 text-base/[22px] text-[#ffdfe2]">
-              <Icon name="warning" size={22} className="mt-px" />
+            <div role="alert" className="grid grid-cols-[24px_minmax(0,1fr)] gap-3 rounded-[18px] bg-surface px-4 py-3 text-[15px]/[21px]">
+              <Icon name="warning" size={21} className="text-danger" />
               {t('failed')}
             </div>
           )}
@@ -62,48 +57,36 @@ export function TryOnPage() {
             <LinkButton look="primary" to="/catalog">
               {t('pickClothes')}
             </LinkButton>
-          ) : photoId ? (
-            <Button look="primary" onClick={generate} disabled={!products}>
-              <Icon name="wand" size={20} />
+          ) : (
+            <Button look="primary" onClick={generate} disabled={!photoId || !products}>
+              <Icon name="wand" size={18} />
               {t(tryOn.state === 'error' ? 'common:tryAgain' : 'generate')}
             </Button>
-          ) : (
-            <Button look="primary" disabled>
-              {t(isYou ? 'addYourPhoto' : 'addPhoto')}
-            </Button>
           )}
-          <p className="text-center text-sm/[19px] text-muted">{t('preview')}</p>
         </>
       }
     >
-      <WhoPicker
-        people={people}
-        chosenId={other.chosen ? null : person.id}
+      {other.field}
+      <PersonStage
+        key={person.id}
+        person={person}
         otherPhotoId={other.photoId}
-        onPerson={(id) => {
+        readingOther={other.reading}
+        onPhoto={(id) => {
           tryOn.cancel();
-          other.leave();
-          setActivePerson(id);
+          updatePerson(person.id, { photoId: id });
         }}
         onOther={() => {
           tryOn.cancel();
           other.choose();
         }}
+        onBack={() => {
+          tryOn.cancel();
+          other.leave();
+        }}
       />
-      {other.field}
-      {!other.chosen && (!person.photoId || added.includes(person.id)) && (
-        <PhotoBlock
-          key={person.id}
-          photoId={person.photoId}
-          title={isYou ? t('yourPhoto') : t('photoOf', { name: displayName(person, common) })}
-          onChange={(id) => {
-            updatePerson(person.id, { photoId: id });
-            setAdded([...added, person.id]);
-          }}
-        />
-      )}
       {products ? (
-        <ClothesList
+        <ClothesRow
           products={products}
           onRemove={(id) => {
             tryOn.cancel();
@@ -123,31 +106,15 @@ export function TryOnPage() {
 /** A photo for one time. It belongs to nobody, so it is deleted with this page unless the result shows it. */
 function useOtherPhoto(activePersonId: string) {
   const cameBack = useNavigationType() === 'POP';
-  const [photoId, setPhotoId] = useState(() => {
+  // Choosing a person in the menu ends it, so it holds for one active person only.
+  const [other, setOther] = useState<{ photoId: string; over: string } | null>(() => {
     const { result } = useApp.getState();
-    return cameBack && result && result.personId === null ? result.beforeId : null;
+    return cameBack && result && result.personId === null ? { photoId: result.beforeId, over: activePersonId } : null;
   });
-  // Choosing a person in the menu above also ends it, so it holds for one active person only.
-  const [chosenOver, setChosenOver] = useState(photoId && activePersonId);
-  const chosen = photoId !== null && chosenOver === activePersonId;
-  useEffect(
-    () => () => {
-      if (photoId) useApp.getState().dropPhoto(photoId);
-    },
-    [photoId],
-  );
-  const { field, choose } = usePhotoFile((photo) => {
-    void putPhoto(photo).then((id) => {
-      setPhotoId(id);
-      setChosenOver(activePersonId);
-    });
-  });
-  return {
-    photoId,
-    chosen,
-    field,
-    leave: () => setChosenOver(null),
-    /** The first tap asks for a photo, a tap on the chosen one asks for another. */
-    choose: () => (photoId && !chosen ? setChosenOver(activePersonId) : choose()),
-  };
+  const photoId = other?.photoId;
+  useEffect(() => {
+    if (photoId) return () => useApp.getState().dropPhoto(photoId);
+  }, [photoId]);
+  const { field, choose, reading } = usePhotoFile(async (photo) => setOther({ photoId: await putPhoto(photo), over: activePersonId }));
+  return { photoId: other?.over === activePersonId ? other.photoId : null, field, choose, reading, leave: () => setOther(null) };
 }

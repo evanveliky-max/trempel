@@ -3,9 +3,8 @@ import { activeFilters, applyFilters, EMPTY_FILTERS } from './filters';
 import { audienceOf, cleanName, EMPTY_STYLE, MAX_NAME } from './people';
 import { MAX_PICKS, togglePick, totalCents } from './picks';
 import { toggleReaction } from './reactions';
-import { contrast, parseRgb, tagColors } from './tagColors';
 import { stepTemperature } from './temperature';
-import type { Category, Color, Audience, Product, Rgb, Season } from './types';
+import type { Category, Color, Audience, Product, Season } from './types';
 
 const item = (id: string, euros: number, category: Category, color: Color, audiences: Audience[], seasons: Season[]): Product => ({
   id, name: id, shopName: '[Shop]', shopUrl: null, priceCents: euros * 100, category, color, audiences, seasons, image: { url: '', ratio: 1 },
@@ -87,20 +86,5 @@ describe('people', () => {
     expect(MAX_NAME).toBe(24);
     expect(cleanName('x'.repeat(30))).toBe('x'.repeat(24));
     expect(cleanName('👩‍👩‍👧'.repeat(30))).toBe('👩‍👩‍👧'.repeat(3));
-  });
-});
-
-describe('price tag colours', () => {
-  test('same as in the design', () => {
-    expect(tagColors([236, 236, 238])).toEqual({ plate: 'rgb(217, 217, 219)', text: 'rgb(87, 87, 88)' });
-  });
-  test('text is readable on any photo', () => {
-    let seed = 7;
-    const next = () => (seed = (seed * 48271) % 2147483647) % 256;
-    for (let i = 0; i < 200; i++) {
-      const bg: Rgb = [next(), next(), next()];
-      const { plate, text } = tagColors(bg);
-      expect(contrast(parseRgb(plate), parseRgb(text)), `background ${bg}`).toBeGreaterThanOrEqual(4.5);
-    }
   });
 });

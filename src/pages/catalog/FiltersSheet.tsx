@@ -72,7 +72,7 @@ export function FiltersSheet({ text, filters, onApply, onClose }: Props) {
       <Choices label={t('colorLabel')}>
         {COLORS.map((c) => (
           <Chip key={c} pressed={draft.colors.includes(c)} onClick={() => change({ colors: toggle(draft.colors, c) })}>
-            <span className="box-border size-[15px] shrink-0 rounded-full border border-[#85858f]" style={{ background: SWATCHES[c] }} />
+            <span className="box-border size-[15px] shrink-0 rounded-full border border-muted" style={{ background: SWATCHES[c] }} />
             <span className="truncate">{t(`color.${c}`)}</span>
           </Chip>
         ))}
@@ -105,7 +105,7 @@ export function FiltersSheet({ text, filters, onApply, onClose }: Props) {
         <Button
           look="primary"
           aria-disabled={blocked || undefined}
-          className={blocked ? 'bg-[#333338]! text-[#c9c9cf]!' : ''}
+          className={blocked ? 'bg-control! text-muted!' : ''}
           onClick={() => {
             if (!blocked) onApply(draft);
           }}
@@ -121,11 +121,10 @@ function Choices({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      <div id={id} className="text-base/[22px] font-medium">
+      <div id={id} className="text-[15px]/5 font-medium">
         {label}
       </div>
-      {/* Four in a row, fewer on a narrow phone. */}
-      <div role="group" aria-labelledby={id} className="grid grid-cols-[repeat(auto-fill,minmax(max(80px,22%),1fr))] gap-2">
+      <div role="group" aria-labelledby={id} className="-mx-0.5 flex flex-wrap gap-x-1 gap-y-0.5">
         {children}
       </div>
     </div>

@@ -37,7 +37,7 @@ test('Pick all, then Try on; a picked item stays picked when the option changes'
   await expect(page.getByText('0 of 4 picked')).toBeVisible();
   await page.getByRole('article', { name: 'Wine trousers' }).getByRole('button', { name: /^Pick/ }).click();
   await page.getByRole('button', { name: 'Next option' }).click();
-  await expect(page.getByRole('article', { name: 'Blue jeans' }).getByRole('button', { name: /^Picked/ })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Blue jeans' }).getByRole('button', { name: /^Remove/ })).toBeVisible();
   await expect(page.getByText('1 of 4 picked')).toBeVisible();
   await page.getByRole('button', { name: 'Pick all 4' }).click();
   await expect(page.getByText('4 of 4 picked')).toBeVisible();

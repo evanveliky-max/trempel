@@ -16,7 +16,7 @@ export function Face({ src, size }: { src: string | Blob | null; size: number })
   const figure = ratio !== null && isFigure(ratio);
   return (
     <span
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ${src ? 'bg-photo' : 'bg-control text-muted'}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ${src ? 'bg-photo' : 'bg-raised text-text'}`}
       style={{ width: size, height: size }}
     >
       {src ? (
@@ -28,7 +28,7 @@ export function Face({ src, size }: { src: string | Blob | null; size: number })
           style={figure ? { left: size * -0.6625, top: size * -0.0938, width: size * 2.322 } : undefined}
         />
       ) : (
-        <Icon name="person" size={size * 0.6} />
+        <Icon name="person" size={size * 0.55} stroke={1.9} />
       )}
     </span>
   );

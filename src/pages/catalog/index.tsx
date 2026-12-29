@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApi } from '../../api/client';
 import { PageHeader } from '../../app/PageHeader';
+import { PersonMenu } from '../../app/PersonMenu';
 import { Shell } from '../../app/Shell';
 import { useLoad } from '../../app/useLoad';
 import { activeFilters } from '../../domain/filters';
@@ -13,7 +14,6 @@ import { LoadState } from '../../ui/LoadState';
 import { useCatalog } from './catalogState';
 import { FiltersSheet } from './FiltersSheet';
 import { FilterTags } from './FilterTags';
-import { PicksBar } from './PicksBar';
 import { ProductCard } from './ProductCard';
 
 const TYPING_PAUSE_MS = 250;
@@ -40,32 +40,38 @@ export function CatalogPage() {
   const active = activeFilters(filters).length;
 
   return (
-    <Shell wide header={<PageHeader title={t('common:title.catalog')} />} bar={picks.length > 0 && <PicksBar count={picks.length} />}>
-      <div className="flex items-center justify-between gap-3">
-        <div role={found ? 'status' : undefined} className="text-base/[22px] text-muted">
-          {found && t('products', { count: found.total })}
-        </div>
-        <button
-          ref={filtersButton}
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          className="flex h-11 items-center gap-2 rounded-[14px] border border-border bg-control px-3.5 text-base font-medium"
-        >
-          <Icon name="filters" size={20} />
-          {t('filters')}
-          {active > 0 && (
-            <span className="box-border h-6 min-w-6 rounded-xl bg-primary px-[7px] text-center text-sm/6 font-semibold text-on-primary">{active}</span>
-          )}
-        </button>
-      </div>
+    <Shell
+      wide
+      header={
+        <PageHeader
+          title={t('common:title.catalog')}
+          right={
+            <>
+              <button
+                ref={filtersButton}
+                type="button"
+                aria-label={active > 0 ? t('filtersOn', { count: active }) : t('filters')}
+                onClick={() => setSheetOpen(true)}
+                className={`pill-40 flex min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold ${active > 0 ? 'bg-primary px-3 text-on-primary' : 'bg-surface'}`}
+              >
+                <Icon name="filters" size={18} />
+                {active > 0 && active}
+              </button>
+              <PersonMenu />
+            </>
+          }
+        />
+      }
+    >
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           search(typed);
         }}
-        className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white"
+        className="flex h-11.5 shrink-0 items-center gap-2.5 rounded-full bg-surface px-4 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-primary"
       >
+        <Icon name="search" size={18} className="shrink-0 text-muted" />
         <label htmlFor={searchId} className="sr-only">
           {t('search')}
         </label>
@@ -77,12 +83,13 @@ export function CatalogPage() {
           placeholder={t('search')}
           enterKeyHint="search"
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 text-[17px] text-ellipsis outline-none"
+          className="h-11 min-w-0 flex-1 text-base text-ellipsis outline-none"
         />
-        <button type="submit" aria-label={t('searchButton')} className="grid size-11 shrink-0 place-items-center rounded-[11px] bg-[#3e3e46] text-white">
-          <Icon name="search" size={20} />
-        </button>
       </form>
+      {/* The page has no line with the number of products, but a screen reader says it after every search. */}
+      <div role={found ? 'status' : undefined} className="sr-only">
+        {found && t('products', { count: found.total })}
+      </div>
       <FilterTags
         filters={filters}
         onChange={(next) => {
@@ -108,7 +115,7 @@ export function CatalogPage() {
       ) : (
         <div
           aria-busy={products.state === 'loading'}
-          className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,100%),1fr))] gap-x-3 gap-y-6 aria-busy:opacity-60"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-5px)),1fr))] gap-2.5 aria-busy:opacity-60"
         >
           {found.items.map((p) => (
             <ProductCard key={p.id} product={p} picked={picks.includes(p.id)} full={picks.length >= MAX_PICKS} onToggle={() => togglePick(p.id)} />

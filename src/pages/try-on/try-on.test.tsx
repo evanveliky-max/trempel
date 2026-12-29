@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -22,10 +22,10 @@ async function open(change: Partial<TrempelApi> = {}) {
       <RouterProvider router={router} />
     </ApiContext>,
   );
-  await screen.findByText('Navy blazer');
+  await screen.findByRole('img', { name: 'Navy blazer' });
   return router;
 }
-const generate = () => userEvent.click(screen.getByRole('button', { name: 'Generate try-on' }));
+const generate = () => userEvent.click(screen.getByRole('button', { name: 'Try it on' }));
 
 test('only createTryOn receives the photo', async () => {
   const spies = Object.fromEntries(Object.entries(stub).map(([name, fn]) => [name, vi.fn(fn as never)])) as unknown as Record<keyof TrempelApi, ReturnType<typeof vi.fn>>;
@@ -49,7 +49,7 @@ test('error keeps photo and clothes, Try again works', async () => {
   const router = await open({ createTryOn: vi.fn(stub.createTryOn).mockRejectedValueOnce(new Error('no')) });
   await generate();
   expect(await screen.findByRole('alert')).toHaveTextContent('The try-on wasn’t created. Your photo and clothes are still here.');
-  expect(screen.getByRole('heading', { name: 'Clothes' }).parentElement).toHaveTextContent('4 of 5');
+  expect(screen.getByRole('heading', { name: '4 pieces' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Try again' })).toHaveFocus();
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/try-on/result'));
@@ -58,10 +58,10 @@ test('error keeps photo and clothes, Try again works', async () => {
 test('another person or other clothes take the error away', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   await open({ createTryOn: () => Promise.reject(new Error('no')) });
-  const people = screen.getByRole('group', { name: 'Who is it for?' });
   await generate();
   await screen.findByRole('alert');
-  await userEvent.click(within(people).getByRole('button', { name: 'Alex' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Styling for, account' }));
+  await userEvent.click(screen.getByRole('button', { name: /Alex/ }));
   expect(screen.queryByRole('alert')).toBeNull();
   await generate();
   await screen.findByRole('alert');

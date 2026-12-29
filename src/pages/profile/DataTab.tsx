@@ -13,10 +13,10 @@ export function DataTab() {
   return (
     <>
       <CardBlock />
-      <p className="text-base/[23px] text-[#d4d4d8]">{t('staysHere')}</p>
       <LanguageSelect />
-      <section className="border-t border-line pt-5">
-        <Button look="warning" className="w-full" onClick={() => setAsking(true)}>
+      <section className="flex flex-col gap-1 pt-2">
+        <p className="text-center text-[15px]/[21px] text-muted">{t('staysHere')}</p>
+        <Button look="warning" onClick={() => setAsking(true)}>
           {t('deleteData')}
         </Button>
       </section>

@@ -4,16 +4,17 @@
     "feed": "Feed",
     "chat": "Chat",
     "catalog": "Catalog",
-    "you": "You"
+    "tryOn": "Try-on",
+    "pieces_one": "piece",
+    "pieces_other": "pieces"
   },
   "you": "You",
   "yourProfile": "Your profile",
   "back": "Back",
   "close": "Close",
   "stylingFor": "Styling for",
-  "stylingForMenu": "Styling for, settings",
+  "stylingForMenu": "Styling for, account",
   "closeMenu": "Close menu",
-  "settings": "Settings",
   "loading": "Loading",
   "loadError": "Something went wrong.",
   "tryAgain": "Try again",
@@ -27,11 +28,11 @@
     "feed": "Outfits for you",
     "chat": "Style assistant",
     "catalog": "Catalog",
-    "tryOn": "Virtual try-on",
+    "tryOn": "Try-on",
     "result": "On you",
     "resultOn": "On {{name}}",
     "resultOther": "Try-on",
-    "profile": "Profile",
+    "profile": "Account",
     "newPerson": "New person",
     "card": "Your card",
     "restore": "Restore"
@@ -45,5 +46,7 @@
   "actions": "Actions",
   "notSaved": "Your changes won’t be saved in this browser.",
   "photoNotSaved": "The photo couldn’t be saved. Nothing was changed.",
-  "readingPhoto": "Reading the photo"
+  "readingPhoto": "Reading the photo",
+  "account": "Account",
+  "view": "View"
 }

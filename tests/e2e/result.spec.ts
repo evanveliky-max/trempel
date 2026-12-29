@@ -9,7 +9,7 @@ const total = (page: Page) => page.getByTestId('total');
 async function open(page: Page, picks = PICKS) {
   await seed(page, { picks });
   await page.goto('./?stub=fast#/try-on');
-  await page.getByRole('button', { name: 'Generate try-on' }).click();
+  await page.getByRole('button', { name: 'Try it on' }).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
   await expect(total(page)).toBeVisible();
 }
@@ -58,7 +58,7 @@ test('from the chat to the result, the catalog and back into the conversation', 
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
   await page.getByRole('button', { name: 'See the outfit' }).click();
   await page.getByRole('button', { name: 'Try on' }).click();
-  await page.getByRole('button', { name: 'Generate try-on' }).click();
+  await page.getByRole('button', { name: 'Try it on' }).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
   await page.getByRole('button', { name: /^Blue jeans/ }).click();
   await expect(total(page)).toHaveText('€75');

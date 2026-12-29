@@ -9,7 +9,7 @@ const next = (page: Page) => page.getByRole('region', { name: 'Outfits, swipe up
 
 test.beforeEach(({ page }) => page.goto('./?stub=fast'));
 
-test('price tag opens the items with that item highlighted', async ({ page }) => {
+test('a tap on an item opens the list with that item highlighted', async ({ page }) => {
   const tag = slide(page, COAT).getByRole('button', { name: 'Striped knit, €12. Show items' });
   await tag.click();
   const sheet = page.getByRole('dialog', { name: 'In this outfit' });
@@ -52,7 +52,7 @@ test('dislike moves on, clears a like, and the outfit comes last next time', asy
 
 test('feed follows the chosen person', async ({ page }) => {
   await expect(page.getByRole('region', { name: /€/ })).toHaveCount(5);
-  await page.getByRole('button', { name: 'Styling for, settings' }).click();
+  await page.getByRole('button', { name: 'Styling for, account' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
   await expect(page.getByRole('region', { name: /€/ })).toHaveCount(2);
   await expect(slide(page, 'Blue shirt, dark trousers, loafers, €49')).toBeAttached();
@@ -64,15 +64,15 @@ test('try-on takes the outfit on the screen, and Back returns to it', async ({ p
   await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
   await expect(page).toHaveURL(/#\/try-on$/);
   await expectSaved(page, 'picks', ['red-wrap-dress', 'black-boots']);
-  await expect(page.getByText('Red wrap dress')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Red wrap dress' })).toBeVisible();
   await expect(page.getByText('Your picks were replaced')).toBeHidden();
-  await page.getByRole('link', { name: 'Back' }).click();
+  await page.goBack();
   await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
 });
 
 test('replaced picks can be brought back', async ({ page }) => {
   await page.getByRole('button', { name: 'Try-on 4 clothes picked' }).click();
-  await page.getByRole('link', { name: 'Back' }).click();
+  await page.goBack();
   await next(page);
   await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
   await expect(page.getByText('Your picks were replaced')).toBeVisible();
@@ -110,7 +110,7 @@ test('no accessibility problems, also with the sheet and the menu open', async (
   await expect(slide(page, COAT)).toBeVisible();
   const problems = async () => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`);
   expect(await problems()).toEqual([]);
-  await page.getByRole('button', { name: 'Styling for, settings' }).click();
+  await page.getByRole('button', { name: 'Styling for, account' }).click();
   expect(await problems()).toEqual([]);
   await page.keyboard.press('Escape');
   await slide(page, COAT).getByRole('button', { name: '4 items' }).click();

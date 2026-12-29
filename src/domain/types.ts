@@ -5,7 +5,6 @@ export type Audience = 'women' | 'men';
 export type Condition = 'rainy' | 'snowy' | 'windy' | 'humid';
 export type AgeGroup = '18-34' | '35-54' | '55+';
 export type Reaction = 'like' | 'dislike';
-export type Rgb = [number, number, number];
 
 export const CATEGORIES: readonly Category[] = ['tops', 'bottoms', 'outerwear', 'dresses', 'shoes', 'accessories'];
 export const COLORS: readonly Color[] = ['black', 'white', 'grey', 'beige', 'brown', 'navy', 'blue', 'green', 'red', 'pink'];
@@ -28,28 +27,12 @@ export interface Product {
   image: { url: string; ratio: number };
 }
 
-/** A price label next to a figure. x and y are percent of the figure; line is an SVG path in the 220 x 624 box. */
-export interface PriceTag {
-  productId: string;
-  side: 'left' | 'right';
-  x: number;
-  y: number;
-  line: string;
-}
-
-export interface Figure {
-  url: string;
-  background: Rgb;
-  tags: PriceTag[];
-}
-
 export interface Outfit {
   id: string;
   title: string;
   note: string | null;
   audience: Audience | null;
   products: Product[];
-  figure: Figure | null;
 }
 
 export interface Style {

@@ -68,6 +68,6 @@ export function startThreadFromProducts(products: Product[]): void {
   if (products.length === 0) return; // the shop has none of them any more
   const ids = (list: Product[]) => list.map((p) => p.id);
   if (sameIds(ids(currentOutfit(thread)?.products ?? []), ids(products))) return;
-  const outfit: Outfit = { id: newId(), title: products.map((p) => p.name).join(', '), note: null, audience: null, products, figure: null };
+  const outfit: Outfit = { id: newId(), title: products.map((p) => p.name).join(', '), note: null, audience: null, products };
   setThread({ messages: [{ id: newId(), kind: 'outfit', outfit }] });
 }

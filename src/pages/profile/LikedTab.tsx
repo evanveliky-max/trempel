@@ -12,6 +12,7 @@ import { LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
 import { LoadState } from '../../ui/LoadState';
+import { inOneColumn, maxWidthOf } from '../../ui/flatLay';
 import { OutfitItemsSheet } from '../../ui/OutfitItemsSheet';
 import { showToast } from '../../ui/Toast';
 
@@ -36,8 +37,8 @@ export function LikedTab() {
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
         <Icon name="heart" size={40} stroke={1.6} className="text-muted" />
         <div className="flex flex-col gap-1.5">
-          <h2 className="text-[19px]/6 font-semibold">{t('nothingLiked')}</h2>
-          <p className="text-base/[23px] text-[#d4d4d8]">{t('howToLike')}</p>
+          <h2 className="text-lg/6 font-semibold">{t('nothingLiked')}</h2>
+          <p className="text-base/[23px] text-muted">{t('howToLike')}</p>
         </div>
         <LinkButton to="/" look="primary">
           {t('openFeed')}
@@ -57,28 +58,29 @@ export function LikedTab() {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className="grid grid-cols-2 gap-2.5">
         {outfits.map((outfit) => (
-          <li key={outfit.id} className="relative min-w-0 rounded-[20px] bg-sheet">
-            <button type="button" aria-haspopup="dialog" onClick={() => setOpen(outfit)} className="block w-full rounded-[20px] text-left">
-              <span
-                className="grid h-54 place-items-center overflow-hidden rounded-t-[20px]"
-                style={{ background: outfit.figure ? `rgb(${outfit.figure.background.join(' ')})` : 'var(--color-photo)' }}
-              >
-                {outfit.figure && <img src={outfit.figure.url} alt="" className="h-[193px]" />}
+          <li key={outfit.id} className="relative min-w-0 rounded-[22px] bg-surface">
+            <button type="button" aria-haspopup="dialog" onClick={() => setOpen(outfit)} className="block w-full rounded-[22px] p-1.5 text-left">
+              <span className="grid h-44 auto-rows-[minmax(0,1fr)] grid-cols-2 gap-2 rounded-2xl bg-photo px-4 pt-11 pb-3.5">
+                {outfit.products.map((p, i) => (
+                  <span key={p.id} className={`grid min-h-0 min-w-0 place-items-center ${inOneColumn(i, outfit.products.length) ? 'col-span-2' : ''}`}>
+                    <img src={p.image.url} alt="" className="h-full min-h-0 object-contain" style={{ maxWidth: maxWidthOf(p, inOneColumn(i, outfit.products.length)) }} />
+                  </span>
+                ))}
               </span>
-              <span className="block px-3 py-2.5">
-                <span className="block truncate text-base/[21px] font-medium">{outfit.title}</span>{' '}
-                <span className="block text-[17px]/[22px] font-semibold">{formatPrice(totalCents(outfit.products), locale)}</span>
+              <span className="block px-1.5 pt-2.5 pb-1.5">
+                <span className="block truncate text-[15px]/5 font-medium">{outfit.title}</span>{' '}
+                <span className="block text-[15px]/5 text-muted">{formatPrice(totalCents(outfit.products), locale)}</span>
               </span>
             </button>
             <IconButton
               icon="heart"
-              iconSize={22}
+              iconSize={18}
               filled
               label={t('unlike', { title: outfit.title })}
               onClick={() => remove(outfit.id)}
-              className="absolute top-2 right-2 rounded-full bg-bg text-white"
+              className="pill-36 absolute top-2 right-2 rounded-full bg-bg"
             />
           </li>
         ))}

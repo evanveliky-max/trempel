@@ -5,6 +5,8 @@ import { expectSaved } from './helpers';
 const names = (page: Page) => page.getByRole('article').getByRole('heading').allTextContents();
 const count = (page: Page) => page.getByRole('main').getByRole('status');
 const pick = (page: Page, name: string) => page.getByRole('article', { name, exact: true }).getByRole('button', { name: /^(Pick|Max)/ });
+/** The try-on tab, it says how many clothes are picked. */
+const tab = (page: Page, count: number) => page.getByRole('link', { name: `Try-on ${count} pieces` });
 const openFilters = async (page: Page) => {
   await page.getByRole('button', { name: /^Filters/ }).click();
   return page.getByRole('dialog', { name: 'Filters' });
@@ -57,22 +59,22 @@ test('closing the sheet drops unapplied changes', async ({ page }) => {
 
 test('sixth item cannot be picked, picks survive a reload and go to the try-on', async ({ page }) => {
   for (const name of ['Navy blazer', 'Striped knit', 'Blue jeans', 'Green coat', 'Blue shirt']) await pick(page, name).click();
-  await expect(page.getByText('5 of 5 picked')).toBeVisible();
+  await expect(tab(page, 5)).toBeVisible();
   const sixth = pick(page, 'White sneakers');
   await expect(sixth).toHaveText(/^Max 5/);
   await sixth.click({ force: true });
-  await expect(page.getByText('5 of 5 picked')).toBeVisible();
-  await page.getByRole('article', { name: 'Navy blazer' }).getByRole('button', { name: /^Picked/ }).click();
-  await expect(page.getByText('4 of 5 picked')).toBeVisible();
+  await expect(tab(page, 5)).toBeVisible();
+  await page.getByRole('article', { name: 'Navy blazer' }).getByRole('button', { name: /^Remove/ }).click();
+  await expect(tab(page, 4)).toBeVisible();
   await expectSaved(page, 'picks', ['striped-knit', 'blue-jeans', 'green-coat', 'blue-shirt']);
   await page.reload();
-  await expect(page.getByText('4 of 5 picked')).toBeVisible();
-  await page.getByRole('link', { name: 'Try on' }).click();
+  await expect(tab(page, 4)).toBeVisible();
+  await tab(page, 4).click();
   await expect(page).toHaveURL(/#\/try-on$/);
 });
 
 test('search with no match can be cleared', async ({ page }) => {
-  const search = page.getByRole('searchbox', { name: 'Search products' });
+  const search = page.getByRole('searchbox', { name: 'Search clothes' });
   await search.fill('zzz');
   await expect(page.getByText('No products found')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
@@ -81,7 +83,7 @@ test('search with no match can be cleared', async ({ page }) => {
 });
 
 test('Shopping for presets the For filter, and it can be removed', async ({ page }) => {
-  await page.getByRole('button', { name: 'Styling for, settings' }).click();
+  await page.getByRole('button', { name: 'Styling for, account' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
   await expect(page.getByRole('button', { name: 'Remove filter: Men' })).toBeVisible();
   await expect(page.getByRole('article', { name: 'Navy blazer' })).toBeHidden();

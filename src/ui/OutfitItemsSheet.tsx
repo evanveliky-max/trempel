@@ -33,7 +33,7 @@ export function OutfitItemsSheet({ outfit, highlightId, onClose, onTryOn }: Prop
       compact
       onClose={onClose}
       title={t('inThisOutfit')}
-      aside={<span className="text-[22px] font-semibold">{price(totalCents(outfit.products))}</span>}
+      aside={<span className="text-lg font-semibold">{price(totalCents(outfit.products))}</span>}
     >
       <ul>
         {outfit.products.map((p) => {
@@ -43,19 +43,19 @@ export function OutfitItemsSheet({ outfit, highlightId, onClose, onTryOn }: Prop
               key={p.id}
               ref={highlighted ? marked : undefined}
               aria-current={highlighted || undefined}
-              className={`-mx-2 grid grid-cols-[64px_minmax(0,1fr)_auto_44px] items-center gap-3.5 rounded-[14px] border-t border-line px-2 py-[9px] ${
-                highlighted ? 'bg-[#34343b]' : ''
+              className={`-mx-2 grid grid-cols-[54px_minmax(0,1fr)_auto_44px] items-center gap-3 rounded-[18px] px-2 py-[7px] ${
+                highlighted ? 'bg-bg' : ''
               }`}
             >
-              <div className="grid h-18 place-items-center rounded-xl bg-photo">
-                <ProductThumb product={p} size={{ w: 46, h: 60 }} />
+              <div className="grid h-13.5 place-items-center rounded-[14px] bg-photo">
+                <ProductThumb product={p} size={{ w: 44, h: 44 }} />
               </div>
               <div>
-                <div className="text-[17px]/[22px] font-medium">{p.name}</div>
-                <div className="text-[15px]/[21px] text-muted">{p.shopName}</div>
+                <div className="text-[15px]/5 font-medium">{p.name}</div>
+                <div className="text-[15px]/5 text-muted">{p.shopName}</div>
               </div>
-              <div className="text-lg font-semibold">{price(p.priceCents)}</div>
-              <ShopLink product={p} className="bg-control" />
+              <div className="text-base font-semibold">{price(p.priceCents)}</div>
+              <ShopLink product={p} />
             </li>
           );
         })}

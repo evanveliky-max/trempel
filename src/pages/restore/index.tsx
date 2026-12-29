@@ -36,14 +36,14 @@ export function RestorePage() {
   return (
     <Shell header={<PageHeader title={t('common:title.restore')} back="/profile?tab=data" />}>
       <Picture src={card.picture} alt={t('foundPicture')} className="mx-auto h-[255px] max-w-full object-contain" />
-      <h2 className="text-center text-[21px]/[27px] font-semibold">{t('found')}</h2>
-      <ul className="border-b border-line">
+      <h2 className="text-center text-lg/6 font-semibold">{t('found')}</h2>
+      <ul className="rounded-[22px] bg-surface px-4 py-1.5">
         {people.map((p, i) => (
           <Row key={i} picture={<Face src={card.photos[i]!} size={48} />} title={p.name || t('common:you')} text={t(card.photos[i] ? 'photoAndStyle' : 'styleOnly')} />
         ))}
         <Row
           picture={
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#2b2b30]">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-control">
               <Icon name="heart" size={21} />
             </span>
           }
@@ -61,10 +61,10 @@ export function RestorePage() {
 
 function Row({ picture, title, text }: { picture: ReactNode; title: string; text: string }) {
   return (
-    <li className="flex items-center gap-3.5 border-t border-line py-2.5">
+    <li className="flex items-center gap-3.5 py-2.5">
       {picture}
       <span className="min-w-0 flex-1 wrap-anywhere">
-        <span className="block text-[17px]/[22px] font-medium">{title}</span> <span className="block text-[15px]/5 text-muted">{text}</span>
+        <span className="block text-base/[21px] font-medium">{title}</span> <span className="block text-[15px]/5 text-muted">{text}</span>
       </span>
       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
         <Icon name="check" size={15} stroke={2.8} />

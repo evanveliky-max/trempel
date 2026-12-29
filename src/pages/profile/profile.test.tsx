@@ -67,7 +67,7 @@ test('a tap shows the clothes, Try on takes them', async () => {
 test('nothing liked: the way to the feed, and no question to the backend', async () => {
   const getByIds = vi.fn(stub.getByIds);
   const router = open('/profile?tab=liked', { getByIds });
-  await userEvent.click(await screen.findByRole('link', { name: 'Open the feed' }));
+  await userEvent.click(await screen.findByRole('link', { name: 'Open feed' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   expect(getByIds).not.toHaveBeenCalled();
 });

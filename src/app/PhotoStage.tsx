@@ -21,7 +21,7 @@ export function PhotoStage({ photoId, alt, className = '', children, over }: Pro
   const [ratio, setRatio] = useState<number | null>(null);
   const place = ratio && (isFigure(ratio) ? { height: 'calc(100cqh - 80px)', top: 14, aspectRatio: ratio } : { width: `min(100cqw, ${100 * ratio}cqh)`, bottom: 0, top: 0, aspectRatio: ratio });
   return (
-    <div className={`relative w-full overflow-hidden rounded-[20px] bg-photo [container-type:size] ${className}`}>
+    <div className={`relative w-full overflow-hidden rounded-[28px] bg-photo [container-type:size] ${className}`}>
       <div className={`absolute inset-x-0 m-auto ${place ? (isFigure(ratio!) ? 'mt-0' : '') : 'opacity-0'}`} style={place || undefined}>
         {url && <img src={url} alt={alt} onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} className="size-full" />}
         {children}

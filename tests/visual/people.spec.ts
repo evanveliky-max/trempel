@@ -1,12 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { expectMatchesDesign } from './design';
-
-const controls = (page: Page) => [page.getByLabel('Age group'), page.getByRole('spinbutton').locator('../..')];
 
 test('profile, people', async ({ page }) => {
   await page.goto('./#/profile');
   await expect(page.getByRole('main').locator('img')).toHaveCount(2);
-  await expectMatchesDesign(page, 'AppProfile', { mask: [page.getByRole('group', { name: 'Profile sections' })] });
+  await expectMatchesDesign(page, 'AppProfile');
 });
 
 for (const [path, picture] of [
@@ -16,6 +14,6 @@ for (const [path, picture] of [
 ] as const)
   test(`profile, ${path}`, async ({ page }) => {
     await page.goto(`./#/profile/${path}`);
-    await expect(page.getByRole('heading', { name: 'Photo' })).toBeVisible();
-    await expectMatchesDesign(page, picture, { mask: controls(page) });
+    await expect(page.getByRole('heading', { name: 'Current weather' })).toBeVisible();
+    await expectMatchesDesign(page, picture);
   });

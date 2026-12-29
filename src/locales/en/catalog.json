@@ -1,6 +1,5 @@
 {
-  "search": "Search products",
-  "searchButton": "Search",
+  "search": "Search clothes",
   "products_one": "{{count}} product",
   "products_other": "{{count}} products",
   "none": "No products found",
@@ -62,5 +61,8 @@
   "previousOption": "Previous option",
   "nextOption": "Next option",
   "pickAll_one": "Pick it",
-  "pickAll_other": "Pick all {{count}}"
+  "pickAll_other": "Pick all {{count}}",
+  "remove": "Remove",
+  "filtersOn_one": "Filters, {{count}} chosen",
+  "filtersOn_other": "Filters, {{count}} chosen"
 }

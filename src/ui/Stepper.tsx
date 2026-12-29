@@ -50,7 +50,8 @@ export function Stepper({ label, value, onChange }: Props) {
     <IconButton
       icon={delta === 1 ? 'plus' : 'minus'}
       label={t(delta === 1 ? 'increase' : 'decrease', { label })}
-      className="h-full! w-14! touch-manipulation rounded-[13px] select-none"
+      iconSize={18}
+      className="touch-manipulation rounded-full select-none"
       onPointerDown={() => hold(delta)}
       onPointerUp={stop}
       onPointerLeave={stop}
@@ -64,42 +65,30 @@ export function Stepper({ label, value, onChange }: Props) {
   );
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <span id={labelId} className="text-base/[22px] font-medium">
+    <div className="flex h-11.5 items-center rounded-full bg-surface pr-1 pl-4.5 text-base">
+      <span id={labelId} className="min-w-0 flex-1 truncate font-medium">
         {label}
       </span>
-      <div className="flex h-13 items-stretch rounded-[14px] border border-border bg-surface">
-        {button(-1)}
-        <div className="relative flex min-w-0 flex-1 items-center justify-center border-x border-border">
-          <div
-            role="spinbutton"
-            tabIndex={0}
-            aria-labelledby={labelId}
-            aria-valuemin={MIN_TEMPERATURE}
-            aria-valuemax={MAX_TEMPERATURE}
-            aria-valuenow={value ?? undefined}
-            aria-valuetext={value === null ? t('notSet') : formatTemperature(value, i18n.language)}
-            onKeyDown={(e) => {
-              if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-              e.preventDefault();
-              step(e.key === 'ArrowUp' ? 1 : -1);
-            }}
-            className="px-2 text-[17px]"
-          >
-            {value === null ? <span className="text-muted">{t('notSet')}</span> : formatTemperature(value, i18n.language)}
-          </div>
-          {value !== null && (
-            <IconButton
-              icon="close"
-              iconSize={18}
-              label={t('clear', { label })}
-              className="absolute right-0 h-full! text-muted"
-              onClick={() => onChange(null)}
-            />
-          )}
-        </div>
-        {button(1)}
+      {value !== null && <IconButton icon="close" iconSize={16} label={t('clear', { label })} className="text-muted" onClick={() => onChange(null)} />}
+      {button(-1)}
+      <div
+        role="spinbutton"
+        tabIndex={0}
+        aria-labelledby={labelId}
+        aria-valuemin={MIN_TEMPERATURE}
+        aria-valuemax={MAX_TEMPERATURE}
+        aria-valuenow={value ?? undefined}
+        aria-valuetext={value === null ? t('notSet') : formatTemperature(value, i18n.language)}
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+          e.preventDefault();
+          step(e.key === 'ArrowUp' ? 1 : -1);
+        }}
+        className={`min-w-9 text-center ${value === null ? 'text-muted' : ''}`}
+      >
+        {value === null ? t('notSet') : formatTemperature(value, i18n.language)}
       </div>
+      {button(1)}
     </div>
   );
 }

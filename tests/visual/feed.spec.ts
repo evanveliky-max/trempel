@@ -15,6 +15,6 @@ test('items of the outfit', async ({ page }) => {
 });
 
 test('who we style for', async ({ page }) => {
-  await page.getByRole('button', { name: 'Styling for, settings' }).click();
+  await page.getByRole('button', { name: 'Styling for, account' }).click();
   await expectMatchesDesign(page, 'AppMenuPeople');
 });

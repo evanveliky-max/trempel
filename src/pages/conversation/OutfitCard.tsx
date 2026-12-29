@@ -44,22 +44,22 @@ export function OutfitCard({ message: { id, outfit }, latest }: Props) {
       id={id}
       tabIndex={-1}
       aria-labelledby={titleId}
-      className="flex scroll-mt-3 flex-col gap-3.5 rounded-[4px_20px_20px_20px] border border-line bg-sheet p-4"
+      className="flex scroll-mt-3 flex-col gap-3.5 rounded-[22px] bg-surface p-4"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 id={titleId} className="min-w-0 text-[21px]/[26px] font-semibold tracking-[-0.01em]">
+        <h2 id={titleId} className="min-w-0 text-lg/6 font-semibold">
           {outfit.title}
         </h2>
-        <div aria-live="polite" className="shrink-0 text-[28px]/[30px] font-semibold tracking-[-0.02em]">
+        <div aria-live="polite" className="shrink-0 text-lg/6 font-semibold">
           {price(totalCents(outfit.products))}
         </div>
       </div>
-      {outfit.note && <p className="text-base/[23px] text-[#d4d4d8]">{outfit.note}</p>}
+      {outfit.note && <p className="text-base/[23px] text-muted">{outfit.note}</p>}
       <ul aria-busy={swapping}>
         {/* The place is the key: after a swap the focus stays on the same button. */}
         {outfit.products.map((p, place) => (
-          <li key={place} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line py-2">
-            <div className="grid h-18 place-items-center rounded-xl bg-photo">
+          <li key={place} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 py-2">
+            <div className="grid h-18 place-items-center rounded-2xl bg-photo">
               <ProductThumb product={p} size={{ w: 52, h: 67 }} />
             </div>
             <div>
@@ -67,24 +67,24 @@ export function OutfitCard({ message: { id, outfit }, latest }: Props) {
               <div className="text-[15px]/[21px] text-muted">{p.shopName}</div>
               <div className="text-base/[21px]">{price(p.priceCents)}</div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex">
               <IconButton
                 icon="swap"
-                iconSize={20}
+                iconSize={18}
                 label={t('swap', { name: p.name })}
                 onClick={() => void swapItem(p.id)}
-                className="rounded-xl border border-border bg-control"
+                className="pill-40 rounded-full bg-control"
               />
-              <ShopLink product={p} className="bg-control" />
+              <ShopLink product={p} />
             </div>
           </li>
         ))}
       </ul>
       <Button look="primary" onClick={() => tryOnOutfit(outfit.products.map((p) => p.id))}>
-        <Icon name="wand" size={20} />
+        <Icon name="wand" size={18} />
         {t('common:tryOn')}
       </Button>
-      {latest && <LinkButton to="/catalog/outfit">{t('openInCatalog')}</LinkButton>}
+      {latest && <LinkButton to="/catalog/outfit" className="bg-control!">{t('openInCatalog')}</LinkButton>}
     </section>
   );
 }

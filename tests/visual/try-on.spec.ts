@@ -5,9 +5,9 @@ import { expectMatchesDesign } from './design';
 async function open(page: Page, stub: string) {
   await seed(page, { picks: ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'] });
   await page.goto(`./?stub=${stub}#/try-on`);
-  await expect(page.getByText('Navy blazer')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Navy blazer' })).toBeVisible();
 }
-const generate = (page: Page) => page.getByRole('button', { name: 'Generate try-on' }).click();
+const generate = (page: Page) => page.getByRole('button', { name: 'Try it on' }).click();
 
 test('try-on', async ({ page }) => {
   await open(page, 'fast');

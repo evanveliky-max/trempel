@@ -15,14 +15,14 @@ export function ProfilePage() {
   const current = TABS.find((tab) => tab === params.get('tab')) ?? 'people';
   return (
     <Shell header={<PageHeader title={t('common:title.profile')} />}>
-      <div role="group" aria-label={t('sections')} className="grid grid-cols-3 rounded-[15px] bg-sheet p-[3px]">
+      <div role="group" aria-label={t('sections')} className="grid h-11 shrink-0 grid-cols-3 rounded-full bg-surface">
         {TABS.map((tab) => (
           <button
             key={tab}
             type="button"
             aria-pressed={tab === current}
             onClick={() => setParams(tab === 'people' ? {} : { tab }, { replace: true })}
-            className={`h-[46px] min-w-0 truncate rounded-xl px-1 text-base font-medium ${tab === current ? 'bg-[#3e3e46] text-white' : 'text-muted'}`}
+            className={`pill-36 min-w-0 truncate rounded-full px-1 text-[15px] font-semibold ${tab === current ? 'bg-raised' : 'text-muted'}`}
           >
             {t(`tab.${tab}`)}
           </button>

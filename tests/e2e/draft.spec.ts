@@ -12,7 +12,7 @@ const databases = (page: Page) => page.evaluate(async () => (await indexedDB.dat
 test('the draft never touches the people of the real app', async ({ page }) => {
   await page.goto('./?stub=fast#/profile/new');
   await page.getByLabel('Name').fill('Mum');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save person' }).click();
   const mum = page.getByRole('main').getByRole('button', { name: /^Mum/ });
   await expect(mum).toBeVisible();
 

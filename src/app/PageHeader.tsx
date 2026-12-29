@@ -20,7 +20,7 @@ export function PageHeader({ title, back, onBack, right = <PersonMenu /> }: Prop
   const goBack = useBack(back ?? '/');
   return (
     <header className="shrink-0 pt-[env(safe-area-inset-top)]">
-      <div className={`mx-auto box-content flex min-h-13 max-w-[1080px] items-center gap-1 pt-2 pr-3 pb-1 ${back ? 'pl-1' : 'pl-4'}`}>
+      <div className="mx-auto box-border flex min-h-14.5 max-w-[1080px] items-center gap-2.5 px-4">
         {back && (
           <Link
             to={back}
@@ -31,12 +31,12 @@ export function PageHeader({ title, back, onBack, right = <PersonMenu /> }: Prop
               onBack();
               void navigate(back, { replace: true });
             }}
-            className="grid h-13 w-12 shrink-0 place-items-center text-white"
+            className="pill-40 grid w-11 shrink-0 place-items-center rounded-full bg-surface"
           >
-            <Icon name="back" />
+            <Icon name="back" size={19} />
           </Link>
         )}
-        <h1 className="min-w-0 flex-1 truncate text-[22px]/[28px] font-semibold tracking-[-0.02em]">{title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-2xl/8 font-semibold tracking-[-0.02em]">{title}</h1>
         {right}
       </div>
     </header>

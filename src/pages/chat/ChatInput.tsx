@@ -18,7 +18,7 @@ export function ChatInput({ value, placeholder, onChange, onSend }: Props) {
         e.preventDefault();
         if (value.trim()) onSend();
       }}
-      className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white"
+      className="flex h-12 items-center gap-2 rounded-full bg-surface pr-0.5 pl-4.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-primary"
     >
       <label htmlFor={id} className="sr-only">
         {t('field')}
@@ -30,10 +30,10 @@ export function ChatInput({ value, placeholder, onChange, onSend }: Props) {
         placeholder={placeholder}
         enterKeyHint="send"
         autoComplete="off"
-        className="h-11 min-w-0 flex-1 text-[17px] text-ellipsis outline-none"
+        className="h-11 min-w-0 flex-1 text-base text-ellipsis outline-none"
       />
-      <button type="submit" aria-label={t('send')} className="grid size-11 shrink-0 place-items-center rounded-[11px] bg-primary text-on-primary">
-        <Icon name="sparkles" size={20} />
+      <button type="submit" aria-label={t('send')} className="pill-40 grid w-11 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+        <Icon name="arrowUp" size={18} />
       </button>
     </form>
   );
