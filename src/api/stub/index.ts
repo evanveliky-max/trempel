@@ -4,6 +4,7 @@ import blazerJeans from '../../assets/figures/you-blazer-jeans.svg?raw';
 import blazerWine from '../../assets/figures/you-blazer-wine.svg?raw';
 import greenCoat from '../../assets/figures/you-green-coat.svg?raw';
 import { applyFilters } from '../../domain/filters';
+import { sameIds } from '../../domain/picks';
 import type { StylistStep, TrempelApi } from '../contract';
 import { ApiError } from '../errors';
 import { compose as composeInBrowser, type ComposeFn } from './compose';
@@ -42,7 +43,6 @@ const READY: [string[], string][] = [
   [['navy-blazer', 'white-t-shirt', 'grey-trousers', 'brown-loafers'], blazerGrey],
   [['green-coat', 'striped-knit', 'blue-jeans', 'black-boots'], greenCoat],
 ];
-const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 const wait = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -101,7 +101,7 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
       let row = CHAT.find((o) => asked.includes(o.example));
       while (!row) {
         const next = CHAT[turn++ % CHAT.length]!;
-        if (!sameSet(next.productIds, previousProductIds)) row = next;
+        if (!sameIds(next.productIds, previousProductIds)) row = next;
       }
       const { chat, texts } = catalogOf(locale);
       for (const step of [1, 2, 3, 4] as StylistStep[]) {
@@ -125,7 +125,7 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
     async createTryOn({ photo, productIds }, signal) {
       await answer(signal, tryOnMs);
       if (fail === 'try-on') throw new ApiError('failed', 'Stub: try-on error');
-      const ready = READY.find(([ids]) => sameSet(ids, productIds));
+      const ready = READY.find(([ids]) => sameIds(ids, productIds));
       if (ready && photo.type === 'image/svg+xml' && (await photo.text()) === youFigure)
         return { image: new Blob([ready[1]], { type: 'image/svg+xml' }) };
       const { products } = catalogOf('en');

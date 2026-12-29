@@ -18,6 +18,65 @@
   --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
   /* Shows once that the feed can be swiped. */
   --animate-nudge: nudge 1s 0.9s ease-in-out;
+  /* The try-on: clothes fly in, light goes over the picture, then the finished one is uncovered. */
+  --animate-show: show 0.18s ease-out;
+  --animate-fly-left: fly-left 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  --animate-fly-right: fly-right 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  --animate-sweep: sweep 1.1s 0.95s ease-in-out infinite both;
+  --animate-reveal: reveal 0.5s cubic-bezier(0.5, 0, 0.2, 1) both;
+  --animate-edge: edge 0.5s cubic-bezier(0.5, 0, 0.2, 1) both;
+  @keyframes show {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fly-left {
+    0% {
+      opacity: 0;
+      transform: translate(-190px, 300px) rotate(-24deg) scale(1.5);
+    }
+    25% {
+      opacity: 1;
+    }
+  }
+  @keyframes fly-right {
+    0% {
+      opacity: 0;
+      transform: translate(200px, 280px) rotate(26deg) scale(1.5);
+    }
+    25% {
+      opacity: 1;
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateY(-90px);
+    }
+    to {
+      transform: translateY(500px);
+    }
+  }
+  @keyframes reveal {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes edge {
+    0% {
+      top: 0;
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
   @keyframes nudge {
     45% {
       transform: translateY(-72px);

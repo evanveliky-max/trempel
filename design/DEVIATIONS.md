@@ -20,3 +20,6 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Chat | If the stylist fails or the app was closed meanwhile: "Something went wrong" with "Try again" | Not in the design |
 | Chat | Every item can be swapped | In the design only the trousers |
 | Outfit from chat | An outfit without trousers goes through the options of its first item that has any | The design has only an outfit with trousers |
+| Try-on | Other photo asks for a picture at once, a second tap asks for another | In the design it can be chosen but not filled |
+| Try-on | A person without a photo gets the block "Your photo" of the first try-on screen (AppTryOn) | The screen with people has no such state |
+| Try-on | Not enabled buttons are grey as in AppTryOn, also in the filters | One look for the same thing |

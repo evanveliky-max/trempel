@@ -1,4 +1,5 @@
 import type { StylistEvent } from '../api/contract';
+import { sameIds } from '../domain/picks';
 import type { Outfit, Product } from '../domain/types';
 import type { Message, StepState, Thread } from './appData';
 import { useApp } from './store';
@@ -66,8 +67,8 @@ export const withProduct = (thread: Thread, messageId: string, old: string, prod
 /** Opens a conversation about these clothes. If the last one is already about them, it goes on. */
 export function startThreadFromProducts(products: Product[]): void {
   const { thread, setThread } = useApp.getState();
-  const now = currentOutfit(thread)?.products ?? [];
-  if (now.length === products.length && products.every((p) => now.some((q) => q.id === p.id))) return;
+  const ids = (list: Product[]) => list.map((p) => p.id);
+  if (sameIds(ids(currentOutfit(thread)?.products ?? []), ids(products))) return;
   const outfit: Outfit = { id: newId(), title: products.map((p) => p.name).join(', '), note: null, audience: null, products, figure: null };
   setThread({ messages: [{ id: newId(), kind: 'outfit', outfit }] });
 }
