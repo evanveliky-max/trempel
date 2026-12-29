@@ -30,3 +30,6 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Person | Temperature is a counter, three age groups | The owner asked for both |
 | Person | "Remove" asks first, a missing name says "Enter a name." | Not in the design |
 | Person | A drawn figure of You is seen whole, of others from the top. A real photo fills its place | As the design draws You and Alex; it has no real photos |
+| Liked | The whole tab | Not in the design |
+| My data | The card and its two buttons are switched off, with "Not ready yet." | They come with the card in the next stage |
+| My data | A message says "Everything is deleted" | Not in the design |

@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet, redirect, ScrollRestoration, type RouteObject } from 'react-router';
 import { MAX_PEOPLE } from '../domain/people';
 import { CardPage } from '../pages/card';
@@ -14,9 +16,14 @@ import { ResultPage } from '../pages/result';
 import { TryOnPage } from '../pages/try-on';
 import type { AppData } from '../state/appData';
 import { useApp } from '../state/store';
-import { Toaster } from '../ui/Toast';
+import { showToast, Toaster } from '../ui/Toast';
 
 function Root() {
+  const { t } = useTranslation();
+  const storageOk = useApp((s) => s.storageOk);
+  useEffect(() => {
+    if (!storageOk) showToast(t('notSaved'));
+  }, [storageOk, t]);
   return (
     <>
       <Outlet />

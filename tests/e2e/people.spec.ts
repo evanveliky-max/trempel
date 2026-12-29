@@ -77,11 +77,11 @@ test('leaving a new person without saving leaves nothing behind', async ({ page 
 
 test('the tab stays when coming back', async ({ page }) => {
   await page.goto('./#/profile');
-  await page.getByRole('button', { name: 'My data' }).click();
+  await page.getByRole('button', { name: 'My data', exact: true }).click();
   await expect(page).toHaveURL(/#\/profile\?tab=data$/);
   await page.getByRole('navigation').getByRole('link', { name: 'Feed' }).click();
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'My data' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'My data', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('no accessibility problems, nothing is cut off at 320 px', async ({ page }) => {

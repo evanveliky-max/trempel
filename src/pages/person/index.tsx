@@ -21,9 +21,10 @@ export function PersonPage() {
 }
 
 function Details({ person }: { person: Person }) {
-  const { t } = useTranslation('profile');
+  const { t } = useTranslation(['profile', 'common']);
   const { t: common } = useTranslation();
   const { updatePerson, removePerson } = useApp.getState();
+  const storageOk = useApp((s) => s.storageOk);
   const back = useBack('/profile');
   const [nameMissing, setNameMissing] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -41,7 +42,7 @@ function Details({ person }: { person: Person }) {
         }}
       />
       <Section>
-        <p className="text-base/[22px] text-muted">{t('autosave')}</p>
+        <p className="text-base/[22px] text-muted">{t(storageOk ? 'autosave' : 'common:notSaved')}</p>
         {person.id !== YOU_ID && (
           <Button look="warning" onClick={() => setAsking(true)}>
             <Icon name="trash" size={20} className="shrink-0" />

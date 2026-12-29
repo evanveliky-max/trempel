@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '../../app/PageHeader';
 import { Shell } from '../../app/Shell';
+import { DataTab } from './DataTab';
+import { LikedTab } from './LikedTab';
 import { PeopleTab } from './PeopleTab';
 
 const TABS = ['people', 'liked', 'data'] as const;
@@ -27,6 +29,8 @@ export function ProfilePage() {
         ))}
       </div>
       {current === 'people' && <PeopleTab />}
+      {current === 'liked' && <LikedTab />}
+      {current === 'data' && <DataTab />}
     </Shell>
   );
 }
