@@ -46,7 +46,7 @@ test('reload on a person page stays there', async ({ page }) => {
 test('the bottom bar stays while the page scrolls, and Back finds the place again', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   await page.goto('./?stub=fast#/profile?tab=data');
-  const top = async () => (await page.getByRole('banner').boundingBox())!.y;
+  const top = async () => (await page.getByRole('banner').boundingBox())?.y;
   const nav = page.getByRole('navigation');
   const scroll = async () => {
     // Not with the wheel: WebKit for phones has none.
@@ -60,14 +60,14 @@ test('the bottom bar stays while the page scrolls, and Back finds the place agai
 
   await page.getByRole('link', { name: 'Chat' }).click();
   await expect(page).toHaveURL(/#\/chat$/);
-  expect(await top()).toBe(0);
+  await expect.poll(top).toBe(0);
   await page.goBack();
   await expect(page).toHaveURL(/tab=data$/);
   await expect.poll(top).toBe(-120);
   await page.reload();
   await expect.poll(top).toBe(-120);
 
-  await page.getByRole('link', { name: 'People' }).click();
-  await expect(page).not.toHaveURL(/tab=data/);
+  await page.getByRole('button', { name: 'People', exact: true }).click();
+  await expect(page).toHaveURL(/#\/profile$/);
   await expect.poll(top).toBe(0);
 });
