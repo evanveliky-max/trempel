@@ -70,8 +70,12 @@ export const useApp = create<AppState>()((set, get) => {
     updatePerson: (id, change) => void setAndTidy({ people: get().people.map((p) => (p.id === id ? { ...p, ...change } : p)) }),
     removePerson: async (id) => {
       if (id === YOU_ID) return;
-      const { people, activePersonId } = get();
-      await setAndTidy({ people: people.filter((p) => p.id !== id), activePersonId: activePersonId === id ? YOU_ID : activePersonId });
+      const { people, activePersonId, result } = get();
+      await setAndTidy({
+        people: people.filter((p) => p.id !== id),
+        activePersonId: activePersonId === id ? YOU_ID : activePersonId,
+        result: result?.personId === id ? null : result, // it shows this person
+      });
     },
     setThread: (thread) => set({ thread }),
     setResult: (result) => void setAndTidy({ result }),

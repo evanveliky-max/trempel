@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Icon } from '../ui/Icon';
 import { PersonMenu } from './PersonMenu';
+import { useBack } from './useBack';
 
 interface Props {
   title: string;
@@ -16,7 +17,7 @@ interface Props {
 export function PageHeader({ title, back, onBack, right = <PersonMenu /> }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { key } = useLocation();
+  const goBack = useBack(back ?? '/');
   return (
     <header className="shrink-0 pt-[env(safe-area-inset-top)]">
       <div className={`mx-auto box-content flex min-h-13 max-w-[1080px] items-center gap-1 pt-2 pr-3 pb-1 ${back ? 'pl-1' : 'pl-4'}`}>
@@ -25,15 +26,10 @@ export function PageHeader({ title, back, onBack, right = <PersonMenu /> }: Prop
             to={back}
             aria-label={t('back')}
             onClick={(e) => {
-              if (onBack) {
-                e.preventDefault();
-                onBack();
-                void navigate(back, { replace: true });
-                return;
-              }
-              if (key === 'default') return; // first page of this visit
               e.preventDefault();
-              void navigate(-1);
+              if (!onBack) return goBack();
+              onBack();
+              void navigate(back, { replace: true });
             }}
             className="grid h-13 w-12 shrink-0 place-items-center text-white"
           >

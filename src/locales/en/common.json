@@ -42,5 +42,6 @@
   "tryOn": "Try on",
   "picksReplaced": "Your picks were replaced",
   "undo": "Undo",
-  "actions": "Actions"
+  "actions": "Actions",
+  "notSaved": "Your changes won’t be saved in this browser."
 }

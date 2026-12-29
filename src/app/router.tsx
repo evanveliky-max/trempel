@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet, redirect, ScrollRestoration, type RouteObject } from 'react-router';
+import { MAX_PEOPLE } from '../domain/people';
 import { CardPage } from '../pages/card';
 import { CatalogPage } from '../pages/catalog';
 import { CatalogOutfitPage } from '../pages/catalog-outfit';
@@ -13,9 +16,14 @@ import { ResultPage } from '../pages/result';
 import { TryOnPage } from '../pages/try-on';
 import type { AppData } from '../state/appData';
 import { useApp } from '../state/store';
-import { Toaster } from '../ui/Toast';
+import { showToast, Toaster } from '../ui/Toast';
 
 function Root() {
+  const { t } = useTranslation();
+  const storageOk = useApp((s) => s.storageOk);
+  useEffect(() => {
+    if (!storageOk) showToast(t('notSaved'));
+  }, [storageOk, t]);
   return (
     <>
       <Outlet />
@@ -49,7 +57,7 @@ export const routes: RouteObject[] = [
       { path: '/try-on', element: <TryOnPage /> },
       { path: '/try-on/result', element: <ResultPage />, loader: needs((s) => !!s.result, '/try-on') },
       { path: '/profile', element: <ProfilePage /> },
-      { path: '/profile/new', element: <NewPersonPage /> },
+      { path: '/profile/new', element: <NewPersonPage />, loader: needs((s) => s.people.length < MAX_PEOPLE, '/profile') },
       { path: '/profile/:id', element: <PersonPage />, loader: needs((s, id) => s.people.some((p) => p.id === id), '/profile') },
       { path: '/card', element: <CardPage /> },
       { path: '/restore', element: <RestorePage />, loader: needs(() => false, '/profile?tab=data') },

@@ -26,3 +26,10 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Try-on result | On a low screen the picture is lower than 500 px | Otherwise the buttons at the bottom cover Before and After |
 | Try-on result | "Change in chat" opens the conversation, "View items" the outfit in the catalog, or a list if the outfit is not from the chat | In the design both lead to the same page |
 | Try-on result | "Other trousers" becomes "Other tops", "Other shoes" and so on for clothes without trousers | The design has only an outfit with trousers |
+| Profile | Three tabs: "Liked" is new | The owner agreed to it, the design has nowhere to see liked outfits |
+| Person | Temperature is a counter, three age groups | The owner asked for both |
+| Person | "Remove" asks first, a missing name says "Enter a name." | Not in the design |
+| Person | A drawn figure of You is seen whole, of others from the top. A real photo fills its place | As the design draws You and Alex; it has no real photos |
+| Liked | The whole tab | Not in the design |
+| My data | The card and its two buttons are switched off, with "Not ready yet." | They come with the card in the next stage |
+| My data | A message says "Everything is deleted" | Not in the design |
