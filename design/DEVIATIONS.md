@@ -12,3 +12,7 @@ Raising `maxDiffRatio` or changing a reference picture also needs a line.
 | Chat, step 2 | "21 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
 | Feed | The number on Try-on is the number of clothes in the outfit on the screen | The design always shows 4, also for an outfit of two |
 | Feed | A tap on the list of a low screen scrolls to the chosen item, the title stays | The design has no low screen |
+| Catalog | "21 products" instead of "3,376 products" | The real number of products in the stub |
+| Filters | Ten colours instead of four, "Outerwear" and "Bottoms" instead of "Jackets" and "Trousers", also Dresses and Accessories | The catalog has these products, the owner chose the categories |
+| Filters | The sheet button counts with the search text too | It must say how many products will be on the page |
+| Catalog | "No products found" with a button that clears the search and the filters | Not in the design |

@@ -1,0 +1,59 @@
+{
+  "search": "Search products",
+  "searchButton": "Search",
+  "products_one": "{{count}} product",
+  "products_other": "{{count}} products",
+  "none": "No products found",
+  "clear": "Clear search and filters",
+  "pick": "Pick",
+  "picked": "Picked",
+  "max": "Max {{max}}",
+  "pickedCount": "{{count}} of {{max}} picked",
+  "filters": "Filters",
+  "removeFilter": "Remove filter: {{name}}",
+  "from": "From {{price}}",
+  "upTo": "Up to {{price}}",
+  "any": "Any",
+  "categoryLabel": "Category",
+  "audienceLabel": "For",
+  "colorLabel": "Color",
+  "seasonLabel": "Season",
+  "minPrice": "Minimum price",
+  "maxPrice": "Maximum price",
+  "reset": "Reset",
+  "showAll": "Show all products",
+  "showSome": "Show products",
+  "show_one": "Show {{count}} product",
+  "show_other": "Show {{count}} products",
+  "noneFit": "No products fit",
+  "category": {
+    "tops": "Tops",
+    "bottoms": "Bottoms",
+    "outerwear": "Outerwear",
+    "dresses": "Dresses",
+    "shoes": "Shoes",
+    "accessories": "Accessories"
+  },
+  "audience": {
+    "women": "Women",
+    "men": "Men"
+  },
+  "color": {
+    "black": "Black",
+    "white": "White",
+    "grey": "Grey",
+    "beige": "Beige",
+    "brown": "Brown",
+    "navy": "Navy",
+    "blue": "Blue",
+    "green": "Green",
+    "red": "Red",
+    "pink": "Pink"
+  },
+  "season": {
+    "spring": "Spring",
+    "summer": "Summer",
+    "autumn": "Autumn",
+    "winter": "Winter"
+  }
+}
