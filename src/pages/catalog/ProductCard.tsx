@@ -3,6 +3,7 @@ import { MAX_PICKS } from '../../domain/picks';
 import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { isPhoto } from '../../ui/flatLay';
+import { LoadingImage } from '../../ui/LoadingImage';
 import { ShopLink } from '../../ui/ShopLink';
 
 interface Props {
@@ -19,7 +20,8 @@ export function ProductCard({ product, picked, full, onToggle }: Props) {
   return (
     <article aria-label={product.name} className="flex min-w-0 flex-col gap-2.5">
       <div className="relative aspect-[175/224] rounded-[18px] bg-photo">
-        <img
+        <LoadingImage
+          hanger={56}
           src={product.image.url}
           alt=""
           loading="lazy"

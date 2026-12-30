@@ -60,7 +60,7 @@ test('the items rise from the bottom without a jump, and no button is framed', a
   await slide(page, COAT).getByRole('button', { name: 'Moonstar Gym Classic Hi White, €185. Show items' }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeFocused();
-  await sheet.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await sheet.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
   const frames = await page.evaluate(() => (window as unknown as { frames: { top: number; scrolled: number }[] }).frames);
   expect(frames.map((f) => f.scrolled).filter((n) => n !== 0)).toEqual([]);
   expect(frames[0]!.top).toBeGreaterThan(frames.at(-1)!.top + 50);
@@ -151,7 +151,7 @@ test('no accessibility problems, also with the sheet and the menu open', async (
   expect(await problems()).toEqual([]);
   await page.keyboard.press('Escape');
   await slide(page, COAT).getByRole('button', { name: '4 items' }).click();
-  await page.getByRole('dialog').evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await page.getByRole('dialog').evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
   expect(await problems()).toEqual([]);
 });
 

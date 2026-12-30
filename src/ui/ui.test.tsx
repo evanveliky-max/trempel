@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { LoadingImage } from './LoadingImage';
 import { LoadState } from './LoadState';
 import { Sheet } from './Sheet';
 import { Stepper } from './Stepper';
@@ -122,4 +123,16 @@ test('a failed load offers to try again', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong.');
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(onRetry).toHaveBeenCalled();
+});
+
+test('a picture shows a hanger until it is there, or cannot be loaded', () => {
+  const { container, rerender } = render(<LoadingImage hanger={40} src="a.jpg" alt="Coat" />);
+  const hanger = () => container.querySelector('svg');
+  expect(hanger()).toBeInTheDocument();
+  fireEvent.load(screen.getByRole('img', { name: 'Coat' }));
+  expect(hanger()).not.toBeInTheDocument();
+  rerender(<LoadingImage hanger={40} src="b.jpg" alt="Coat" />);
+  expect(hanger()).toBeInTheDocument();
+  fireEvent.error(screen.getByRole('img', { name: 'Coat' }));
+  expect(hanger()).not.toBeInTheDocument();
 });

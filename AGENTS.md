@@ -36,7 +36,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/main.tsx`, `src/App.tsx` | Entry: languages and saved data are loaded first, then the app is drawn. |
 | `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
 | `src/pages/` | One folder per screen, `index.tsx` is the page. `feed`, `chat` (empty), `conversation` (`/chat/current`), `catalog`, `catalog-outfit` (outfit of the chat), `try-on`, `result`, `profile` (tabs People, Liked, My data), `person`, `new-person`, `card`, `restore`. |
-| `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
+| `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `LoadingImage` (a picture with a hanger in its place until it is there), `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
 | `src/domain/` | Rules without screens: `types`, `schemas`, `filters`, `picks`, `people`, `reactions`, `temperature`. Pure, unit tested. |
 | `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
 | `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on). |
@@ -112,6 +112,7 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 - Addresses use `#` because GitHub Pages has no fallback for deep links. The site lives under `/trempel/`.
 - Loading goes through `useLoad`: a new key loads again, a late answer for an old key is dropped, `previous` keeps the last answer on the screen so that nothing jumps.
 - Loading is `Hanger` everywhere. The owner keeps empty cards in reserve: `?loading=skeleton` shows them, the switch is in `src/ui/LoadState.tsx`. Do not remove them as unused.
+- Pictures of clothes and outfits go through `LoadingImage`: the element around it needs `relative`, otherwise the hanger lands elsewhere. Photos of people come from the phone itself and have none.
 - The search and the filters of the catalog live only while the app is open (`catalogState.ts`). "For" is preset by the chosen person, a change by hand counts only for that person.
 
 ### Sheets and messages
@@ -271,7 +272,7 @@ From the plan of version 1 and the traps in this file.
 - Real products from shops instead of drawings, data from the JSON-LD, photos as the shops give them: not cut out, not copied (30 Dec 2026).
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
-- Loading is a hanger that draws itself. The empty cards stay in reserve.
+- Loading is a hanger that draws itself, also in the place of each picture of clothes (30 Dec 2026). The empty cards stay in reserve.
 - No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
 
 **Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.

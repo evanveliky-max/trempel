@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { OutfitPhoto, Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
+import { LoadingImage } from '../../ui/LoadingImage';
 
 interface Props {
   photo: OutfitPhoto;
@@ -24,7 +25,7 @@ export function WornOutfit({ photo, products, onPick }: Props) {
   return (
     <div className="absolute inset-0 [container-type:size]">
       <div className="absolute left-1/2 -translate-x-1/2" style={{ ...cover(ratio), aspectRatio: ratio }}>
-        <img src={url} alt="" loading="lazy" className="size-full" />
+        <LoadingImage hanger={84} src={url} alt="" loading="lazy" className="size-full" />
         {products.map((p) => {
           const tag = tags.find((x) => x.productId === p.id);
           if (!tag) return null;

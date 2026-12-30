@@ -11,6 +11,7 @@ import { useTryOnOutfit } from '../../state/useTryOnOutfit';
 import { LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
+import { LoadingImage } from '../../ui/LoadingImage';
 import { LoadState } from '../../ui/LoadState';
 import { inOneColumn, maxWidthOf } from '../../ui/flatLay';
 import { OutfitItemsSheet } from '../../ui/OutfitItemsSheet';
@@ -72,12 +73,14 @@ export function LikedTab() {
           <li key={outfit.id} className="relative min-w-0 rounded-[22px] bg-surface">
             <button type="button" aria-haspopup="dialog" onClick={() => setOpen(outfit)} className="block w-full rounded-[22px] p-1.5 text-left">
               {outfit.photo ? (
-                <img src={outfit.photo.url} alt="" className="aspect-3/4 w-full rounded-2xl object-cover" />
+                <span className="relative block">
+                  <LoadingImage hanger={56} src={outfit.photo.url} alt="" className="aspect-3/4 w-full rounded-2xl object-cover" />
+                </span>
               ) : (
                 <span className="grid aspect-3/4 auto-rows-[minmax(0,1fr)] grid-cols-2 gap-2 rounded-2xl bg-photo px-4 pt-11 pb-3.5">
                   {outfit.products.map((p, i) => (
-                    <span key={p.id} className={`grid min-h-0 min-w-0 place-items-center ${inOneColumn(i, outfit.products.length) ? 'col-span-2' : ''}`}>
-                      <img src={p.image.url} alt="" className="h-full min-h-0 object-contain" style={{ maxWidth: maxWidthOf(p, inOneColumn(i, outfit.products.length)) }} />
+                    <span key={p.id} className={`relative grid min-h-0 min-w-0 place-items-center ${inOneColumn(i, outfit.products.length) ? 'col-span-2' : ''}`}>
+                      <LoadingImage hanger={32} src={p.image.url} alt="" className="h-full min-h-0 object-contain" style={{ maxWidth: maxWidthOf(p, inOneColumn(i, outfit.products.length)) }} />
                     </span>
                   ))}
                 </span>

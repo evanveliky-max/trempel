@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { inOneColumn, isPhoto, maxWidthOf } from '../../ui/flatLay';
+import { LoadingImage } from '../../ui/LoadingImage';
 
 interface Props {
   products: Product[];
@@ -22,9 +23,9 @@ export function FlatLay({ products, onPick }: Props) {
               type="button"
               aria-label={t('showItem', { name: p.name, price })}
               onClick={() => onPick(p.id)}
-              className="flex size-full flex-col items-center justify-center gap-2 rounded-2xl"
+              className="relative flex size-full flex-col items-center justify-center gap-2 rounded-2xl"
             >
-              <img src={p.image.url} alt="" className={`h-[calc(100%-26px)] min-h-0 ${isPhoto(p) ? 'w-full rounded-2xl object-cover' : 'object-contain'}`} style={{ maxWidth: maxWidthOf(p, alone) }} />
+              <LoadingImage hanger={48} src={p.image.url} alt="" className={`h-[calc(100%-26px)] min-h-0 ${isPhoto(p) ? 'w-full rounded-2xl object-cover' : 'object-contain'}`} style={{ maxWidth: maxWidthOf(p, alone) }} />
               <span className="shrink-0 text-sm/[18px] font-medium">{price}</span>
             </button>
           </li>

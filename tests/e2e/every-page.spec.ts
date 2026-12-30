@@ -35,7 +35,8 @@ async function open(page: Page, path: string, card: Awaited<ReturnType<typeof fi
   }
   await expect.poll(() => new URL(page.url()).hash).toBe(`#${path}`);
   await expect(page.getByRole('main')).toBeVisible();
-  await expect(page.getByRole('main').locator('.animate-draw')).toHaveCount(0);
+  // The page has loaded. Pictures below the screen load later and keep their hangers.
+  await expect(page.getByRole('main').locator('.animate-draw:not(span:has(+ img) *)')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
 }
