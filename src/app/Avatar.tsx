@@ -12,23 +12,22 @@ export function Avatar({ person, size }: { person: Pick<Person, 'photoId'>; size
 
 export function Face({ src, size }: { src: string | Blob | null; size: number }) {
   const [ratio, setRatio] = useState<number | null>(null);
-  // The design zooms in on the face of a full-length figure.
-  const figure = ratio !== null && isFigure(ratio);
+  // The drawn people of a first visit have no face to show: they get the same sign as somebody without a photo.
+  const unknown = !src || (ratio !== null && isFigure(ratio));
   return (
     <span
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ${src ? 'bg-photo' : 'bg-raised text-text'}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ${unknown ? 'bg-raised text-text' : 'bg-photo'}`}
       style={{ width: size, height: size }}
     >
-      {src ? (
+      {unknown ? (
+        <Icon name="person" size={size * 0.55} stroke={1.9} />
+      ) : (
         <Picture
           src={src}
           alt=""
           onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-          className={`absolute max-w-none ${ratio === null ? 'opacity-0' : ''} ${figure ? '' : 'size-full object-cover object-top'}`}
-          style={figure ? { left: size * -0.6625, top: size * -0.0938, width: size * 2.322 } : undefined}
+          className={`absolute size-full object-cover object-top ${ratio === null ? 'opacity-0' : ''}`}
         />
-      ) : (
-        <Icon name="person" size={size * 0.55} stroke={1.9} />
       )}
     </span>
   );

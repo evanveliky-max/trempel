@@ -18,6 +18,12 @@ const person = (id: string, name: string) => ({
   style: { shoppingFor: null, ageGroup: null, temperatureC: null, conditions: [] },
 });
 
+test('a drawn person has a plain sign as the round picture, the large drawing stays', async ({ page }) => {
+  await page.goto('./?stub=fast#/profile');
+  await expect(page.getByRole('main').locator('img')).toHaveCount(2);
+  await expect(page.locator('img')).toHaveCount(2); // none in the menu button
+});
+
 test('edits are still there after a reload', async ({ page }) => {
   await page.goto('./#/profile/you');
   const temperature = page.getByRole('spinbutton', { name: 'Temperature' });

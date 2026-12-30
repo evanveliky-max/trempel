@@ -25,7 +25,7 @@ for (const [from, to] of [
     await expect.poll(() => new URL(page.url()).hash).toBe(to);
   });
 
-test('the demo people have faces in the menu', async ({ page }) => {
+test('the chosen person stays after a reload, a drawn one has the plain sign', async ({ page }) => {
   await page.goto('./#/catalog');
   await page.getByRole('button', { name: 'Styling for, account' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
@@ -33,7 +33,8 @@ test('the demo people have faces in the menu', async ({ page }) => {
   await page.reload();
   await page.getByRole('button', { name: 'Styling for, account' }).click();
   await expect(page.getByRole('button', { name: /Alex/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('header img').first()).toHaveJSProperty('complete', true);
+  await expect(page.getByRole('button', { name: /Alex/ }).locator('svg').first()).toBeVisible();
+  await expect(page.locator('header img')).toHaveCount(0);
 });
 
 test('reload on a person page stays there', async ({ page }) => {

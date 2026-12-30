@@ -36,6 +36,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Person, Try-on | The upload button says "Reading the photo" while it is read, a new person cannot be saved then | Not in the design; the photo would be lost |
 | All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |
 | Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |
+| All | The round picture of a drawn person is the plain sign of a person. The large drawings stay | The owner did not like the drawn faces there, and wants the examples left alone |
 | Catalog | Cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button | The owner asked for the shape of the first design in the new colours |
 | Chat | The work is one row, then the outfits show at once: three in one card, with arrows, each as a short list of its clothes. No "See the outfit", no swap buttons on items | The owner found the chat too bulky |
 | Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |
