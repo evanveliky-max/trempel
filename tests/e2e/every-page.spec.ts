@@ -33,7 +33,7 @@ async function open(page: Page, path: string, card: Awaited<ReturnType<typeof fi
   }
   await expect.poll(() => new URL(page.url()).hash).toBe(`#${path}`);
   await expect(page.getByRole('main')).toBeVisible();
-  await expect(page.getByRole('main').locator('.motion-safe\\:animate-spin')).toHaveCount(0);
+  await expect(page.getByRole('main').locator('.motion-safe\\:animate-spin, .animate-draw, .skeleton')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
 }
