@@ -1,18 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import type { Product } from '../../domain/types';
-import { formatPrice } from '../../i18n/format';
-import { inOneColumn, maxWidthOf } from '../../ui/flatLay';
+import type { Product } from '../domain/types';
+import { formatPrice } from '../i18n/format';
+import { inOneColumn, maxWidthOf } from './flatLay';
 
 interface Props {
   products: Product[];
   onPick(productId: string): void;
+  /** Where it lies: the distances to the edges. */
+  className: string;
 }
 
 /** The clothes of an outfit laid out, each with its price. */
-export function FlatLay({ products, onPick }: Props) {
-  const { t, i18n } = useTranslation('feed');
+export function FlatLay({ products, onPick, className }: Props) {
+  const { t, i18n } = useTranslation();
   return (
-    <ul className="absolute inset-x-3 top-[calc(74px+env(safe-area-inset-top))] right-17 bottom-16.5 grid auto-rows-[minmax(0,1fr)] grid-cols-2 gap-x-2 gap-y-3.5">
+    <ul className={`absolute grid auto-rows-[minmax(0,1fr)] grid-cols-2 gap-x-2 gap-y-3.5 ${className}`}>
       {products.map((p, i) => {
         const alone = inOneColumn(i, products.length);
         const price = formatPrice(p.priceCents, i18n.language);

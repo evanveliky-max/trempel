@@ -1,14 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useApi } from '../api/client';
-import type { Product } from '../domain/types';
 import type { Thread } from './appData';
 import { useApp } from './store';
-import { currentOutfit, openRequest, withEvent, withFailure, withProduct, withWork } from './thread';
+import { currentOutfit, openRequest, withEvent, withFailure, withWork } from './thread';
 
 /** The work goes on when the person looks at another page, so it does not belong to a component. */
 let running: AbortController | null = null;
-/** What an item can be changed for, in the order first shown. Without it the round would start anew after each swap. */
-const rounds = new Map<string, Product[]>();
 
 /** The stylist of the chat. Everything it does ends up in the saved conversation. */
 export function useStylist() {
@@ -35,9 +32,9 @@ export function useStylist() {
     try {
       for await (const event of api.askStylist(question, signal)) {
         change((t) => withEvent(t, workId, event));
-        if (event.type === 'outfit') return;
+        if (event.type === 'outfits') return;
       }
-      throw new Error('The stylist sent no outfit');
+      throw new Error('The stylist sent no outfits');
     } catch (e) {
       if (!signal.aborted) console.warn('The stylist failed', e);
       change((t) => withFailure(t, workId));
@@ -50,7 +47,6 @@ export function useStylist() {
   };
   const startOver = () => {
     running?.abort();
-    rounds.clear();
     useApp.getState().setThread(null);
   };
 
@@ -64,23 +60,5 @@ export function useStylist() {
     },
     retry: () => void work(useApp.getState().thread, null),
     startOver,
-    /** Puts in the next option for this item. false: there is no other. */
-    swap: async (messageId: string, productId: string): Promise<boolean> => {
-      const find = () => {
-        const m = useApp.getState().thread?.messages.find((x) => x.id === messageId);
-        return m?.kind === 'outfit' ? m.outfit.products : [];
-      };
-      const place = `${messageId} ${find().findIndex((p) => p.id === productId)}`;
-      const keepIds = find().flatMap((p) => (p.id === productId ? [] : p.id));
-      let round = rounds.get(place);
-      if (!round?.some((p) => p.id === productId)) round = await api.getAlternatives({ locale, productId, keepIds });
-      rounds.set(place, round);
-      const at = round.findIndex((p) => p.id === productId);
-      const next = [...round.slice(at + 1), ...round.slice(0, at)].find((p) => !find().some((q) => q.id === p.id));
-      const { thread, setThread } = useApp.getState();
-      if (!next || !thread) return false;
-      setThread(withProduct(thread, messageId, productId, next));
-      return true;
-    },
   };
 }

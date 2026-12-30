@@ -11,16 +11,16 @@
   "change": "Change something, like “no heels”",
   "send": "Put an outfit together",
   "working": "Working on your outfit",
-  "ready": "Your outfit is ready",
+  "ready": "Your outfits are ready",
   "failed": "Something went wrong",
-  "seeOutfit": "See the outfit",
   "step": {
     "1": "Choosing a style",
     "2": "Searching the catalog",
     "3": "Checking that it goes together",
     "4": "Putting the outfit together"
   },
-  "swap": "Swap: {{name}}",
-  "openInCatalog": "Open in catalog",
-  "noOther": "Nothing to swap it for"
+  "previousOutfit": "Previous outfit",
+  "nextOutfit": "Next outfit",
+  "outfitOf": "{{n}} of {{count}}",
+  "openInCatalog": "Open in catalog"
 }

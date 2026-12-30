@@ -6,11 +6,11 @@ async function openOutfit(page: Page, example: RegExp) {
   await page.goto('./?stub=fast#/chat');
   await page.getByRole('button', { name: example }).click();
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
-  await page.getByRole('button', { name: 'See the outfit' }).click();
+  await expect(page.getByRole('link', { name: 'Open in catalog' })).toBeVisible();
   await page.goto('./?stub=fast#/catalog/outfit');
   await expect(option(page)).toHaveText(/^Option 1 of/);
 }
-const option = (page: Page) => page.getByRole('main').getByRole('status');
+const option = (page: Page) => page.getByRole('main').getByRole('status').filter({ hasText: /^Option/ });
 const total = (page: Page) => page.getByTestId('total');
 const names = (page: Page) => page.getByRole('article').getByRole('heading').allTextContents();
 
@@ -37,7 +37,7 @@ test('Pick all, then Try on; a picked item stays picked when the option changes'
   await expect(page.getByText('0 of 4 picked')).toBeVisible();
   await page.getByRole('article', { name: 'Wine trousers' }).getByRole('button', { name: /^Pick/ }).click();
   await page.getByRole('button', { name: 'Next option' }).click();
-  await expect(page.getByRole('article', { name: 'Blue jeans' }).getByRole('button', { name: /^Remove/ })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Blue jeans' }).getByRole('button', { name: /^Picked/ })).toBeVisible();
   await expect(page.getByText('1 of 4 picked')).toBeVisible();
   await page.getByRole('button', { name: 'Pick all 4' }).click();
   await expect(page.getByText('4 of 4 picked')).toBeVisible();

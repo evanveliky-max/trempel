@@ -74,7 +74,7 @@ function OutfitInCatalog({ message: { id: messageId, outfit } }: { message: Outf
           swapPick(old.id, next.id);
         }}
       />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(160px,calc(50%-5px)),1fr))] gap-2.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6">
         {products.map((p, place) => (
           <ProductCard key={place} product={p} picked={picks.includes(p.id)} full={picks.length >= MAX_PICKS} onToggle={() => togglePick(p.id)} />
         ))}

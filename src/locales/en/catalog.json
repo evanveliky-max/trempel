@@ -62,7 +62,6 @@
   "nextOption": "Next option",
   "pickAll_one": "Pick it",
   "pickAll_other": "Pick all {{count}}",
-  "remove": "Remove",
   "filtersOn_one": "Filters, {{count}} chosen",
   "filtersOn_other": "Filters, {{count}} chosen"
 }

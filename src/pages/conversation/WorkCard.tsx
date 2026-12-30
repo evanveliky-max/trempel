@@ -1,79 +1,25 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Outfit } from '../../domain/types';
-import type { StepState } from '../../state/appData';
 import type { WorkMessage } from '../../state/thread';
 import { Icon } from '../../ui/Icon';
-import { ProductThumb } from '../../ui/ProductThumb';
 
-const HEAD = { running: 'working', done: 'ready', failed: 'failed' } as const;
-
-/** What the stylist is doing. outfit: the finished one, for its small pictures. */
-export function WorkCard({ work, outfit }: { work: WorkMessage; outfit: Outfit | null }) {
+/** What the stylist is doing now, in one short row. */
+export function WorkCard({ work }: { work: WorkMessage }) {
   const { t } = useTranslation('chat');
-  const [open, setOpen] = useState(true);
+  if (work.status === 'failed') return <p className="rounded-[22px] bg-surface px-4 py-3 text-base font-medium">{t('failed')}</p>;
+  const now = work.steps.findLast((s) => s.status !== 'waiting') ?? work.steps[0]!;
   return (
-    <section className="relative flex flex-col gap-2.5 rounded-[22px] bg-surface px-4 pt-1.5 pb-4">
-      {/* Announced from here: inside the button it would take the button's name away. */}
-      <span role="status" className="sr-only">
-        {t(HEAD[work.status])}
-      </span>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex min-h-13 items-center justify-between gap-3 text-left text-lg/6 font-semibold"
-      >
-        {t(HEAD[work.status])}
-        <Icon name="chevronDown" size={20} className={`shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <ol className="flex flex-col gap-4">
-          {work.steps.map((s) => (
-            <li
-              key={s.step}
-              aria-current={s.status === 'active' ? 'step' : undefined}
-              className={`grid grid-cols-[28px_minmax(0,1fr)] gap-3 transition-opacity duration-250 motion-reduce:transition-none ${s.status === 'waiting' ? 'opacity-90' : ''}`}
-            >
-              <div className="grid size-7 place-items-center">
-                <StepMark status={s.status} />
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <div className="text-base/7 font-medium">{t(`step.${s.step}`)}</div>
-                {/* Keeps its line before the text is there, so the card does not grow at every step. */}
-                <div className="min-h-[21px] text-[15px]/[21px] text-muted">{s.detail}</div>
-                {s.swatches.length > 0 && (
-                  <div className="mt-1.5 flex gap-[7px]">
-                    {s.swatches.map((color) => (
-                      <span key={color} className="box-border size-[26px] rounded-full border border-muted" style={{ background: color }} />
-                    ))}
-                  </div>
-                )}
-                {s.step === 4 && s.status === 'done' && outfit && (
-                  <div className="mt-2 flex flex-wrap gap-[7px]">
-                    {outfit.products.map((p) => (
-                      <span key={p.id} className="grid h-[58px] w-[46px] place-items-center rounded-[9px] bg-photo">
-                        <ProductThumb product={p} size={{ w: 36, h: 50 }} />
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
+    <div className="flex items-center gap-3 rounded-[22px] bg-surface px-4 py-3">
+      <Icon name="spinner" stroke={2.4} className="shrink-0 motion-safe:animate-spin" />
+      <div className="min-w-0 flex-1">
+        <div className="text-base/6 font-medium">{t(`step.${now.step}`)}</div>
+        {/* Keeps its line before the text is there, so the row does not grow. */}
+        <div className="min-h-5 text-sm/5 text-muted">{now.detail}</div>
+      </div>
+      <div className="flex shrink-0 gap-1">
+        {now.swatches.map((color) => (
+          <span key={color} className="box-border size-5 rounded-full border border-muted" style={{ background: color }} />
+        ))}
+      </div>
+    </div>
   );
-}
-
-function StepMark({ status }: { status: StepState['status'] }) {
-  if (status === 'done')
-    return (
-      <span className="grid size-7 place-items-center rounded-full bg-primary text-on-primary">
-        <Icon name="check" size={17} stroke={2.6} />
-      </span>
-    );
-  if (status === 'active') return <Icon name="spinner" stroke={2.4} className="motion-safe:animate-spin" />;
-  return <span className="box-border size-6 rounded-full border-2 border-muted" />;
 }

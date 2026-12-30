@@ -3,7 +3,7 @@ import type { Audience, Filters, Outfit, Product, Style } from '../domain/types'
 export type StylistStep = 1 | 2 | 3 | 4;
 export type StylistEvent =
   | { type: 'step'; step: StylistStep; status: 'active' | 'done'; detail: string | null; swatches: string[] }
-  | { type: 'outfit'; outfit: Outfit };
+  | { type: 'outfits'; outfits: Outfit[] };
 
 /**
  * Everything the app asks a backend for. Screens use only this, through useApi().
@@ -16,7 +16,7 @@ export interface TrempelApi {
   /** Keeps the order of the ids. Unknown ids are left out. */
   getByIds(q: { locale: string; productIds: string[]; outfitIds: string[] }, s?: AbortSignal): Promise<{ products: Product[]; outfits: Outfit[] }>;
   /**
-   * Steps as they happen, then one outfit. text: the request, and below it, each on a new line, what was added before the answer.
+   * Steps as they happen, then the outfits to choose from, the best first, each with its own id. text: the request, and below it, each on a new line, what was added before the answer.
    * previousProductIds: the outfit that this text wants changed.
    */
   askStylist(q: { locale: string; text: string; style: Style; previousProductIds: string[] }, s?: AbortSignal): AsyncIterable<StylistEvent>;

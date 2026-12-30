@@ -115,7 +115,7 @@ export function CatalogPage() {
       ) : (
         <div
           aria-busy={products.state === 'loading'}
-          className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-5px)),1fr))] gap-2.5 aria-busy:opacity-60"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6 aria-busy:opacity-60"
         >
           {found.items.map((p) => (
             <ProductCard key={p.id} product={p} picked={picks.includes(p.id)} full={picks.length >= MAX_PICKS} onToggle={() => togglePick(p.id)} />

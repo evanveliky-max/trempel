@@ -23,7 +23,6 @@ test('chat → outfit → try-on → its items in the catalog → try-on → res
   await page.goto('./?stub=fast#/chat');
   await page.getByRole('button', { name: /^Job interview/ }).click();
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
-  await page.getByRole('button', { name: 'See the outfit' }).click();
   await page.getByRole('button', { name: 'Try on' }).click();
   await generate(page);
   await expect(total(page)).toHaveText('€78');
@@ -41,13 +40,11 @@ test('chat → the latest outfit in the catalog → back to the chat', async ({ 
   await page.goto('./?stub=fast#/chat');
   await page.getByRole('button', { name: /^Job interview/ }).click();
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
-  await page.getByRole('button', { name: 'See the outfit' }).click();
   const link = page.getByRole('link', { name: 'Open in catalog' });
   await expect(link).toHaveCount(1);
 
   await page.getByRole('textbox').fill('no heels');
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
-  await page.getByRole('button', { name: 'See the outfit' }).click();
   // The catalog shows the latest outfit only, so an older one has no link.
   const cards = page.getByRole('main').getByRole('region');
   await expect(cards).toHaveCount(2);

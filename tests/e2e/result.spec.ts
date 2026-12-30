@@ -56,7 +56,6 @@ test('from the chat to the result, the catalog and back into the conversation', 
   await page.goto('./?stub=fast#/chat');
   await page.getByRole('button', { name: /^Job interview/ }).click();
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
-  await page.getByRole('button', { name: 'See the outfit' }).click();
   await page.getByRole('button', { name: 'Try on' }).click();
   await page.getByRole('button', { name: 'Try it on' }).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
@@ -69,7 +68,7 @@ test('from the chat to the result, the catalog and back into the conversation', 
   await page.getByRole('button', { name: 'Change in chat' }).click();
   await expect(page).toHaveURL(/#\/chat\/current$/);
   await expect(page.getByText('Job interview, smart but not stiff, up to €80')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Swap: Blue jeans' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Blue jeans/ })).toBeVisible();
 });
 
 test('no accessibility problems, nothing is cut off at 320 px', async ({ page }) => {

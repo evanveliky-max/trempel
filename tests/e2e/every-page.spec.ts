@@ -14,7 +14,6 @@ async function fill(page: Page) {
   await page.goto('./?stub=fast#/chat');
   await page.getByRole('button', { name: /^Job interview/ }).click();
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
-  await page.getByRole('button', { name: 'See the outfit' }).click();
   await page.getByRole('button', { name: 'Try on' }).click();
   await page.getByRole('button', { name: 'Try it on' }).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);

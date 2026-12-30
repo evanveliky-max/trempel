@@ -16,5 +16,8 @@ export const stylistEventSchema: z.ZodType<StylistEvent> = z.discriminatedUnion(
     detail: z.string().nullable(),
     swatches: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)),
   }),
-  z.object({ type: z.literal('outfit'), outfit: outfitSchema }),
+  z.object({
+    type: z.literal('outfits'),
+    outfits: z.array(outfitSchema).min(1).refine((all) => new Set(all.map((o) => o.id)).size === all.length, 'the same id twice'),
+  }),
 ]);

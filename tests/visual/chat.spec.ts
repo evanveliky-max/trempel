@@ -23,7 +23,7 @@ test('stylist at work', async ({ page }) => {
 test('outfit from the stylist', async ({ page }) => {
   await page.goto('./?stub=fast#/chat');
   await ask(page);
-  await page.getByRole('button', { name: 'See the outfit' }).click();
+  await expect(page.getByRole('link', { name: 'Open in catalog' })).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expectMatchesDesign(page, 'AppOutfit');
 });

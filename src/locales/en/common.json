@@ -1,4 +1,5 @@
 {
+  "showItem": "{{name}}, {{price}}. Show items",
   "nav": {
     "main": "Main",
     "feed": "Feed",
@@ -47,6 +48,5 @@
   "notSaved": "Your changes won’t be saved in this browser.",
   "photoNotSaved": "The photo couldn’t be saved. Nothing was changed.",
   "readingPhoto": "Reading the photo",
-  "account": "Account",
-  "view": "View"
+  "account": "Account"
 }

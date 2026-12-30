@@ -1,5 +1,6 @@
 import { deleteDB, openDB } from 'idb';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Thread } from './appData';
 import type { Person } from '../domain/types';
 
 /** A fresh copy of the modules is what a reload is for the app. The database stays. */
@@ -199,12 +200,24 @@ test('replaced picks can be brought back', async () => {
 
 test('work of the stylist that a reload cut off is marked as failed', async () => {
   const a = await start();
-  const message = (status: 'running' | 'done') => ({ id: status, kind: 'work' as const, status, steps: [] });
-  a.app().setThread({ messages: [{ id: 'u', kind: 'user', text: 'Hi' }, message('done'), message('running')] });
+  a.app().setThread({ messages: [{ id: 'u', kind: 'user', text: 'Hi' }, { id: 'w', kind: 'work', status: 'running', steps: [] }] });
   await a.saveNow();
   a.db.closeStorage();
   const b = await start();
-  expect(b.app().thread!.messages.map((m) => m.kind === 'work' && m.status)).toEqual([false, 'done', 'failed']);
+  expect(b.app().thread!.messages.map((m) => m.kind === 'work' && m.status)).toEqual([false, 'failed']);
+});
+
+test('a conversation saved by an older version still opens', async () => {
+  const a = await start();
+  const image = { url: 'x.svg', ratio: 1 };
+  const product = { id: 'p', name: 'Coat', shopName: 'Shop', shopUrl: null, priceCents: 100, category: 'tops', color: 'red', audiences: [], seasons: [], image };
+  const outfit = { id: 'o', title: 'Old', note: null, audience: null, products: [product] };
+  const saved = [{ id: 'u', kind: 'user', text: 'Hi' }, { id: 'w', kind: 'work', status: 'done', steps: [] }, { id: 'm', kind: 'outfit', outfit }];
+  a.app().setThread({ messages: saved } as unknown as Thread);
+  await a.saveNow();
+  a.db.closeStorage();
+  const b = await start();
+  expect(b.app().thread!.messages).toEqual([saved[0], { ...saved[2], variants: [] }]);
 });
 
 test('adding to the picks is not replacing them, and a swapped product stays picked', async () => {

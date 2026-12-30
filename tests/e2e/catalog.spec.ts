@@ -66,7 +66,7 @@ test('sixth item cannot be picked, picks survive a reload and go to the try-on',
   await expect(sixth).toHaveText(/^Max 5/);
   await sixth.click({ force: true });
   await expect(tab(page, 5)).toBeVisible();
-  await page.getByRole('article', { name: 'Navy blazer' }).getByRole('button', { name: /^Remove/ }).click();
+  await page.getByRole('article', { name: 'Navy blazer' }).getByRole('button', { name: /^Picked/ }).click();
   await expect(tab(page, 4)).toBeVisible();
   await expectSaved(page, 'picks', ['striped-knit', 'blue-jeans', 'green-coat', 'blue-shirt']);
   await page.reload();

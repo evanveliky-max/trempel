@@ -14,7 +14,7 @@ const api = make();
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
 const euros = (o: Outfit) => totalCents(o.products) / 100;
 async function ask(a: ReturnType<typeof make>, text: string, previousProductIds: string[] = []): Promise<Outfit> {
-  for await (const e of a.askStylist({ locale: 'en', text, style: EMPTY_STYLE, previousProductIds })) if (e.type === 'outfit') return e.outfit;
+  for await (const e of a.askStylist({ locale: 'en', text, style: EMPTY_STYLE, previousProductIds })) if (e.type === 'outfits') return e.outfits[0]!;
   throw new Error('no outfit');
 }
 
@@ -47,6 +47,18 @@ test('stylist: the three examples have their own outfits, other texts take turns
   const other = [await ask(a, 'a'), await ask(a, 'b'), await ask(a, 'c'), await ask(a, 'd')];
   expect(new Set(ids(other)).size).toBe(3);
   expect(other[3]!.id).toBe(other[0]!.id);
+});
+
+test('stylist: three outfits to choose from, without the one that is to be changed', async () => {
+  const answer = async (previousProductIds: string[]) => {
+    for await (const e of make().askStylist({ locale: 'en', text: 'Job interview, up to €80', style: EMPTY_STYLE, previousProductIds }))
+      if (e.type === 'outfits') return e.outfits;
+    throw new Error('no outfits');
+  };
+  const all = await answer([]);
+  expect(all).toHaveLength(3);
+  for (const outfit of all) expect(euros(outfit), outfit.title).toBeLessThanOrEqual(80);
+  expect(ids(await answer(ids(all[1]!.products)))).toEqual([all[0]!.id, all[2]!.id]);
 });
 
 test('stylist: a follow-up never answers with the same outfit', async () => {

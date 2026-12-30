@@ -6,14 +6,13 @@ import type { TrempelApi } from '../api/contract';
 import { createStubApi } from '../api/stub';
 import { emptyData } from './demo';
 import { useApp } from './store';
-import { currentOutfit, openOutfit, startThreadFromProducts } from './thread';
+import { currentOutfit, startThreadFromProducts, withNextOutfit, withProduct } from './thread';
 import { useStylist } from './useStylist';
 
 const stub = createStubApi({ delayMs: 0, fail: 'none' });
 const thread = () => useApp.getState().thread;
 const kinds = () => thread()?.messages.map((m) => (m.kind === 'work' ? `work ${m.status}` : m.kind === 'user' ? m.text : m.outfit.id));
 const ids = () => currentOutfit(thread())?.products.map((p) => p.id);
-const outfitMessage = () => thread()!.messages.findLast((m) => m.kind === 'outfit')!.id;
 
 beforeEach(() => useApp.setState(emptyData()));
 
@@ -23,10 +22,10 @@ function start(change: Partial<TrempelApi> = {}) {
 }
 async function interview(stylist: ReturnType<typeof start>) {
   act(() => stylist.ask('Job interview'));
-  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'work done', 'chat-interview']));
+  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'chat-interview']));
 }
 
-test('asks with the style of the chosen person and keeps every step', async () => {
+test('asks with the style of the chosen person', async () => {
   const askStylist = vi.fn(stub.askStylist);
   const alex = { id: 'alex', name: 'Alex', relationship: '', photoId: null, style: { shoppingFor: 'men', ageGroup: null, temperatureC: 18, conditions: [] } } as const;
   useApp.setState((s) => ({ people: [...s.people, { ...alex, conditions: [], style: { ...alex.style, conditions: [] } }], activePersonId: 'alex' }));
@@ -35,13 +34,39 @@ test('asks with the style of the chosen person and keeps every step', async () =
     { locale: 'en', text: 'Job interview', style: { ...alex.style, conditions: [] }, previousProductIds: [] },
     expect.any(AbortSignal),
   );
-  const work = thread()!.messages[1]!;
-  expect(work.kind === 'work' && work.steps).toEqual([
-    { step: 1, status: 'done', detail: 'Relaxed tailoring in navy, wine and white', swatches: ['#24327a', '#7a1430', '#fbf6ee'] },
-    { step: 2, status: 'done', detail: '21 products', swatches: [] },
-    { step: 3, status: 'done', detail: 'Colors, cut and the occasion', swatches: [] },
-    { step: 4, status: 'done', detail: 'Jacket, top, trousers and shoes', swatches: [] },
-  ]);
+});
+
+test('keeps every step while it works', async () => {
+  const stylist = start({
+    async *askStylist(q, signal) {
+      for await (const e of stub.askStylist(q, signal)) {
+        yield e;
+        if (e.type === 'step' && e.step === 2) await new Promise(() => {});
+      }
+    },
+  });
+  act(() => stylist.ask('Job interview'));
+  await waitFor(() => {
+    const work = thread()!.messages[1]!;
+    expect(work.kind === 'work' && work.steps.slice(0, 3)).toEqual([
+      { step: 1, status: 'done', detail: 'Relaxed tailoring in navy, wine and white', swatches: ['#24327a', '#7a1430', '#fbf6ee'] },
+      { step: 2, status: 'active', detail: '21 products', swatches: [] },
+      { step: 3, status: 'waiting', detail: null, swatches: [] },
+    ]);
+  });
+});
+
+test('an answer has several outfits: they go round, and a changed one stays changed', async () => {
+  await interview(start());
+  const { id } = thread()!.messages.at(-1)!;
+  const go = (step: 1 | -1) => useApp.getState().setThread(withNextOutfit(thread()!, id, step));
+  const [jeans] = (await stub.getByIds({ locale: 'en', productIds: ['blue-jeans'], outfitIds: [] })).products;
+  useApp.getState().setThread(withProduct(thread()!, id, 'wine-trousers', jeans!));
+  const seen = [1, 1, 1].map(() => (go(1), currentOutfit(thread())!.id));
+  expect(seen).toEqual(['chat-interview-2', 'chat-interview-3', 'chat-interview']);
+  expect(ids()).toEqual(['navy-blazer', 'white-t-shirt', 'blue-jeans', 'brown-loafers']);
+  go(-1);
+  expect(currentOutfit(thread())!.id).toBe('chat-interview-3');
 });
 
 test('empty text is not sent', () => {
@@ -55,7 +80,7 @@ test('a change is asked together with the outfit it is about, the old outfit sta
   const stylist = start({ askStylist });
   await interview(stylist);
   act(() => stylist.ask('no heels'));
-  await waitFor(() => expect(kinds()?.at(-2)).toBe('work done'));
+  await waitFor(() => expect(thread()!.messages.filter((m) => m.kind === 'outfit')).toHaveLength(2));
   expect(kinds()?.slice(0, 3)).toEqual(['Job interview', 'chat-interview', 'no heels']);
   expect(askStylist.mock.lastCall![0]).toMatchObject({
     text: 'no heels',
@@ -77,7 +102,7 @@ test('a detail added during the work starts it again with both texts', async () 
   act(() => stylist.ask('Job interview'));
   act(() => stylist.ask('no heels'));
   expect(signals[0]!.aborted).toBe(true);
-  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'no heels', 'work done', 'chat-interview']));
+  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'no heels', 'chat-interview']));
   expect(texts).toEqual(['Job interview', 'Job interview\nno heels']);
 });
 
@@ -93,7 +118,7 @@ test('a failure offers another try', async () => {
   act(() => stylist.ask('Job interview'));
   await waitFor(() => expect(kinds()).toEqual(['Job interview', 'work failed']));
   act(() => stylist.retry());
-  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'work done', 'chat-interview']));
+  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'chat-interview']));
   expect(askStylist.mock.lastCall![0].text).toBe('Job interview');
 });
 
@@ -119,36 +144,9 @@ test('a new conversation stops the work, its late answer is dropped', async () =
   expect(thread()).toBeNull();
 });
 
-test('every item goes round its options and comes back', async () => {
-  const stylist = start();
-  await interview(stylist);
-  const first = ids()!;
-  for (const [i, id] of first.entries()) {
-    const seen = [id];
-    do {
-      await act(() => stylist.swap(outfitMessage(), ids()![i]!));
-      seen.push(ids()![i]!);
-    } while (seen.at(-1) !== id && seen.length < 6);
-    expect(seen, id).toHaveLength(4);
-    expect(new Set(seen).size, id).toBe(3);
-    expect(ids()).toEqual(first);
-  }
-});
-
-test('a swap never puts the same product in twice, and says when there is nothing else', async () => {
-  const blazer = (await stub.getByIds({ locale: 'en', productIds: ['navy-blazer', 'green-coat'], outfitIds: [] })).products;
-  const stylist = start({ getAlternatives: async () => blazer });
-  act(() => startThreadFromProducts(blazer));
-  let swapped = true;
-  await act(async () => void (swapped = await stylist.swap(outfitMessage(), 'navy-blazer')));
-  expect(swapped).toBe(false);
-  expect(ids()).toEqual(['navy-blazer', 'green-coat']);
-});
-
 test('a conversation can start from clothes; the one about the same clothes goes on', async () => {
   const stylist = start();
   await interview(stylist);
-  act(() => useApp.getState().setThread(openOutfit(thread()!)));
   const products = currentOutfit(thread())!.products;
   startThreadFromProducts([...products].reverse());
   expect(kinds()).toEqual(['Job interview', 'chat-interview']);

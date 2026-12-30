@@ -39,12 +39,12 @@ export function runContractTests(name: string, make: () => TrempelApi): void {
       expect(found.outfits.map((o) => o.id)).toEqual([outfit!.id]);
     });
 
-    test('stylist: steps 1 to 4 in order, then the outfit', async () => {
+    test('stylist: steps 1 to 4 in order, then the outfits', async () => {
       const events = await collect(api().askStylist(ask));
       const steps = events.flatMap((e) => (e.type === 'step' ? [`${e.step} ${e.status}`] : []));
       expect(steps).toEqual(['1 active', '1 done', '2 active', '2 done', '3 active', '3 done', '4 active', '4 done']);
-      expect(events.filter((e) => e.type === 'outfit')).toHaveLength(1);
-      expect(events.at(-1)!.type).toBe('outfit');
+      expect(events.filter((e) => e.type === 'outfits')).toHaveLength(1);
+      expect(events.at(-1)!.type).toBe('outfits');
     });
 
     test('alternatives: the product itself first, the rest of the outfit never', async () => {

@@ -9,7 +9,7 @@ import type { StylistStep, TrempelApi } from '../contract';
 import { ApiError } from '../errors';
 import { compose as composeInBrowser, type ComposeFn } from './compose';
 import en from './content/en.json';
-import { buildOutfits, CHAT, type OutfitText } from './outfits';
+import { answerOf, buildOutfits, CHAT, type OutfitText } from './outfits';
 import { buildProducts } from './products';
 
 export interface StubOptions {
@@ -110,7 +110,8 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
         await answer(signal, stepMs);
         yield { ...event, status: 'done' };
       }
-      yield { type: 'outfit', outfit: chat.find((o) => o.id === row.id)! };
+      const ids = answerOf(row).flatMap((o) => (sameIds(o.productIds, previousProductIds) ? [] : o.id));
+      yield { type: 'outfits', outfits: chat.filter((o) => ids.includes(o.id)) };
     },
 
     async getAlternatives({ locale, productId, keepIds }, signal) {

@@ -3,19 +3,12 @@ import type { Product } from '../domain/types';
 import { Icon } from './Icon';
 import { showToast } from './Toast';
 
-/** Opens the product in its shop. Without an address it says so. wide: the button of a card, with a word on it. */
-export function ShopLink({ product, wide = false }: { product: Product; wide?: boolean }) {
+/** Opens the product in its shop. Without an address it says so. square: next to the button of a card. */
+export function ShopLink({ product, square = false }: { product: Product; square?: boolean }) {
   const { t } = useTranslation();
   const label = t('viewInShop', { name: product.name });
-  const look = wide
-    ? 'pill-36 flex min-w-0 items-center justify-center gap-1.5 rounded-2xl px-1 text-sm font-medium inset-ring inset-ring-line'
-    : 'pill-40 grid w-11 shrink-0 place-items-center rounded-full bg-control';
-  const inside = (
-    <>
-      <Icon name="external" size={wide ? 14 : 18} className="shrink-0" />
-      {wide && <span className="truncate">{t('view')}</span>}
-    </>
-  );
+  const look = `grid w-11 shrink-0 place-items-center ${square ? 'h-11 rounded-[14px] border border-line bg-surface' : 'pill-40 rounded-full bg-control'}`;
+  const inside = <Icon name="external" size={18} />;
   // Only web addresses: the backend's text must not be able to run code.
   if (product.shopUrl && /^https?:\/\//i.test(product.shopUrl))
     return (

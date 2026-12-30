@@ -13,8 +13,9 @@ export interface StepState {
 }
 export type Message =
   | { id: string; kind: 'user'; text: string }
-  | { id: string; kind: 'work'; steps: StepState[]; status: 'running' | 'done' | 'failed' }
-  | { id: string; kind: 'outfit'; outfit: Outfit };
+  | { id: string; kind: 'work'; steps: StepState[]; status: 'running' | 'failed' }
+  /** outfit: the one on the screen. variants: all outfits of the answer, this one too. */
+  | { id: string; kind: 'outfit'; outfit: Outfit; variants: Outfit[] };
 export type WorkMessage = Extract<Message, { kind: 'work' }>;
 export interface Thread {
   messages: Message[];
@@ -53,11 +54,14 @@ const stepSchema = z.object({
 
 const messageSchema = z.discriminatedUnion('kind', [
   z.object({ id: z.string(), kind: z.literal('user'), text: z.string() }),
-  z.object({ id: z.string(), kind: z.literal('work'), steps: z.array(stepSchema), status: z.enum(['running', 'done', 'failed']) }),
-  z.object({ id: z.string(), kind: z.literal('outfit'), outfit: outfitSchema }),
+  z.object({ id: z.string(), kind: z.literal('work'), steps: z.array(stepSchema), status: z.enum(['running', 'failed']) }),
+  z.object({ id: z.string(), kind: z.literal('outfit'), outfit: outfitSchema, variants: z.array(outfitSchema).default([]) }),
 ]);
 
-const threadSchema: z.ZodType<Thread> = z.object({ messages: z.array(messageSchema) });
+const threadSchema: z.ZodType<Thread> = z.object({
+  // Finished work used to stay until the outfit was opened. Now the outfit is there at once.
+  messages: z.preprocess((all) => (Array.isArray(all) ? all.filter((m) => !(m?.kind === 'work' && m.status === 'done')) : all), z.array(messageSchema)),
+});
 const resultSchema: z.ZodType<TryOnResult> = z.object({
   beforeId: z.string(),
   imageId: z.string(),

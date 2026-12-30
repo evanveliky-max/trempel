@@ -17,9 +17,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Filters | Ten colours instead of four, "Outerwear" and "Bottoms" instead of "Jackets" and "Trousers", also Dresses and Accessories | The catalog has these products, the owner chose the categories |
 | Filters | The sheet button counts with the search text too | It must say how many products will be on the page |
 | Catalog | "No products found" with a button that clears the search and the filters | Not in the design |
-| Chat | A step shows its second line only when the stylist gets to it | The design knows the future; a real stylist does not |
 | Chat | If the stylist fails or the app was closed meanwhile: "Something went wrong" with "Try again" | Not in the design |
-| Chat | Every item can be swapped | In the design only the trousers |
 | Outfit from chat | An outfit without trousers goes through the options of its first item that has any | The design has only an outfit with trousers |
 | Try-on result | On a low screen the picture is lower than 500 px | Otherwise the buttons at the bottom cover Before and After |
 | Try-on result | "Change in chat" opens the conversation, "View items" the outfit in the catalog, or a list if the outfit is not from the chat | In the design both lead to the same page |
@@ -38,6 +36,8 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Person, Try-on | The upload button says "Reading the photo" while it is read, a new person cannot be saved then | Not in the design; the photo would be lost |
 | All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |
 | Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |
+| Catalog | Cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button | The owner asked for the shape of the first design in the new colours |
+| Chat | The work is one row, then the outfits show at once: three in one card, with arrows. No "See the outfit", no swap buttons on items | The owner found the chat too bulky |
 | Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |
 | Person | A tap on a chosen button takes it back | The lists had "Not set", buttons have no place for it |
 | Try-on | "Use another photo once" under "Change photo" | The design has only "Change photo"; the photo for one time was there before and must not get lost |

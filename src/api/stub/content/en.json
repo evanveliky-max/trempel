@@ -33,15 +33,21 @@
       "note": "The blazer keeps it smart. The plain T-shirt keeps it from feeling stiff.",
       "steps": ["Relaxed tailoring in navy, wine and white", "21 products", "Colors, cut and the occasion", "Jacket, top, trousers and shoes"]
     },
+    "chat-interview-2": { "title": "Navy blazer, striped knit, dark trousers", "note": "The knit is softer than a shirt, the dark trousers keep it formal." },
+    "chat-interview-3": { "title": "Blue shirt, grey trousers, loafers", "note": "Neat without a jacket." },
     "chat-weekend": {
       "title": "Green coat, striped knit, jeans",
       "note": "The coat and the knit keep you warm. The boots are ready for a long walk.",
       "steps": ["Warm layers in green, navy and white", "21 products", "Colors, warmth and the trip", "Coat, knit, jeans and boots"]
     },
+    "chat-weekend-2": { "title": "Denim jacket, pink roll neck, boots", "note": "The roll neck keeps you warm, the jacket is easy to take off." },
+    "chat-weekend-3": { "title": "Green coat, blue knit, sneakers", "note": "The same warm coat with shoes for a lot of walking." },
     "chat-jeans": {
       "title": "Denim jacket, white T-shirt, sneakers",
       "note": "Light blue and white stand out against black jeans.",
       "steps": ["Easy denim in blue and white", "21 products", "Colors and your black jeans", "Jacket, top and shoes"]
-    }
+    },
+    "chat-jeans-2": { "title": "Navy blazer, striped knit, loafers", "note": "Navy and stripes make black jeans a little smarter." },
+    "chat-jeans-3": { "title": "Green coat, white T-shirt, boots", "note": "The green coat is the only color, black boots go on from the jeans." }
   }
 }

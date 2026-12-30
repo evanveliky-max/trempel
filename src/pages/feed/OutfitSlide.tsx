@@ -3,7 +3,7 @@ import { totalCents } from '../../domain/picks';
 import type { Outfit, Reaction } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { Icon } from '../../ui/Icon';
-import { FlatLay } from './FlatLay';
+import { FlatLay } from '../../ui/FlatLay';
 
 interface Props {
   outfit: Outfit;
@@ -34,7 +34,7 @@ export function OutfitSlide({ outfit, reaction, onReact, onShowItems }: Props) {
   return (
     <section aria-label={t('outfit', { title, price })} className="flex h-full snap-start snap-always flex-col bg-bg">
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-b-[26px] bg-photo">
-        <FlatLay products={products} onPick={onShowItems} />
+        <FlatLay className="inset-x-3 top-[calc(74px+env(safe-area-inset-top))] right-17 bottom-16.5" products={products} onPick={onShowItems} />
         <div className="absolute right-3 bottom-3 flex flex-col gap-2.5">
           {reactButton('like')}
           {reactButton('dislike')}
