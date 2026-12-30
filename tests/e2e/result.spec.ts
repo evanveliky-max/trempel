@@ -68,7 +68,7 @@ test('from the chat to the result, the catalog and back into the conversation', 
   await page.getByRole('button', { name: 'Change in chat' }).click();
   await expect(page).toHaveURL(/#\/chat\/current$/);
   await expect(page.getByText('Job interview, smart but not stiff, up to €80')).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Blue jeans/ })).toBeVisible();
+  await expect(page.getByText('Blue jeans', { exact: true })).toBeVisible();
 });
 
 test('no accessibility problems, nothing is cut off at 320 px', async ({ page }) => {

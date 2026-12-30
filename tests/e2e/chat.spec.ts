@@ -38,10 +38,11 @@ test('request → one row of work → three outfits, and the arrows go round the
   await expect(page.getByText('3 of 3')).toBeVisible();
 });
 
-test('a tap on a piece opens the list with the shops', async ({ page }) => {
+test('the outfit is a list of its clothes with prices and shops', async ({ page }) => {
   await interview(page);
-  await page.getByRole('button', { name: 'Wine trousers, €22. Show items' }).click();
-  await expect(page.getByRole('dialog', { name: 'In this outfit' }).getByRole('listitem')).toHaveCount(4);
+  const items = card(page).getByRole('listitem');
+  await expect(items).toHaveText(['Navy blazer[Shop]€29', 'White T-shirt[Shop]€6', 'Wine trousers[Shop]€22', 'Brown loafers[Shop]€21']);
+  await expect(items.first().getByRole('button', { name: 'View in shop: Navy blazer' })).toBeVisible();
 });
 
 test('refining adds a new round and keeps the old one', async ({ page }) => {
@@ -145,6 +146,6 @@ test('no accessibility problems in any state, nothing is cut off at 320 px', asy
 test('on a low screen the outfit opens at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await interview(page);
-  await expect(page.getByRole('button', { name: 'Navy blazer, €29. Show items' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Navy blazer', { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'Next outfit' })).toBeInViewport({ ratio: 1 });
 });

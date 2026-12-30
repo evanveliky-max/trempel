@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { totalCents } from '../../domain/picks';
 import { formatPrice } from '../../i18n/format';
@@ -6,10 +6,10 @@ import { useApp } from '../../state/store';
 import { withNextOutfit, type OutfitMessage } from '../../state/thread';
 import { useTryOnOutfit } from '../../state/useTryOnOutfit';
 import { Button, LinkButton } from '../../ui/Button';
-import { FlatLay } from '../../ui/FlatLay';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
-import { OutfitItemsSheet } from '../../ui/OutfitItemsSheet';
+import { ProductThumb } from '../../ui/ProductThumb';
+import { ShopLink } from '../../ui/ShopLink';
 
 interface Props {
   message: OutfitMessage;
@@ -21,39 +21,54 @@ interface Props {
 export function OutfitCard({ message: { id, outfit, variants }, latest }: Props) {
   const { t, i18n } = useTranslation(['chat', 'common']);
   const tryOnOutfit = useTryOnOutfit();
-  const [tapped, setTapped] = useState<string | null>(null);
   const titleId = useId();
   const several = variants.length > 1;
   const go = (step: 1 | -1) => () => {
     const { thread, setThread } = useApp.getState();
     if (thread) setThread(withNextOutfit(thread, id, step));
   };
-  const arrow = 'absolute top-1/2 -translate-y-1/2 pill-40 rounded-full bg-control';
+  const arrow = 'pill-40 rounded-full bg-control';
+  const price = (cents: number) => formatPrice(cents, i18n.language);
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3 rounded-[22px] bg-surface p-4">
-      {/* Above the texts: they differ in length, and the arrows must stay under the finger. */}
-      <div className="relative h-[clamp(200px,36svh,300px)]">
-        <FlatLay products={outfit.products} onPick={setTapped} className="inset-x-11 inset-y-0" />
+    <section aria-labelledby={titleId} className="flex flex-col gap-2 rounded-[22px] bg-surface p-3">
+      {/* On top and always of one height: the lists differ in length, and the arrows must stay under the finger. */}
+      <div className="flex items-center gap-1 pl-1">
+        <div className="min-w-0 flex-1">
+          <h2 id={titleId} className="truncate text-base/6 font-semibold">
+            {outfit.title}
+          </h2>
+          <div className="flex gap-2 text-sm/5">
+            <span className="font-semibold">{price(totalCents(outfit.products))}</span>
+            {several && (
+              <span role="status" className="text-muted">
+                {t('outfitOf', { n: variants.findIndex((o) => o.id === outfit.id) + 1, count: variants.length })}
+              </span>
+            )}
+          </div>
+        </div>
         {several && (
           <>
-            <IconButton icon="chevronLeft" iconSize={19} label={t('previousOutfit')} onClick={go(-1)} className={`${arrow} -left-1.5`} />
-            <IconButton icon="chevronRight" iconSize={19} label={t('nextOutfit')} onClick={go(1)} className={`${arrow} -right-1.5`} />
+            <IconButton icon="chevronLeft" iconSize={19} label={t('previousOutfit')} onClick={go(-1)} className={arrow} />
+            <IconButton icon="chevronRight" iconSize={19} label={t('nextOutfit')} onClick={go(1)} className={arrow} />
           </>
         )}
       </div>
-      {several && (
-        <div role="status" className="text-center text-sm/5 text-muted">
-          {t('outfitOf', { n: variants.findIndex((o) => o.id === outfit.id) + 1, count: variants.length })}
-        </div>
-      )}
-      <div className="flex items-start justify-between gap-3">
-        <h2 id={titleId} className="min-w-0 text-[17px]/6 font-semibold">
-          {outfit.title}
-        </h2>
-        <div className="shrink-0 text-[17px]/6 font-semibold">{formatPrice(totalCents(outfit.products), i18n.language)}</div>
-      </div>
-      {outfit.note && <p className="text-[15px]/[21px] text-muted">{outfit.note}</p>}
+      <ul className="flex flex-col gap-1.5">
+        {outfit.products.map((p) => (
+          <li key={p.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto_44px] items-center gap-2.5">
+            <div className="grid h-12 place-items-center rounded-xl bg-photo">
+              <ProductThumb product={p} size={{ w: 36, h: 40 }} />
+            </div>
+            <div>
+              <div className="truncate text-[15px]/5 font-medium">{p.name}</div>
+              <div className="truncate text-[13px]/[17px] text-muted">{p.shopName}</div>
+            </div>
+            <div className="text-[15px]/5 font-semibold">{price(p.priceCents)}</div>
+            <ShopLink product={p} />
+          </li>
+        ))}
+      </ul>
       <div className="flex flex-wrap gap-2 *:flex-1">
         <Button look="primary" onClick={() => tryOnOutfit(outfit.products.map((p) => p.id))}>
           <Icon name="wand" size={18} />
@@ -65,7 +80,6 @@ export function OutfitCard({ message: { id, outfit, variants }, latest }: Props)
           </LinkButton>
         )}
       </div>
-      {tapped && <OutfitItemsSheet outfit={outfit} highlightId={tapped} onClose={() => setTapped(null)} />}
     </section>
   );
 }

@@ -1,6 +1,7 @@
 {
   "outfits": "Outfits, swipe up for the next one",
   "outfit": "{{title}}, {{price}}",
+  "showItem": "{{name}}, {{price}}. Show items",
   "showItems": "Show items",
   "more": "Show more like this",
   "less": "Show less like this",

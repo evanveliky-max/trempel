@@ -1,5 +1,4 @@
 {
-  "showItem": "{{name}}, {{price}}. Show items",
   "nav": {
     "main": "Main",
     "feed": "Feed",

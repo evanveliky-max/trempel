@@ -37,7 +37,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |
 | Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |
 | Catalog | Cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button | The owner asked for the shape of the first design in the new colours |
-| Chat | The work is one row, then the outfits show at once: three in one card, with arrows. No "See the outfit", no swap buttons on items | The owner found the chat too bulky |
+| Chat | The work is one row, then the outfits show at once: three in one card, with arrows, each as a short list of its clothes. No "See the outfit", no swap buttons on items | The owner found the chat too bulky |
 | Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |
 | Person | A tap on a chosen button takes it back | The lists had "Not set", buttons have no place for it |
 | Try-on | "Use another photo once" under "Change photo" | The design has only "Change photo"; the photo for one time was there before and must not get lost |
