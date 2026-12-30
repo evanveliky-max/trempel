@@ -272,7 +272,7 @@ From the plan of version 1 and the traps in this file.
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself. The empty cards stay in reserve.
-- No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
+- No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
 
 **Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.
 

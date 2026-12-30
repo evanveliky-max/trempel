@@ -21,7 +21,7 @@ export function PeopleTab() {
             <div key={p.id} className="relative min-w-0">
               <button type="button" aria-pressed={on} onClick={() => setActivePerson(p.id)} className="block w-full rounded-[22px] text-left">
                 <span
-                  className={`relative grid h-47.5 place-items-center overflow-hidden rounded-[22px] text-muted ${p.photoId ? 'bg-photo' : 'bg-surface'} ${
+                  className={`relative grid h-47.5 place-items-center overflow-hidden rounded-[22px] bg-photo text-muted ${
                     on ? 'after:absolute after:inset-0 after:rounded-[22px] after:border-3 after:border-primary' : ''
                   }`}
                 >

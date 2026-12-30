@@ -24,7 +24,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Profile | Three tabs: "Liked" is new | The owner agreed to it, the design has nowhere to see liked outfits |
 | Person | Temperature is a counter, three age groups | The owner asked for both |
 | Person | "Remove" asks first, a missing name says "Enter a name." | Not in the design |
-| Person, card | You and Alex of a first visit are the plain sign of a person. A real photo fills its place | The owner wants no drawn people, only a silhouette |
+| Person, card | You and Alex of a first visit are the plain sign of a person, on the same grey as everybody without a photo (on the card: white). A real photo fills its place | The owner wants no drawn people, only a silhouette |
 | Liked | The whole tab. An outfit with a photo in the feed shows the same photo here | Not in the design |
 | My data | A message says "Everything is deleted" | Not in the design |
 | Card | The whole photo on a white tile, not cut to the tile | The photo is cut out again when the card is restored, nothing may be lost |
