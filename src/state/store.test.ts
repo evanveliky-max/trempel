@@ -8,7 +8,7 @@ async function start() {
   vi.resetModules();
   const store = await import('./store');
   await store.bootstrap();
-  const db = await import('../storage/db');
+  const db = { ...(await import('../storage/savedData')), ...(await import('../storage/photos')) };
   opened.push(db.closeStorage);
   return { ...store, app: () => store.useApp.getState(), db };
 }

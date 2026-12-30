@@ -4,7 +4,7 @@ import { useLoad, type Loaded } from '../app/useLoad';
 import { formatDate } from '../i18n/format';
 import { likedIds } from '../domain/reactions';
 import { useApp } from '../state/store';
-import { getPhoto } from '../storage/db';
+import { getPhoto } from '../storage/photos';
 import { renderCard, type CardPicture } from './render';
 
 /** YYYY-MM-DD where the person is. */

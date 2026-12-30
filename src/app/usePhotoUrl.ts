@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { knownPhotoUrl, loadPhotoUrl } from '../storage/db';
+import { knownPhotoUrl, loadPhotoUrl } from '../storage/photos';
 
 /** Address of a saved photo for <img>. null while it loads or when there is none. */
 export function usePhotoUrl(photoId: string | null): string | null {

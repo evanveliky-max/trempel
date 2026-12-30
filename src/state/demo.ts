@@ -2,7 +2,7 @@ import alexFigure from '../assets/figures/alex.svg?raw';
 import youFigure from '../assets/figures/you.svg?raw';
 import { EMPTY_STYLE, YOU_ID } from '../domain/people';
 import type { Person } from '../domain/types';
-import { putPhoto } from '../storage/db';
+import { putPhoto } from '../storage/photos';
 import type { AppData } from './appData';
 
 const svg = (text: string) => new Blob([text], { type: 'image/svg+xml' });

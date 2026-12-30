@@ -9,7 +9,7 @@ import { usePhotoFile } from '../../photo/usePhotoFile';
 import { useApp } from '../../state/store';
 import { currentOutfit } from '../../state/thread';
 import { useTryOn } from '../../state/useTryOn';
-import { putPhoto } from '../../storage/db';
+import { putPhoto } from '../../storage/photos';
 import { Button, LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { LoadState } from '../../ui/LoadState';

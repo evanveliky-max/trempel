@@ -3,7 +3,8 @@ import { MAX_PEOPLE, YOU_ID } from '../domain/people';
 import { MAX_PICKS, togglePick } from '../domain/picks';
 import { toggleReaction } from '../domain/reactions';
 import type { Person, Reaction } from '../domain/types';
-import { deleteOldPhotosExcept, deletePhoto, forgetPhotos, openStorage, savedPhotoIds, saveData, wipeAll } from '../storage/db';
+import { deleteOldPhotosExcept, deletePhoto, forgetPhotos, savedPhotoIds } from '../storage/photos';
+import { openStorage, saveData, wipeAll } from '../storage/savedData';
 import { withoutLostPhotos, withoutRunningWork, type AppData, type Thread, type TryOnResult } from './appData';
 import { demoData, emptyData } from './demo';
 

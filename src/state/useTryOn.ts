@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApi } from '../api/client';
-import { deletePhoto, getPhoto, putPhoto } from '../storage/db';
+import { deletePhoto, getPhoto, putPhoto } from '../storage/photos';
 import type { TryOnResult } from './appData';
 import { useApp } from './store';
 

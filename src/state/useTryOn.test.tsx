@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { ApiContext } from '../api/client';
 import type { TrempelApi } from '../api/contract';
 import { createStubApi } from '../api/stub';
-import { getPhoto, putPhoto } from '../storage/db';
+import { getPhoto, putPhoto } from '../storage/photos';
 import { emptyData } from './demo';
 import { useApp } from './store';
 import { useTryOn } from './useTryOn';

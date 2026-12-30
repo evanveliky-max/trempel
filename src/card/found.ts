@@ -1,7 +1,7 @@
 import { YOU_ID } from '../domain/people';
 import { emptyData } from '../state/demo';
 import { useApp } from '../state/store';
-import { deletePhoto, savePhoto } from '../storage/db';
+import { deletePhoto, savePhoto } from '../storage/photos';
 import type { FoundCard } from './read';
 
 /** The card that was read and waits for a yes. It is not saved, a reload forgets it. */

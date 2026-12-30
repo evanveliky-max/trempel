@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { savePhoto } from '../storage/db';
+import { savePhoto } from '../storage/photos';
 import { showToast } from '../ui/Toast';
 import { usePhotoFile } from './usePhotoFile';
 

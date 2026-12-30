@@ -10,7 +10,7 @@ import type { TryOnResult } from '../../state/appData';
 import { demoData } from '../../state/demo';
 import { useApp } from '../../state/store';
 import { currentOutfit, startThreadFromProducts } from '../../state/thread';
-import { putPhoto } from '../../storage/db';
+import { putPhoto } from '../../storage/photos';
 
 const stub = createStubApi({ delayMs: 0, fail: 'none', compose: async () => new Blob(['made'], { type: 'image/png' }) });
 const CLOTHES = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
