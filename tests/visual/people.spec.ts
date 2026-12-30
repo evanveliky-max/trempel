@@ -3,7 +3,7 @@ import { expectMatchesDesign } from './design';
 
 test('profile, people', async ({ page }) => {
   await page.goto('./#/profile');
-  await expect(page.getByRole('main').locator('img')).toHaveCount(2);
+  await expect(page.getByRole('main').getByRole('button', { name: /^Alex/ }).locator('svg')).toBeVisible();
   await expectMatchesDesign(page, 'AppProfile');
 });
 

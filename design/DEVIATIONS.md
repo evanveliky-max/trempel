@@ -24,7 +24,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Profile | Three tabs: "Liked" is new | The owner agreed to it, the design has nowhere to see liked outfits |
 | Person | Temperature is a counter, three age groups | The owner asked for both |
 | Person | "Remove" asks first, a missing name says "Enter a name." | Not in the design |
-| Person | A drawn figure of You is seen whole, of others from the top. A real photo fills its place | As the design draws You and Alex; it has no real photos |
+| Person, card | You and Alex of a first visit are the plain sign of a person, on the same grey as everybody without a photo (on the card: white). A real photo fills its place | The owner wants no drawn people, only a silhouette |
 | Liked | The whole tab. An outfit with a photo in the feed shows the same photo here | Not in the design |
 | My data | A message says "Everything is deleted" | Not in the design |
 | Card | The whole photo on a white tile, not cut to the tile | The photo is cut out again when the card is restored, nothing may be lost |
@@ -35,7 +35,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Person, Try-on | The upload button says "Reading the photo" while it is read, a new person cannot be saved then | Not in the design; the photo would be lost |
 | All | Messages when a photo, a card or a deletion could not be saved | Not in the design; nothing may be lost in silence |
 | Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |
-| All | The round picture of a drawn person is the plain sign of a person. The large drawings stay | The owner did not like the drawn faces there, and wants the examples left alone |
+| Try-on, result | A drawn person is a grey shape of the body | The owner wants no drawn people, only a silhouette. The clothes need a body to lie on |
 | Catalog | Cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button | The owner asked for the shape of the first design in the new colours |
 | Chat | The work is one row, then the outfits show at once: three in one card, with arrows, each as a short list of its clothes. No "See the outfit", no swap buttons on items | The owner found the chat too bulky |
 | Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |

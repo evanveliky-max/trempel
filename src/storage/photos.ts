@@ -1,3 +1,4 @@
+import { silhouette } from '../photo/silhouette';
 import { isOff, run, write } from './db';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -87,6 +88,9 @@ export const knownPhotoUrl = (id: string): string | null => urls.get(id) ?? null
 export async function loadPhotoUrl(id: string): Promise<string | null> {
   const photo = await getPhoto(id).catch(() => null);
   if (!photo) return null;
-  if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo));
+  const shown = await silhouette(photo);
+  // Deleted meanwhile: an address made now would never be freed.
+  if (!memory.has(id)) return null;
+  if (!urls.has(id)) urls.set(id, URL.createObjectURL(shown));
   return urls.get(id)!;
 }

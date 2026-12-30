@@ -1,6 +1,7 @@
 import type { Category, Product } from '../../domain/types';
 import { isPhoto } from '../../ui/flatLay';
 import { loadImage, newCanvas, toBlob } from '../../photo/image';
+import { silhouette } from '../../photo/silhouette';
 
 export type ComposeFn = (photo: Blob, products: Product[]) => Promise<Blob>;
 
@@ -40,7 +41,7 @@ async function loadProduct(product: Product): Promise<HTMLImageElement> {
 /** A stand-in for the AI: lays the product drawings over the photo, as if a person stood in its middle, full length. */
 export const compose: ComposeFn = async (photo, products) => {
   const layers = [...products].sort((a, b) => LAYERS.indexOf(a.category) - LAYERS.indexOf(b.category));
-  const [person, ...pictures] = await Promise.all([loadImage(photo), ...layers.map(loadProduct)]);
+  const [person, ...pictures] = await Promise.all([silhouette(photo).then(loadImage), ...layers.map(loadProduct)]);
   const { naturalWidth: w, naturalHeight: h } = person!;
   const { canvas, ctx } = newCanvas(w, h);
   ctx.drawImage(person!, 0, 0, w, h);

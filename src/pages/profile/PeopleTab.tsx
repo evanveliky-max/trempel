@@ -21,12 +21,12 @@ export function PeopleTab() {
             <div key={p.id} className="relative min-w-0">
               <button type="button" aria-pressed={on} onClick={() => setActivePerson(p.id)} className="block w-full rounded-[22px] text-left">
                 <span
-                  className={`relative grid h-47.5 place-items-center overflow-hidden rounded-[22px] ${p.photoId ? 'bg-photo' : 'bg-surface text-muted'} ${
+                  className={`relative grid h-47.5 place-items-center overflow-hidden rounded-[22px] bg-photo text-muted ${
                     on ? 'after:absolute after:inset-0 after:rounded-[22px] after:border-3 after:border-primary' : ''
                   }`}
                 >
                   {p.photoId ? (
-                    <PersonPhoto key={p.photoId} photoId={p.photoId} alt="" figureHeight={p.id === YOU_ID ? 172 : 560} />
+                    <PersonPhoto key={p.photoId} photoId={p.photoId} alt="" />
                   ) : (
                     <Icon name="person" size={40} stroke={1.6} />
                   )}

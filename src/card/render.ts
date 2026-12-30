@@ -56,7 +56,7 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
 
   const line = nameLine(photos.length);
   photoSlots(photos.length).forEach((slot, i) => {
-    drawPhoto(ctx, slot, drawn[i]!, i === 0);
+    drawPhoto(ctx, slot, drawn[i]!);
     ctx.fillStyle = ON_TAG;
     ctx.font = font(600, line.size);
     write(shorten(ctx, texts.names[i]!, slot.w), slot.x, slot.y + slot.h + line.gap, line.height);
@@ -108,25 +108,21 @@ async function describe(blob: Blob | null): Promise<Drawn> {
   return { photo: { ratio: Math.round((image.naturalWidth / image.naturalHeight) * 1000) / 1000 }, image };
 }
 
-function drawPhoto(ctx: CanvasRenderingContext2D, slot: Rect, { photo, image }: Drawn, isYou: boolean) {
+function drawPhoto(ctx: CanvasRenderingContext2D, slot: Rect, { photo, image }: Drawn) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(slot.x, slot.y, slot.w, slot.h, 14);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.clip();
-  if (!image) {
+  // A drawn person is the plain sign, like somebody without a photo.
+  if (!image || typeof photo !== 'object') {
     ctx.strokeStyle = '#8f8f98';
     drawIcon(ctx, 'M7 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0M20 21a8 8 0 0 0-16 0', slot.x + slot.w / 2 - 20, slot.y + slot.h / 2 - 20, 40, 1.6);
-  } else if (typeof photo === 'object') {
+  } else {
     // Whole, so that nothing is lost when it is cut out again.
     const r = contain(photo.ratio, slot);
     ctx.drawImage(image, r.x, r.y, r.w, r.h);
-  } else {
-    // As in the design: you see yourself whole, the others closer.
-    const h = (slot.h * (isYou ? 200 : 612)) / 218;
-    const w = (h * image.naturalWidth) / image.naturalHeight;
-    ctx.drawImage(image, slot.x + (slot.w - w) / 2, isYou ? slot.y + (slot.h - h) / 2 : slot.y + (slot.h * 8) / 218, w, h);
   }
   ctx.restore();
 }
