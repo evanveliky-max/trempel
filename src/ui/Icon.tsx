@@ -181,11 +181,6 @@ const ICONS = {
       <circle cx="4" cy="20" r="2" />
     </>
   ),
-  spinner: (
-    <>
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </>
-  ),
   trash: (
     <>
       <path d="M10 11v6" />

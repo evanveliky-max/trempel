@@ -25,6 +25,8 @@ async function fill(page: Page) {
 }
 
 async function open(page: Page, path: string, card: Awaited<ReturnType<typeof fill>>, lang = 'en-XA') {
+  // From nothing: a change behind the # alone leaves the page before in sight for a moment, and it would be tested instead.
+  await page.goto('about:blank');
   await page.goto(`./?stub=fast&lang=${lang}#${path === '/restore' ? '/profile?tab=data' : path}`);
   if (path === '/restore') {
     // The page opens only with a card that was just read.
@@ -33,7 +35,7 @@ async function open(page: Page, path: string, card: Awaited<ReturnType<typeof fi
   }
   await expect.poll(() => new URL(page.url()).hash).toBe(`#${path}`);
   await expect(page.getByRole('main')).toBeVisible();
-  await expect(page.getByRole('main').locator('.motion-safe\\:animate-spin, .animate-draw, .skeleton')).toHaveCount(0);
+  await expect(page.getByRole('main').locator('.animate-draw')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
 }
@@ -91,13 +93,8 @@ test('on a computer the pages stand in the middle', async ({ page }) => {
     await open(page, path, card, 'en');
     all.push(...(await problems(page)).map((p) => `${path}: ${p}`));
     const box = await page.getByRole('main').boundingBox();
-    if (!box) {
-      const look = () => page.evaluate(() => `${location.hash} ${[...document.querySelectorAll('main')].map((m) => JSON.stringify(m.getBoundingClientRect()) + m.outerHTML.slice(0, 700)).join('##')} ALL ${document.body.innerText.slice(0, 200)}`);
-      const first = await look();
-      await page.waitForTimeout(1000);
-      throw new Error(`${path}: main has no box. ${first} LATER ${await look()} BOX ${JSON.stringify(await page.getByRole('main').boundingBox())}`);
-    }
-    const { x, width } = box;
+    expect(box, path).not.toBeNull();
+    const { x, width } = box!;
     if (Math.abs(x + width / 2 - 640) > 8) all.push(`${path}: the middle is at ${x + width / 2}`);
     if (path !== '/' && width > (path.startsWith('/catalog') ? 1080 : 600)) all.push(`${path}: ${width} wide`);
   }

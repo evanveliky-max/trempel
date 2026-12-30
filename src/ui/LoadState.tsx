@@ -1,21 +1,26 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
+import { Hanger } from './Hanger';
+
+/** The other look, kept in reserve by the owner's wish: ?loading=skeleton, before the #, shows it. */
+const withSkeletons = new URLSearchParams(location.search).get('loading') === 'skeleton';
 
 interface Props {
   state: 'loading' | 'error';
   onRetry(): void;
-  /** Empty shapes of the cards that are on their way. Without them a hanger is drawn. */
+  /** Empty shapes of the cards that are on their way, for the look in reserve. */
   skeleton?: ReactNode;
 }
 
 /** What a page shows instead of its data. */
 export function LoadState({ state, onRetry, skeleton }: Props) {
   const { t } = useTranslation();
+  const shapes = withSkeletons && skeleton;
   if (state === 'loading')
     return (
-      <div role="status" aria-label={t('loading')} className={skeleton ? '' : 'grid flex-1 place-items-center p-10'}>
-        {skeleton ?? <Hanger />}
+      <div role="status" aria-label={t('loading')} className={shapes ? '' : 'grid flex-1 place-items-center p-10 text-primary'}>
+        {shapes || <Hanger size={84} />}
       </div>
     );
   return (
@@ -23,19 +28,5 @@ export function LoadState({ state, onRetry, skeleton }: Props) {
       {t('loadError')}
       <Button onClick={onRetry}>{t('tryAgain')}</Button>
     </div>
-  );
-}
-
-/** Draws itself in one line, again and again. Without motion it is simply there. */
-function Hanger() {
-  return (
-    <svg viewBox="0 0 100 90" width={84} aria-hidden="true" className="fill-none stroke-primary stroke-5" strokeLinecap="round" strokeLinejoin="round">
-      <path
-        pathLength={1}
-        strokeDasharray={1}
-        className="animate-draw"
-        d="M41 27a9 9 0 1 1 13 8c-3 2-4 4-4 8L88 66c5 3 3 9-3 9H15c-6 0-8-6-3-9L50 43"
-      />
-    </svg>
   );
 }

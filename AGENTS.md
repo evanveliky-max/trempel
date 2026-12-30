@@ -30,6 +30,7 @@ All three must pass before a commit that changes the app. CI also runs the journ
 There is none yet. `src/api/contract.ts` says what the app needs, `src/api/stub` plays the backend with fixed data. Every answer is checked against a schema.
 
 - Show any state: add `?stub=slow`, `error` (only the try-on fails), `offline` or `fast` before the `#` in the address.
+- Loading is `Hanger` everywhere. The owner keeps empty cards in reserve: `?loading=skeleton` shows them, the switch is in `src/ui/LoadState.tsx`. Do not remove them as unused.
 - Connect a real backend: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
 - `compose.ts` lays drawings over a photo. It is not an AI.
 

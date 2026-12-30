@@ -9,6 +9,7 @@ import { useCard } from '../../card/useCard';
 import { PhotoError } from '../../photo/processPhoto';
 import { useFile } from '../../photo/useFile';
 import { Button } from '../../ui/Button';
+import { Hanger } from '../../ui/Hanger';
 import { Icon } from '../../ui/Icon';
 import { Picture } from '../../ui/Picture';
 import { showToast } from '../../ui/Toast';
@@ -72,7 +73,7 @@ export function CardBlock() {
         {ready && ready.leftOut > 0 && <p className="text-[15px]/[21px] text-muted">{t('leftOut', { count: ready.leftOut })}</p>}
         {field}
         <Button disabled={reading} onClick={choose}>
-          <Icon name={reading ? 'spinner' : 'image'} size={18} className={`shrink-0 ${reading ? 'motion-safe:animate-spin' : ''}`} />
+          {reading ? <Hanger size={22} /> : <Icon name="image" size={18} className="shrink-0" />}
           {t(reading ? 'reading' : 'restore')}
         </Button>
       </div>
