@@ -39,7 +39,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
 | `src/domain/` | Rules without screens: `types`, `schemas`, `filters`, `picks`, `people`, `reactions`, `temperature`. Pure, unit tested. |
 | `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
-| `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on), `useAskInChat`. |
+| `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on). |
 | `src/storage/` | `db.ts` (the only place that opens IndexedDB; every read and write goes through its `run` and `write`), `savedData.ts` (opens, saves and wipes the state of the app), `photos.ts` (photos and their addresses), `tabs.ts` (who saved last, news between tabs), `names.ts` (every saved name). |
 | `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. |
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
@@ -201,7 +201,7 @@ jsQR with the second try was chosen: zxing-wasm adds a 959 KB file for two more 
 
 ## Testing
 
-On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (183 unit tests), `test:e2e` under 2 minutes (118 tests), `test:visual` 20 seconds (21 tests).
+On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (185 unit tests), `test:e2e` under 2 minutes (120 tests), `test:visual` 20 seconds (21 tests).
 
 | Layer | Files | Covers |
 |---|---|---|
@@ -220,7 +220,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (183 unit tests)
 **Rules**
 
 - A failing test is triaged as a mistake of the test or of the app. Never loosen or remove a test to get green.
-- `design/reference` shows that nothing changed by accident. New pictures: `UPDATE_REFERENCE=1 npm run test:visual`, look at each one before you commit it. `SHOW_DIFF=1` prints how much differs. Raising `maxDiffRatio` or changing a picture needs a line in `DEVIATIONS.md`.
+- `design/reference` shows that nothing changed by accident. New pictures: `UPDATE_REFERENCE=1 npm run test:visual`, look at each one before you commit it. `SHOW_DIFF=1` prints how much differs. Light things on the light page can vanish within the allowed 0.5% (the text box of the feed did): after a change that is meant to be seen, take new pictures even if the test passes. Raising `maxDiffRatio` or changing a picture needs a line in `DEVIATIONS.md`.
 - WebKit is not installed in the sandbox. After a push look at its job in CI.
 
 **Traps**
@@ -264,6 +264,7 @@ From the plan of version 1 and the traps in this file.
 - Three age groups, and a counter for the temperature. They stay, although newer screens of the design have more groups and a list.
 - Try-on in the feed takes the clothes of the outfit on the screen.
 - The feed shows AI try-ons made by the owner, on a person, instead of clothes laid out (30 Dec 2026).
+- No text box in the feed, asking lives in the chat (30 Dec 2026).
 - Liked outfits have a tab in the account.
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.

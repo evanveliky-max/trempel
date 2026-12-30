@@ -8,7 +8,7 @@ interface Props {
   onPick(productId: string): void;
 }
 
-/** On a high screen the photo grows only so far: wider, its sides with the prices would be cut off. The rest stays free at the top, behind the search. */
+/** On a high screen the photo grows only so far: wider, its sides with the prices would be cut off. The rest stays free at the top, behind the person menu. */
 const WIDEST = 120;
 
 /** Like object-cover, but the buttons move together with the photo. A photo that is too high loses the same at the top and at the bottom. */

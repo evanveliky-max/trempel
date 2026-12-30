@@ -11,7 +11,6 @@ import { useTryOnOutfit } from '../../state/useTryOnOutfit';
 import { Icon } from '../../ui/Icon';
 import { LoadState } from '../../ui/LoadState';
 import { OutfitItemsSheet } from '../../ui/OutfitItemsSheet';
-import { AskBar } from './AskBar';
 import { OutfitSlide } from './OutfitSlide';
 
 export function FeedPage() {
@@ -30,8 +29,7 @@ export function FeedPage() {
       <main className="relative mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col overflow-hidden">
         <h1 className="sr-only">{t('common:title.feed')}</h1>
         {feed.state === 'ready' ? <Deck key={`${locale} ${audience}`} outfits={feed.data} /> : <LoadState state={feed.state} onRetry={feed.retry} />}
-        <div className="absolute inset-x-3 top-[calc(12px+env(safe-area-inset-top))] flex gap-2">
-          <AskBar />
+        <div className="absolute right-3 top-[calc(12px+env(safe-area-inset-top))]">
           <PersonMenu large />
         </div>
       </main>

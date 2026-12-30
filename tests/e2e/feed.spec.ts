@@ -128,10 +128,9 @@ test('the shop button leads to the product in its shop', async ({ page }) => {
   await expect(link).toHaveAttribute('target', '_blank');
 });
 
-test('asking from the feed opens the chat', async ({ page }) => {
-  await page.getByRole('textbox', { name: 'Describe an outfit or occasion' }).fill('Warm outfit');
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/chat/);
+test('the feed has no text box, asking lives in the chat', async ({ page }) => {
+  await expect(slide(page, COAT)).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
 test('without a connection there is a retry that works', async ({ page }) => {
@@ -141,7 +140,7 @@ test('without a connection there is a retry that works', async ({ page }) => {
   await expect(page.getByRole('status', { name: 'Loading' })).toBeVisible();
   await expect(page.getByRole('alert')).toBeVisible();
   // The rest of the page still works.
-  await expect(page.getByRole('textbox', { name: 'Describe an outfit or occasion' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Styling for, account' })).toBeVisible();
 });
 
 test('no accessibility problems, also with the sheet and the menu open', async ({ page }) => {

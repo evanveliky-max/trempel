@@ -13,13 +13,11 @@ const stub = createStubApi({ delayMs: 0, fail: 'none' });
 beforeEach(() => useApp.setState(emptyData()));
 
 function open(getFeed: TrempelApi['getFeed']) {
-  const router = createMemoryRouter(routes);
   render(
     <ApiContext value={{ ...stub, getFeed }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={createMemoryRouter(routes)} />
     </ApiContext>,
   );
-  return router;
 }
 
 test('asks for the collections of the chosen person, disliked outfits known', async () => {
@@ -57,14 +55,4 @@ test('no outfits: says so and offers no try-on', async () => {
   open(async () => []);
   expect(await screen.findByText('No outfits here yet.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Try-on/ })).toBeNull();
-});
-
-test('the question goes to the chat, an empty one only opens it', async () => {
-  const router = open(stub.getFeed);
-  await userEvent.click(await screen.findByRole('button', { name: 'Open the chat' }));
-  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: '/chat' }));
-  await act(() => router.navigate('/'));
-  await userEvent.type(await screen.findByRole('textbox'), '  Warm outfit {Enter}');
-  await waitFor(() => expect(router.state.location.pathname).toBe('/chat/current'));
-  expect(useApp.getState().thread!.messages[0]).toMatchObject({ kind: 'user', text: 'Warm outfit' });
 });

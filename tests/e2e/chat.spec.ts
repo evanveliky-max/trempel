@@ -101,17 +101,6 @@ test('long text and markup are shown as text', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test('asking from the feed starts a new conversation', async ({ page }) => {
-  await interview(page);
-  await page.getByRole('link', { name: 'Feed' }).click();
-  // Both pages have a text field: wait for the one of the feed.
-  await expect(page.getByRole('region', { name: /^Outfits/ })).toBeVisible();
-  await page.getByRole('textbox').fill('Warm outfit');
-  await page.getByRole('textbox').press('Enter');
-  await expect(card(page, 'Green jacket, beige pullover, jeans')).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
-});
-
 test('Try on takes the outfit as it is now', async ({ page }) => {
   await interview(page);
   await page.getByRole('button', { name: 'Next outfit' }).click();

@@ -53,11 +53,6 @@ export function useStylist() {
   return {
     /** Starts a conversation or goes on with it. During the work this adds a detail and starts again. */
     ask,
-    askAnew: (text: string) => {
-      if (!text.trim()) return;
-      startOver();
-      ask(text);
-    },
     retry: () => void work(useApp.getState().thread, null),
     startOver,
   };

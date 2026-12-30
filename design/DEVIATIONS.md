@@ -49,3 +49,4 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Chat | The example says "up to €850" | Real prices are higher than the drawn ones |
 | Feed | Photos of people in the clothes, prices painted on them, instead of clothes laid out | The owner made these try-ons with an AI and asked for them |
 | Feed | On a high screen a free strip above the photo; on some photos Try-on covers a part of the price at the bottom left | Wider, the photo would lose the prices at its sides; a painted price cannot move |
+| Feed | No text box at the top, only the person menu | The owner asked to remove it; asking lives in the chat |
