@@ -18,10 +18,10 @@ const person = (id: string, name: string) => ({
   style: { shoppingFor: null, ageGroup: null, temperatureC: null, conditions: [] },
 });
 
-test('a drawn person has a plain sign as the round picture, the large drawing stays', async ({ page }) => {
+test('a drawn person has the plain sign everywhere', async ({ page }) => {
   await page.goto('./?stub=fast#/profile');
-  await expect(page.getByRole('main').locator('img')).toHaveCount(2);
-  await expect(page.locator('img')).toHaveCount(2); // none in the menu button
+  for (const name of [/^You/, /^Alex/]) await expect(page.getByRole('main').getByRole('button', { name }).locator('svg').first()).toBeVisible();
+  await expect(page.locator('img')).toHaveCount(0);
 });
 
 test('edits are still there after a reload', async ({ page }) => {

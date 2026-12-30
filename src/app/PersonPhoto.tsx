@@ -1,27 +1,25 @@
 import { useState } from 'react';
+import { Icon } from '../ui/Icon';
 import { isFigure } from './figure';
 import { usePhotoUrl } from './usePhotoUrl';
 
-interface Props {
-  photoId: string;
-  alt: string;
-  /** How high a drawn figure is: a lower one is seen whole, a higher one from the top. A real photo fills the place. */
-  figureHeight: number;
-}
-
-/** A large photo of a person. The place around it needs a size and "relative". */
-export function PersonPhoto({ photoId, alt, figureHeight }: Props) {
+/** A photo of a person. A drawn person is the plain sign instead. The place around it needs a size, "relative" and "grid place-items-center". */
+export function PersonPhoto({ photoId, alt }: { photoId: string; alt: string }) {
   const url = usePhotoUrl(photoId);
   const [ratio, setRatio] = useState<number | null>(null);
-  const figure = ratio !== null && isFigure(ratio);
   if (!url) return null;
+  if (ratio !== null && isFigure(ratio))
+    return (
+      <span role={alt ? 'img' : undefined} aria-label={alt || undefined}>
+        <Icon name="person" size={40} stroke={1.6} />
+      </span>
+    );
   return (
     <img
       src={url}
       alt={alt}
       onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
-      className={`absolute max-w-none ${ratio === null ? 'opacity-0' : ''} ${figure ? 'left-1/2 -translate-x-1/2' : 'inset-0 size-full object-cover object-top'}`}
-      style={figure ? { height: figureHeight, top: `max(8px, calc(50% - ${figureHeight / 2}px))` } : undefined}
+      className={`absolute inset-0 size-full max-w-none object-cover object-top ${ratio === null ? 'opacity-0' : ''}`}
     />
   );
 }

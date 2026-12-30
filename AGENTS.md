@@ -41,7 +41,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
 | `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on). |
 | `src/storage/` | `db.ts` (the only place that opens IndexedDB; every read and write goes through its `run` and `write`), `savedData.ts` (opens, saves and wipes the state of the app), `photos.ts` (photos and their addresses), `tabs.ts` (who saved last, news between tabs), `names.ts` (every saved name). |
-| `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. |
+| `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. `silhouette` makes a drawn person a grey shape. |
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
 | `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
@@ -136,7 +136,7 @@ There is none yet. `src/api/contract.ts` says what the app needs. Every answer i
 - The photos load straight from the sites of the shops, so those sites see the visit. No other site is asked (`app.spec.ts`).
 - The five outfits of the feed have a photo: AI try-ons that the owner made (`src/assets/looks`, places of the prices in `src/api/stub/looks.ts`). The prices are painted on the photo: if a price in `shopProducts.ts` changes, the photo needs a new one too. `WornOutfit` lays an invisible button over each price. Liked shows the same photo. An outfit without a photo is laid out (`FlatLay`, and `LikedTab` for old likes).
 - The 21 drawings (`products.ts`, `DRAWN` in `outfits.ts`) are not offered any more. They stay for likes, picks and cards that people saved: do not remove them.
-- Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget. Finished try-on pictures exist only for the drawn You in four outfits, in drawn clothes. Drawings are otherwise laid over the photo, photos of shops stand in a column beside the person.
+- Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget. Drawings are laid over the photo, photos of shops stand in a column beside the person.
 
 ### Saved data
 
@@ -272,7 +272,7 @@ From the plan of version 1 and the traps in this file.
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself. The empty cards stay in reserve.
-- The round picture of a drawn person is the plain sign of a person. The large drawings stay.
+- No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
 
 **Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.
 

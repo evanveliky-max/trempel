@@ -1,8 +1,3 @@
-import youFigure from '../../assets/figures/you.svg?raw';
-import blazerGrey from '../../assets/figures/you-blazer-grey.svg?raw';
-import blazerJeans from '../../assets/figures/you-blazer-jeans.svg?raw';
-import blazerWine from '../../assets/figures/you-blazer-wine.svg?raw';
-import greenCoat from '../../assets/figures/you-green-coat.svg?raw';
 import { applyFilters } from '../../domain/filters';
 import { sameIds } from '../../domain/picks';
 import type { StylistStep, TrempelApi } from '../contract';
@@ -37,14 +32,6 @@ function catalogOf(locale: string) {
   // known: also the drawings, which are only for what people saved earlier.
   return { products: shopProducts, known, texts: content.outfits, ...buildOutfits(known, content.outfits) };
 }
-
-/** Finished pictures exist only for the demo person in these clothes. */
-const READY: [string[], string][] = [
-  [['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'], blazerWine],
-  [['navy-blazer', 'white-t-shirt', 'blue-jeans', 'brown-loafers'], blazerJeans],
-  [['navy-blazer', 'white-t-shirt', 'grey-trousers', 'brown-loafers'], blazerGrey],
-  [['green-coat', 'striped-knit', 'blue-jeans', 'black-boots'], greenCoat],
-];
 
 const wait = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -128,9 +115,6 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
     async createTryOn({ photo, productIds }, signal) {
       await answer(signal, tryOnMs);
       if (fail === 'try-on') throw new ApiError('failed', 'Stub: try-on error');
-      const ready = READY.find(([ids]) => sameIds(ids, productIds));
-      if (ready && photo.type === 'image/svg+xml' && (await photo.text()) === youFigure)
-        return { image: new Blob([ready[1]], { type: 'image/svg+xml' }) };
       const { known } = catalogOf('en');
       const image = await compose(
         photo,

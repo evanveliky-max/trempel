@@ -1,6 +1,4 @@
 import { expect, test, vi } from 'vitest';
-import youFigure from '../../assets/figures/you.svg?raw';
-import blazerWine from '../../assets/figures/you-blazer-wine.svg?raw';
 import { EMPTY_FILTERS } from '../../domain/filters';
 import { EMPTY_STYLE } from '../../domain/people';
 import { totalCents } from '../../domain/picks';
@@ -83,15 +81,10 @@ test('alternatives: the same category, for the same people', async () => {
   expect(ids(options)).toEqual(['tm-pat-trousers', 'tm-hedda-jeans', 'rj-jerry-pants']);
 });
 
-test('try-on: a ready picture for the demo person, otherwise a composed one', async () => {
-  const you = new Blob([youFigure], { type: 'image/svg+xml' });
-  const set = ['brown-loafers', 'navy-blazer', 'white-t-shirt', 'wine-trousers'];
-  expect(await (await api.createTryOn({ photo: you, productIds: set })).image.text()).toBe(blazerWine);
-  expect(compose).not.toHaveBeenCalled();
-  expect(await (await api.createTryOn({ photo: you, productIds: ['blue-shirt'] })).image.text()).toBe('composed');
+test('try-on: a composed picture of the photo in these clothes', async () => {
   const photo = new Blob(['me'], { type: 'image/jpeg' });
-  await api.createTryOn({ photo, productIds: set });
-  expect(compose).toHaveBeenLastCalledWith(photo, [expect.objectContaining({ id: 'brown-loafers' }), expect.anything(), expect.anything(), expect.anything()]);
+  expect(await (await api.createTryOn({ photo, productIds: ['brown-loafers', 'navy-blazer'] })).image.text()).toBe('composed');
+  expect(compose).toHaveBeenLastCalledWith(photo, [expect.objectContaining({ id: 'brown-loafers' }), expect.objectContaining({ id: 'navy-blazer' })]);
 });
 
 test('every product comes from a shop; the drawings are there only for what was saved', async () => {

@@ -35,8 +35,6 @@ export function PersonForm({ person, onChange, nameMissing, onName, nameRef, onR
       <PhotoBlock
         photoId={person.photoId}
         alt={isYou ? t('tryOn:yourPhoto') : name ? t('tryOn:photoOf', { name }) : t('tryOn:photo')}
-        // As in the design: you see yourself whole, the others closer.
-        figureHeight={isYou ? 104 : 330}
         onChange={(photoId) => onChange({ photoId })}
         onReading={onReadingPhoto}
       />
