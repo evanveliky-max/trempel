@@ -64,6 +64,13 @@ test('a tap shows the clothes, Try on takes them', async () => {
   expect(useApp.getState().picks).toEqual(['green-coat', 'striped-knit', 'blue-jeans', 'black-boots']);
 });
 
+test('a liked outfit shows its photo from the feed', async () => {
+  useApp.setState({ reactions: { 'look-dress': 'like' } });
+  open('/profile?tab=liked');
+  const card = await screen.findByRole('button', { name: /^Blue dress/ });
+  expect([...card.querySelectorAll('img')].map((i) => i.src)).toEqual([expect.stringContaining('look-dress')]);
+});
+
 test('nothing liked: the way to the feed, and no question to the backend', async () => {
   const getByIds = vi.fn(stub.getByIds);
   const router = open('/profile?tab=liked', { getByIds });
