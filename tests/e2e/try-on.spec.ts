@@ -165,6 +165,7 @@ test('removing all clothes offers Pick clothes', async ({ page }) => {
 test('photos of the items stand beside the person on an uploaded photo', async ({ page }) => {
   await open(page);
   await choose(page, OTHER, await phonePhoto(page, 900, 600));
+  await expect(once(page)).toBeVisible(); // until it is read, the try-on takes the photo before
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
   const pictures = (await savedPhotos(page)).filter((p) => p.type === 'image/jpeg');

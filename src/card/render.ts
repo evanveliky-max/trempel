@@ -6,8 +6,12 @@ import { CARD_SIZE, contain, nameLine, photoSlots, QR, type Rect } from './layou
 
 /** Pixels of the picture per pixel of the design. */
 const SCALE = 3;
+/** Fixed, not the tokens of the app: a saved card never changes. */
+const TAG = '#7a1430';
+const ON_TAG = '#ffffff';
+const SOFT = '#ead9de';
+/** The code. */
 const INK = '#0d0d0d';
-const SOFT = '#4a4a52';
 
 export interface CardTexts {
   /** The name to show for each person. */
@@ -36,11 +40,10 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
     ctx.fillText(value, x, top + (lineHeight - up - down) / 2 + up);
   };
 
-  // The tag: two corners are cut off, that place stays transparent.
-  ctx.fillStyle = '#dcdce0';
-  ctx.fill(new Path2D(`M52 0H278L330 52V${CARD_SIZE.h}H0V52z`));
-  ctx.fillStyle = INK;
-  ctx.fill(new Path2D('M151 30a14 14 0 1 0 28 0a14 14 0 1 0-28 0'));
+  // The tag: two corners are cut off and there is a hole, those places stay transparent.
+  ctx.fillStyle = TAG;
+  ctx.fill(new Path2D(`M52 0H278L330 52V${CARD_SIZE.h}H0V52zM151 30a14 14 0 1 0 28 0a14 14 0 1 0-28 0`), 'evenodd');
+  ctx.fillStyle = ON_TAG;
 
   drawMark(ctx, 22, 65);
   ctx.font = font(700, 21);
@@ -54,7 +57,7 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
   const line = nameLine(photos.length);
   photoSlots(photos.length).forEach((slot, i) => {
     drawPhoto(ctx, slot, drawn[i]!);
-    ctx.fillStyle = INK;
+    ctx.fillStyle = ON_TAG;
     ctx.font = font(600, line.size);
     write(shorten(ctx, texts.names[i]!, slot.w), slot.x, slot.y + slot.h + line.gap, line.height);
   });
@@ -71,7 +74,7 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
     if (height > 148 && size > 0.5) continue;
     let y = 436 - height / 2;
     ctx.font = font(600, 16 * size);
-    ctx.fillStyle = INK;
+    ctx.fillStyle = ON_TAG;
     for (const l of title) {
       write(l, 184, y, 21 * size);
       y += 21 * size;
@@ -143,7 +146,7 @@ function drawCode(ctx: CanvasRenderingContext2D, text: string) {
 
 /** The mirror from the design. */
 function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = ON_TAG;
   drawIcon(ctx, 'M4.5 9.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M12 17v5M8 22h8M9.5 9.5l3-3M11.5 12l3.5-3.5', x, y, 20, 2);
 }
 

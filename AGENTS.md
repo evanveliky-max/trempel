@@ -170,7 +170,7 @@ One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR
 - Chats are not on the card.
 - Photos are cut out as upright rectangles. An earlier version with `DOMMatrix` cut each photo at another angle, only in WebKit; the reason was not found. After a change here look at the WebKit job in CI, not only at Chromium.
 - On an iPhone the share menu opens only right after a tap, so the picture is made before it.
-- The card keeps its colours when the app gets new ones.
+- The card has its own fixed colours in `render.ts`: it keeps them when the app gets new ones. Cards saved before 30 Dec 2026 are grey, with the same places, so the version stayed `TRM1`.
 
 Which reader finds the code, 29 Dec 2026, 7 cards (1, 2 and 6 people, few and many likes, the longest names) as JPEG 0.9, 0.6 and 0.4, in Chromium:
 
@@ -266,6 +266,7 @@ From the plan of version 1 and the traps in this file.
 - Try-on in the feed takes the clothes of the outfit on the screen.
 - The feed shows AI try-ons made by the owner, on a person, instead of clothes laid out (30 Dec 2026).
 - No text box in the feed, asking lives in the chat (30 Dec 2026).
+- The card is a bordeaux price tag, chosen from five designs after a garment bag was tried in the draft (30 Dec 2026). It replaced the grey one.
 - Liked outfits have a tab in the account.
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.
