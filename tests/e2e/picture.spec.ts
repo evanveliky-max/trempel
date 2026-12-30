@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { seed } from './helpers';
+import { acceptPhoto, phonePhoto, seed } from './helpers';
 
 const COAT = 'Brown jacket, white T-shirt, jeans';
 const viewer = (page: Page, title: string) => page.getByRole('dialog', { name: title });
@@ -14,6 +14,11 @@ test('catalog: a picture opens over the whole screen, zooms with the button and 
   const picture = shown.locator('img');
   await expect(picture).toHaveJSProperty('complete', true);
   expect(await new AxeBuilder({ page }).analyze().then((r) => r.violations)).toEqual([]);
+
+  // The same room above Back as between Back and the picture.
+  const back = (await shown.getByRole('button', { name: 'Back' }).boundingBox())!;
+  const area = (await shown.locator('div:has(> img)').boundingBox())!;
+  expect(back.y).toBeCloseTo(area.y - back.y - back.height, 0);
 
   await shown.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(() => scaleOf(picture)).toBe('2');
@@ -82,4 +87,24 @@ test('try-on result: a tap on the photo opens it, Before and After still work', 
   await expect(shown.locator('img')).toHaveAttribute('src', /^blob:/);
   await shown.getByRole('button', { name: 'Back' }).click();
   await expect(shown).toBeHidden();
+});
+
+test('photos of people open too: on their page and on the try-on', async ({ page }) => {
+  await page.goto('./?stub=fast#/profile/you');
+  const file = await phonePhoto(page, 1200, 1600);
+  const chooser = page.waitForEvent('filechooser');
+  // You of a first visit has a drawing, the silhouette does not open.
+  await expect(page.getByRole('button', { name: 'Open picture: Your photo' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Change photo' }).click();
+  await (await chooser).setFiles(file);
+  await acceptPhoto(page);
+  await page.getByRole('button', { name: 'Open picture: Your photo' }).click();
+  const shown = viewer(page, 'Your photo');
+  await expect(shown.locator('img')).toHaveAttribute('src', /^blob:/);
+  await shown.getByRole('button', { name: 'Back' }).click();
+  await expect(shown).toBeHidden();
+
+  await page.goto('./?stub=fast#/try-on');
+  await page.getByRole('button', { name: 'Open picture: Your photo' }).click();
+  await expect(viewer(page, 'Your photo')).toBeVisible();
 });

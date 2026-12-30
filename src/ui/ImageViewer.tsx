@@ -44,8 +44,9 @@ export function ImageViewer({ src, title, onClose }: Props) {
       }}
       className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-clip border-0 bg-bg p-0 text-start text-text outline-none backdrop:bg-bg"
     >
-      <div className="mx-auto box-border flex h-full max-w-[600px] flex-col gap-3 pt-[env(safe-area-inset-top)] pb-[calc(16px+env(safe-area-inset-bottom))]">
-        <header className="grid min-h-14.5 shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2.5 px-4">
+      <div className="mx-auto box-border flex h-full max-w-[600px] flex-col pt-[env(safe-area-inset-top)] pb-[calc(16px+env(safe-area-inset-bottom))]">
+        {/* As high as Back, which looks 40 px: the same room above and below it, then the picture. */}
+        <header className="grid h-14.5 shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2.5 px-4">
           <button type="button" aria-label={t('back')} onClick={onClose} className="pill-40 grid w-11 place-items-center rounded-full bg-surface">
             <Icon name="back" size={19} />
           </button>
@@ -54,7 +55,7 @@ export function ImageViewer({ src, title, onClose }: Props) {
           </h2>
         </header>
         <ZoomArea src={src} view={view} onView={setView} />
-        <div className="flex shrink-0 justify-between px-4">
+        <div className="flex shrink-0 justify-between px-4 pt-3">
           <button type="button" aria-label={t('picture.share')} disabled={!file} onClick={() => file && void sharePicture(file)} className={`${round} disabled:text-muted`}>
             <Icon name="upload" size={22} />
           </button>

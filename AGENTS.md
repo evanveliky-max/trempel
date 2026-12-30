@@ -130,8 +130,9 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 
 ### Picture over the whole screen
 
-- A tap on a picture of clothes, an outfit of the feed or a try-on result opens it (`OpenPicture`, `ImageViewer`). Not opened: photos of people (try-on page, people), the small options of the result (a tap chooses), Liked (a tap opens the list, its pictures open from there).
+- A tap on a picture of clothes, an outfit of the feed, a try-on result or a photo of a person (their page, the try-on page: `PersonPhoto` with `open`, `Avatar` with a title) opens it (`OpenPicture`, `ImageViewer`). Not opened: the small faces in lists and menus (a tap opens the person), the silhouette of somebody without a photo, the small options of the result (a tap chooses), Liked (a tap opens the list, its pictures open from there).
 - `OpenPicture` is an empty button over the picture, not around it: the picture stays an image for screen readers and tests. Buttons after it in the same element (prices of the feed, Before and After, remove) lie over it and keep their taps.
+- The bar at the top is as high as Back (58 px, Back looks 40): the same room above and below it, the picture follows without a gap. The owner saw it uneven on 30 Dec 2026.
 - The viewer is a dialog of its own. Its `cancel` stops there: React passes it on to a sheet below, and Escape would close both.
 - Zoom: 1x to 4x. The button gives 2x at the middle, or the whole picture back. Two fingers zoom around the point between them, one finger moves a zoomed picture, never past its edges. The box is `touch-none`, so the browser does not zoom the page.
 - Share: the picture is fetched again as a file when the viewer opens, because the share menu of an iPhone opens only right after a tap. The shops send `Access-Control-Allow-Origin: *` (Rouje, Thinking MU, Redcast Heritage, checked on 30 Dec 2026). Without a file the button stays off; without a share menu the picture is downloaded. A try-on result also shows the person's photo: sharing it is the person's own tap, the app sends it nowhere itself.
@@ -292,7 +293,7 @@ From the plan of version 1 and the traps in this file.
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself, also in the place of each picture of clothes. If the picture cannot be loaded, a grey hanger stays there without moving (30 Dec 2026). The empty cards stay in reserve.
-- A tap on a picture opens it over the whole screen (variant S3 of several, 30 Dec 2026): the page's grey, a round Back and the title at the top, Share at the bottom left, a magnifier at the bottom right, two fingers zoom.
+- A tap on a picture opens it over the whole screen (variant S3 of several, 30 Dec 2026): the page's grey, a round Back and the title at the top, Share at the bottom left, a magnifier at the bottom right, two fingers zoom. Photos of people open too (30 Dec 2026).
 - No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
 
 **Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.
