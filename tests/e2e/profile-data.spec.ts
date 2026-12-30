@@ -76,6 +76,8 @@ test('no accessibility problems, nothing is cut off at 320 px', async ({ page })
   await seed(page, { reactions: { 'feed-coat': 'like', 'feed-dress': 'like', 'feed-denim': 'like' } });
   await page.setViewportSize({ width: 320, height: 640 });
   const check = async (what: string) => {
+    // The pictures are there first: a hanger that goes away with its picture ends its animation unfinished.
+    await expect(page.locator('.animate-draw')).toHaveCount(0);
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.flatMap((v) => v.nodes.map((n) => `${what} ${v.id}: ${n.html}`))).toEqual([]);
