@@ -92,7 +92,7 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 5. **Say what you could not verify.** Chromium in the sandbox is not an iPhone. Say so instead of claiming that a fix works there.
 6. **Know the rollback** before you publish a risky change.
 7. **No em dashes** in messages to the owner.
-8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. No test checks this here. The longest file is `src/storage/db.ts` with 282 lines.
+8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/storage/db.ts` with 282 lines.
 
 ## Code rules
 
@@ -197,7 +197,7 @@ jsQR with the second try was chosen: zxing-wasm adds a 959 KB file for two more 
 
 ## Testing
 
-On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (181 unit tests), `test:e2e` under 2 minutes (118 tests), `test:visual` 20 seconds (21 tests).
+On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (183 unit tests), `test:e2e` under 2 minutes (118 tests), `test:visual` 20 seconds (21 tests).
 
 | Layer | Files | Covers |
 |---|---|---|
@@ -209,6 +209,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (181 unit tests)
 | Screens | `*.test.tsx` in `src/pages`, `src/app`, `src/ui` | forms, menus, sheets, late answers; only `createTryOn` gets the photo |
 | Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; nothing is loaded from other sites |
 | Safety | `safety`, `card`, `old-cards`, `draft` in `tests/e2e` | nothing is lost in two tabs or without room, squeezed and old cards are read, the draft never touches the real app |
+| File size | `file-size.test.ts` | working rule 8: code in `src` stays under 300 lines (tests and the list `DATA` are left out) |
 | Every page | `every-page.spec.ts` | long texts at 320 and 390 px, 44 px controls, the page does not scroll, axe, 1280 px |
 | Pictures | `tests/visual` | screens against `design/reference`, at most 0.5% of the pixels may differ |
 
