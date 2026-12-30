@@ -28,9 +28,10 @@ function OpenSheet({ onClose, title, aside, compact = false, children }: Props) 
       labelledBy={titleId}
       onClose={onClose}
       shade="bg-black/40"
-      className={`pt-2 ${compact ? 'max-h-[70dvh] max-w-[520px]' : 'max-h-[90dvh] max-w-[600px] gap-[18px]'}`}
+      className={`${compact ? 'max-h-[70dvh] max-w-[520px]' : 'max-h-[90dvh] max-w-[600px] gap-[18px]'}`}
     >
-      <div className={`sticky top-0 z-10 flex shrink-0 items-center gap-3 bg-surface ${compact ? 'h-14' : '-mb-2 h-13'}`}>
+      {/* The space above is inside: outside, what scrolls would show through it. */}
+      <div className={`sticky top-0 z-10 box-border flex shrink-0 items-center gap-3 bg-surface pt-2 ${compact ? 'h-16' : '-mb-2 h-15'}`}>
         <h2 id={titleId} className="min-w-0 flex-1 text-lg/6 font-semibold">
           {title}
         </h2>

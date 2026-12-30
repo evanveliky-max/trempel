@@ -50,6 +50,30 @@ test('sheet button counts before applying', async ({ page }) => {
   await expect(sheet.getByLabel('Maximum price')).toHaveValue('');
 });
 
+test('nothing shows above the title when the filters scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  const sheet = await openFilters(page);
+  await sheet.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
+  // What a finger would touch at the very top of the panel, at several places of the scroll.
+  const seen = await sheet.evaluate((d) => {
+    const panel = d.firstElementChild!;
+    const title = panel.firstElementChild!;
+    const found = [];
+    for (let y = 0; y <= panel.scrollHeight - panel.clientHeight; y += 10) {
+      panel.scrollTop = y;
+      const { top } = panel.getBoundingClientRect();
+      const at = (py: number) => document.elementsFromPoint(100, py).find((e) => e !== panel && panel.contains(e));
+      for (const py of [top + 2, top + 7]) {
+        const e = at(py);
+        if (e && !title.contains(e)) found.push(`${y}: ${e.textContent!.slice(0, 20)}`);
+      }
+    }
+    return { found, scrolled: panel.scrollTop };
+  });
+  expect(seen.scrolled).toBeGreaterThan(50);
+  expect(seen.found).toEqual([]);
+});
+
 test('closing the sheet drops unapplied changes', async ({ page }) => {
   const sheet = await openFilters(page);
   await sheet.getByRole('button', { name: 'Pink' }).click();
