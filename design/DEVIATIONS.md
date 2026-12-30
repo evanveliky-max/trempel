@@ -42,8 +42,8 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Person | A tap on a chosen button takes it back | The lists had "Not set", buttons have no place for it |
 | Try-on | "Use another photo once" under "Change photo" | The design has only "Change photo"; the photo for one time was there before and must not get lost |
 | Catalog | The number of products is only read out by a screen reader | The design does not show it |
-| Chat, Try-on result, Restore | Only new colours and shapes | The owner's pictures do not show these screens |
-| Card | A garment bag on a hanger in the colours of the app instead of the grey price tag, one person in the middle. On My data as high as before, so a little narrower | The owner chose it from five designs |
+| Chat, Try-on result, Card, Restore | Only new colours and shapes | The owner's pictures do not show these screens |
+| Card | The tag is bordeaux with white words and a real hole instead of grey | The owner chose it from five designs |
 | All | The app icon keeps its colours | It is on people's Home Screens |
 | All | Photos of real products with their own background instead of drawings | The owner asked for real products, with the photos as the shops give them |
 | Try-on result | Photos of the clothes stand beside the person | There is no AI yet, and on the body the photos would hide the person |

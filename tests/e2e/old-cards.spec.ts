@@ -4,12 +4,12 @@ import { expectSaved, readSaved, savedPhotos } from './helpers';
 
 type Saved = { id: string; name: string; relationship: string; style: object; photoId: string | null };
 
-for (const [folder, day] of [['', '29'], ['v2/', '30']] as const) for (const file of ['demo', 1, 3, 6] as const)
-  test(`a card saved on ${day} Dec 2026 can still be read: ${file}`, async ({ page }) => {
+for (const file of ['demo', 1, 3, 6] as const)
+  test(`a card saved on 29 Dec 2026 can still be read: ${file}`, async ({ page }) => {
     await page.goto('./?stub=fast#/profile?tab=data');
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Restore from a card' }).click();
-    await (await chooser).setFiles(`tests/fixtures/cards/${folder}${file}.png`);
+    await (await chooser).setFiles(`tests/fixtures/cards/${file}.png`);
     await page.getByRole('button', { name: 'Bring everything back' }).click();
     await expect(page.getByText('Everything is back')).toBeVisible();
     await expectSaved(page, 'picks', PICKS);

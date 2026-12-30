@@ -3,7 +3,7 @@ import { loadImage, newCanvas, toBlob } from '../photo/image';
 import { PhotoError } from '../photo/processPhoto';
 import { demoAlexPhoto, demoYouPhoto } from '../state/demo';
 import { CardError, decodeCard, type CardData } from './codec';
-import { cardSize, codePlace, contain, photoSlots, type CardVersion, type Rect } from './layout';
+import { CARD_SIZE, contain, photoSlots, QR, type Rect } from './layout';
 
 /** A code on a small picture is read better when it is enlarged, on a huge one when it is made smaller. */
 const WIDTHS = [1485, 990];
@@ -27,9 +27,9 @@ export async function readCard(file: File): Promise<FoundCard> {
     throw new PhotoError('unreadable');
   });
   const { code, scale } = await findCode(image);
-  const { version, data } = await decodeCard(code.data);
-  const place = placeOfCard(image, code, scale, version);
-  const slots = photoSlots(data.photo.length, version);
+  const data = await decodeCard(code.data);
+  const place = placeOfCard(image, code, scale);
+  const slots = photoSlots(data.photo.length);
   const photos = await Promise.all(
     data.photo.map((photo, i) => {
       if (photo === 'none') return null;
@@ -67,7 +67,7 @@ interface Place {
 }
 
 /** The card stands upright in a saved picture and on a screenshot. A tilted one was photographed, its photos would be cut askew. */
-function placeOfCard({ naturalWidth: w, naturalHeight: h }: HTMLImageElement, { location }: QRCode, scale: number, version: CardVersion): Place {
+function placeOfCard({ naturalWidth: w, naturalHeight: h }: HTMLImageElement, { location }: QRCode, scale: number): Place {
   const { topLeftCorner: tl, topRightCorner: tr, bottomLeftCorner: bl, bottomRightCorner: br } = location;
   // All four sides together are more exact than one.
   const [left, right] = [(tl.x + bl.x) / 2 / scale, (tr.x + br.x) / 2 / scale];
@@ -77,12 +77,11 @@ function placeOfCard({ naturalWidth: w, naturalHeight: h }: HTMLImageElement, { 
   if (size <= 0 || slant > size * MAX_SLANT) throw new CardError('damaged');
 
   // If the picture is just the card, its edges are more exact than the code.
-  const [card, place] = [cardSize(version), codePlace(version)];
-  const whole = w / card.w;
+  const whole = w / CARD_SIZE.w;
   const near = (a: number, b: number) => Math.abs(a - b) < 6 * whole;
-  if (Math.abs(h / card.h / whole - 1) < 0.02 && near(left, place.x * whole) && near(top, place.y * whole)) return { x: 0, y: 0, scale: whole };
-  const byCode = size / place.size;
-  return { x: left - place.x * byCode, y: top - place.y * byCode, scale: byCode };
+  if (Math.abs(h / CARD_SIZE.h / whole - 1) < 0.02 && near(left, QR.x * whole) && near(top, QR.y * whole)) return { x: 0, y: 0, scale: whole };
+  const byCode = size / QR.size;
+  return { x: left - QR.x * byCode, y: top - QR.y * byCode, scale: byCode };
 }
 
 function cutOut(image: HTMLImageElement, { x, y, scale }: Place, rect: Rect): Promise<Blob> {

@@ -35,10 +35,7 @@ async function squeeze(page: Page, card: Picture, width: number, around = 0, tur
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#0d0d0d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      // Around the middle, so that the whole code stays in the picture.
-      ctx.translate(canvas.width / 2, canvas.height / 2);
       ctx.rotate(angle);
-      ctx.translate(-canvas.width / 2, -canvas.height / 2);
       ctx.drawImage(image, edge, 4 * edge, w, h);
       return canvas.toDataURL('image/jpeg', 0.6).split(',')[1]!;
     },

@@ -3,7 +3,6 @@ import { MAX_NAME, MAX_PEOPLE } from '../domain/people';
 import { MAX_PICKS } from '../domain/picks';
 import { MAX_TEMPERATURE, MIN_TEMPERATURE } from '../domain/temperature';
 import { AGE_GROUPS, AUDIENCES, CONDITIONS, type Person } from '../domain/types';
-import type { CardVersion } from './layout';
 
 /** Where the photo of a person is: drawn on the card (ratio = width / height), nowhere, or one of the drawn people of the app. */
 export type CardPhoto = { ratio: number } | 'none' | 'demo-you' | 'demo-alex';
@@ -30,8 +29,7 @@ export class CardError extends Error {
   }
 }
 
-/** The text is the same in both versions, the places on the picture differ (layout.ts). */
-export const VERSION: CardVersion = 2;
+const VERSION = 1;
 /** Characters in a QR code with error correction M: a code of this size (version 25) survives strong compression, ... */
 const COMFORTABLE = 997;
 /** ... and this is the largest there is (version 40). */
@@ -102,16 +100,15 @@ export async function encodeCard(data: CardData): Promise<{ text: string; leftOu
   return { text: await without(high), leftOut: high };
 }
 
-export async function decodeCard(text: string): Promise<{ version: CardVersion; data: CardData }> {
+export async function decodeCard(text: string): Promise<CardData> {
   const [, version, body] = text.match(/^TRM(\d+)\.(.*)$/s) ?? [];
   if (version === undefined || body === undefined) throw new CardError('not_a_card');
   if (Number(version) > VERSION) throw new CardError('newer_version');
-  if (version !== '1' && version !== '2') throw new CardError('not_a_card');
   try {
     const bytes = Uint8Array.from(atob(body.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
     const json = new TextDecoder('utf-8', { fatal: true }).decode(await through(bytes, new DecompressionStream('deflate-raw')));
     const [date, people, activeIndex, likedIds, picks] = packed.parse(JSON.parse(json));
-    const data: CardData = {
+    return {
       date,
       people: people.map(([name, relationship, shoppingFor, ageGroup, temperatureC, conditions]) => ({
         name,
@@ -123,7 +120,6 @@ export async function decodeCard(text: string): Promise<{ version: CardVersion; 
       likedIds,
       picks,
     };
-    return { version: version === '1' ? 1 : 2, data };
   } catch {
     throw new CardError('damaged');
   }

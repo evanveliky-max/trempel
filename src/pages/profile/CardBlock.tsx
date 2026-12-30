@@ -56,7 +56,7 @@ export function CardBlock() {
   return (
     <>
       <Link to="/card" className="mx-auto flex max-w-80 flex-col items-center gap-3.5 rounded-[22px] pt-1 text-center">
-        <span className="block aspect-[330/593] w-49">{ready && <Picture src={ready.png} alt="" className="size-full" />}</span>
+        <span className="block aspect-[330/532] w-54.5">{ready && <Picture src={ready.png} alt="" className="size-full" />}</span>
         <span className="text-lg/6 font-semibold">{t('title')}</span>
         <span className="-mt-3 text-[15px]/[21px] text-muted">{t('text')}</span>
       </Link>

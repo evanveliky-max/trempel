@@ -47,7 +47,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
 | `src/assets/` | Drawings of the first 21 products and of the demo people, `looks/`: the owner's AI try-ons for the feed. |
 | `tests/e2e/`, `tests/visual/`, `tests/fixtures/cards/` | Journeys, pictures of screens, cards saved earlier. Unit tests lie next to the code, `*.test.ts(x)`. |
-| `design/` | `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons and animations still hold). |
+| `design/` | `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons, animations and the card still hold). |
 | `.github/workflows/` | `ci.yml` (tests of a branch), `draft.yml`, `deploy.yml`, both through `pages.yml` (builds both sites). |
 | `docs/superpowers/` | Spec and plan of version 1, in Russian. All eight stages are done, although the boxes in the plan are not ticked. Written before the new look: dark colours, price tags on a figure, "See the outfit" and swaps in the chat are out of date. Where they differ, `DEVIATIONS.md` and this file are right. |
 
@@ -162,16 +162,16 @@ Safari may delete what a site saved after 7 days of use without a visit to it. A
 
 ### The card
 
-One PNG (990x1779, a garment bag on a hanger, transparent around it) that holds everything: names, styles, likes and picks in a QR code, photos as pixels. There is no other copy.
+One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR code, photos as pixels. There is no other copy.
 
-- `codec.ts` makes the text of the code, `layout.ts` the places, `render.ts` draws, `read.ts` finds the code and cuts the photos out. Cards that people already saved must stay readable: if `layout.ts` or the text changes, raise the version (`TRM2` now) and keep reading the old ones. `TRM1` was a price tag, 990x1596: the text is the same, the places are not, so `layout.ts` takes the version. `tests/fixtures/cards` holds cards of version 1 saved on 29 Dec 2026, `v2` in it cards of version 2 saved on 30 Dec 2026. If `old-cards.spec.ts` fails, the change is wrong, not the files: never make them anew.
+- `codec.ts` makes the text of the code, `layout.ts` the places, `render.ts` draws, `read.ts` finds the code and cuts the photos out. Cards that people already saved must stay readable: if `layout.ts` or the text changes, raise the version `TRM1` and keep reading the old one. `tests/fixtures/cards` holds cards saved on 29 Dec 2026. If `old-cards.spec.ts` fails, the change is wrong, not the files: never make them anew.
 - The code holds at most 997 characters while there are likes to drop, the oldest go first.
 - Chats are not on the card.
 - Photos are cut out as upright rectangles. An earlier version with `DOMMatrix` cut each photo at another angle, only in WebKit; the reason was not found. After a change here look at the WebKit job in CI, not only at Chromium.
 - On an iPhone the share menu opens only right after a tap, so the picture is made before it.
-- The card has its own fixed colours in `render.ts`: it keeps them when the app gets new ones. The hook has a light edge, otherwise it vanishes on the black of a photo gallery.
+- The card has its own fixed colours in `render.ts`: it keeps them when the app gets new ones. Cards saved before 30 Dec 2026 are grey, with the same places, so the version stayed `TRM1`.
 
-Which reader finds the code, 29 Dec 2026, 7 cards of version 1 (1, 2 and 6 people, few and many likes, the longest names) as JPEG 0.9, 0.6 and 0.4, in Chromium:
+Which reader finds the code, 29 Dec 2026, 7 cards (1, 2 and 6 people, few and many likes, the longest names) as JPEG 0.9, 0.6 and 0.4, in Chromium:
 
 | Width | jsQR 1.4.0 | jsQR, second try enlarged | zxing-wasm 3.1.9 | zxing-wasm, second try enlarged |
 |---|---|---|---|---|
@@ -265,7 +265,7 @@ From the plan of version 1 and the traps in this file.
 - Try-on in the feed takes the clothes of the outfit on the screen.
 - The feed shows AI try-ons made by the owner, on a person, instead of clothes laid out (30 Dec 2026).
 - No text box in the feed, asking lives in the chat (30 Dec 2026).
-- The card is a garment bag on a hanger, chosen from five designs (30 Dec 2026). It replaced the price tag.
+- The card is a bordeaux price tag, chosen from five designs after a garment bag was tried in the draft (30 Dec 2026). It replaced the grey one.
 - Liked outfits have a tab in the account.
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.
