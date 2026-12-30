@@ -4,6 +4,7 @@ import type { Outfit, Reaction } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { Icon } from '../../ui/Icon';
 import { FlatLay } from './FlatLay';
+import { WornOutfit } from './WornOutfit';
 
 interface Props {
   outfit: Outfit;
@@ -15,7 +16,7 @@ interface Props {
 
 export function OutfitSlide({ outfit, reaction, onReact, onShowItems }: Props) {
   const { t, i18n } = useTranslation(['feed', 'common']);
-  const { title, products } = outfit;
+  const { title, products, photo } = outfit;
   const price = formatPrice(totalCents(products), i18n.language);
   const count = products.length;
 
@@ -34,7 +35,7 @@ export function OutfitSlide({ outfit, reaction, onReact, onShowItems }: Props) {
   return (
     <section aria-label={t('outfit', { title, price })} className="flex h-full snap-start snap-always flex-col bg-bg">
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-b-[26px] bg-photo">
-        <FlatLay products={products} onPick={onShowItems} />
+        {photo ? <WornOutfit photo={photo} products={products} onPick={onShowItems} /> : <FlatLay products={products} onPick={onShowItems} />}
         <div className="absolute right-3 bottom-3 flex flex-col gap-2.5">
           {reactButton('like')}
           {reactButton('dislike')}

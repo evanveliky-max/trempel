@@ -1,4 +1,5 @@
 import type { Audience, Outfit, Product } from '../../domain/types';
+import { photoOf } from './looks';
 
 export interface OutfitText {
   title: string;
@@ -105,6 +106,7 @@ export function buildOutfits(products: Product[], texts: Record<string, OutfitTe
     note: texts[id]!.note ?? null,
     audience,
     products: productIds.map((p) => products.find((x) => x.id === p)!),
+    photo: photoOf(id),
   });
   return { feed: FEED.map(build), drawn: DRAWN.map(build), chat: CHAT.flatMap((row) => answerOf(row).map(build)) };
 }

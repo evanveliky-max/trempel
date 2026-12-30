@@ -45,7 +45,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
 | `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
-| `src/assets/` | Drawings of the first 21 products and of the demo people. |
+| `src/assets/` | Drawings of the first 21 products and of the demo people, `looks/`: the owner's AI try-ons for the feed. |
 | `tests/e2e/`, `tests/visual/`, `tests/fixtures/cards/` | Journeys, pictures of screens, cards saved earlier. Unit tests lie next to the code, `*.test.ts(x)`. |
 | `design/` | `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons, animations and the card still hold). |
 | `.github/workflows/` | `ci.yml` (tests of a branch), `draft.yml`, `deploy.yml`, both through `pages.yml` (builds both sites). |
@@ -134,6 +134,7 @@ There is none yet. `src/api/contract.ts` says what the app needs. Every answer i
 - Connect a real one: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
 - The catalog of the stub is 41 real products of Thinking MU, Rouje and Redcast Heritage (`src/api/stub/shopProducts.ts`): name, price, photo and address unchanged from the JSON-LD of the product pages, read on 30 Dec 2026. Category, colour, audience and season are ours. Prices and stock do not update by themselves, and a photo is gone when the shop removes it.
 - The photos load straight from the sites of the shops, so those sites see the visit. No other site is asked (`app.spec.ts`).
+- The five outfits of the feed have a photo: AI try-ons that the owner made (`src/assets/looks`, places of the prices in `src/api/stub/looks.ts`). The prices are painted on the photo: if a price in `shopProducts.ts` changes, the photo needs a new one too. `WornOutfit` lays an invisible button over each price. An outfit without a photo is laid out (`FlatLay`).
 - The 21 drawings (`products.ts`, `DRAWN` in `outfits.ts`) are not offered any more. They stay for likes, picks and cards that people saved: do not remove them.
 - Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget. Finished try-on pictures exist only for the drawn You in four outfits, in drawn clothes. Drawings are otherwise laid over the photo, photos of shops stand in a column beside the person.
 
@@ -262,6 +263,7 @@ From the plan of version 1 and the traps in this file.
 - Categories: Tops, Bottoms, Shoes, Accessories and others (now also Outerwear and Dresses).
 - Three age groups, and a counter for the temperature. They stay, although newer screens of the design have more groups and a list.
 - Try-on in the feed takes the clothes of the outfit on the screen.
+- The feed shows AI try-ons made by the owner, on a person, instead of clothes laid out (30 Dec 2026).
 - Liked outfits have a tab in the account.
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.

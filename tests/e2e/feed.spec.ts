@@ -27,6 +27,24 @@ test('a tap on an item opens the list with that item highlighted', async ({ page
   await expect(tag).toBeFocused();
 });
 
+for (const [width, height] of [[390, 664], [390, 844], [320, 568]] as const)
+  test(`no price on a photo is cut off, and each can be tapped at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const looks = page.getByRole('region', { name: /€/ });
+    await expect(looks).toHaveCount(5);
+    for (const look of await looks.all()) {
+      await look.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+      for (const tag of await look.getByRole('button', { name: /\. Show items$/ }).all()) {
+        const seen = await tag.evaluate((el) => {
+          const { left, right, top, bottom } = el.getBoundingClientRect();
+          const onTop = document.elementFromPoint(left + (right - left) * 0.75, (top + bottom) / 2) === el;
+          return { whole: left >= 0 && right <= innerWidth, onTop };
+        });
+        expect(seen, (await tag.getAttribute('aria-label'))!).toEqual({ whole: true, onTop: true });
+      }
+    }
+  });
+
 test('the items rise from the bottom without a jump, and no button is framed', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => {
@@ -147,7 +165,8 @@ test('nothing is cut off at 320 px, also with long texts', async ({ page }) => {
 
 test('on a low screen the sheet scrolls to the item, its cross stays', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await slide(page, COAT).getByRole('button', { name: 'Moonstar Gym Classic Hi White, €185. Show items' }).click();
+  // Try-on lies over the left half of this button, the tap goes to the shoe.
+  await slide(page, COAT).getByRole('button', { name: 'Moonstar Gym Classic Hi White, €185. Show items' }).click({ position: { x: 90, y: 22 } });
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('listitem').last()).toBeInViewport({ ratio: 0.9 });
   await expect(sheet.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });

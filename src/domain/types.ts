@@ -33,6 +33,16 @@ export interface Outfit {
   note: string | null;
   audience: Audience | null;
   products: Product[];
+  /** The outfit on a person. */
+  photo?: OutfitPhoto | undefined;
+}
+
+export interface OutfitPhoto {
+  url: string;
+  /** width / height */
+  ratio: number;
+  /** Where the price of a product is painted on the photo, with its line and dot. Shares of the width and of the height, y is the middle. */
+  tags: { productId: string; left: number; right: number; y: number }[];
 }
 
 export interface Style {

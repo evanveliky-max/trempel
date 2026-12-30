@@ -38,6 +38,13 @@ test('feed: totals, disliked last, chosen audience only', async () => {
   expect(ids(await feed('men'))).toEqual(['look-jacket', 'look-shirt']);
 });
 
+test('feed: every outfit has a photo, and every product its price on it', async () => {
+  for (const { id, photo, products } of await api.getFeed({ locale: 'en', audience: null, dislikedIds: [] })) {
+    expect(photo!.url, id).toContain(id);
+    expect(photo!.tags.map((t) => t.productId), id).toEqual(ids(products));
+  }
+});
+
 test('stylist: the three examples have their own outfits, other texts take turns', async () => {
   const a = make();
   const interview = await ask(a, 'Job interview, smart but not stiff, up to €850');
