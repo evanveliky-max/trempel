@@ -42,5 +42,10 @@
   "backTo": "Back to {{name}}",
   "pieces_one": "{{count}} piece",
   "pieces_other": "{{count}} pieces",
-  "noClothes": "No clothes yet"
+  "noClothes": "No clothes yet",
+  "editPhoto": "Edit photo",
+  "usePhoto": "Use photo",
+  "rotate": "Rotate",
+  "flip": "Flip",
+  "reset": "Reset"
 }

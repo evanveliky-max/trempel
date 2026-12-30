@@ -41,7 +41,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
 | `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on). |
 | `src/storage/` | `db.ts` (the only place that opens IndexedDB; every read and write goes through its `run` and `write`), `savedData.ts` (opens, saves and wipes the state of the app), `photos.ts` (photos and their addresses), `tabs.ts` (who saved last, news between tabs), `names.ts` (every saved name). |
-| `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. `silhouette` makes a drawn person a grey shape. |
+| `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. Then `PhotoEditor` opens (`usePhotoFile`): `CropArea` (the frame), `crop.ts` (its geometry, pure), `edit.ts` (turn, mirror, cut on a canvas). `silhouette` makes a drawn person a grey shape. |
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
 | `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
@@ -92,7 +92,7 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 5. **Say what you could not verify.** Chromium in the sandbox is not an iPhone. Say so instead of claiming that a fix works there.
 6. **Know the rollback** before you publish a risky change.
 7. **No em dashes** in messages to the owner.
-8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/ui/Icon.tsx` with 266 lines.
+8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/ui/Icon.tsx` with 286 lines.
 
 ## Code rules
 
@@ -127,6 +127,14 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 - The work of the stylist goes on when the person looks at another page, so it does not belong to a component (`useStylist`). The request is everything written since the last outfit. Work that a reload cut off is marked as failed and offers Try again.
 - Leaving the try-on cancels it: a late answer never opens the result. A changed item on the result also changes in the picks and in the chat, if it is the outfit of the chat.
 - "Use another photo once" belongs to nobody: it is deleted with the page unless the result shows it.
+
+### Photo editor
+
+- Every photo of a person goes through it: `usePhotoFile` opens `PhotoEditor` after `processPhoto`, onPhoto gets the photo only after "Use photo". Cancel keeps nothing. The card is read without it (`useFile`).
+- Nothing changed: the photo from `processPhoto` goes on as it is, not saved as a JPEG once more.
+- Turn and mirror work on a canvas of the whole photo, whole pixels move. The frame is in parts of the picture (`crop.ts`) and follows a turn or a mirror. A drag is counted from where the finger went down.
+- The frame is at least 96 px on the screen, so that its four corners (44 px each) still fit. Corners and frame take only a pointer: there is no way to crop with the keyboard.
+- E2E tests take a chosen photo with `acceptPhoto` (`tests/e2e/helpers.ts`).
 
 ### Backend
 
@@ -268,6 +276,7 @@ From the plan of version 1 and the traps in this file.
 - No text box in the feed, asking lives in the chat (30 Dec 2026).
 - The card is a bordeaux price tag, chosen from five designs after a garment bag was tried in the draft (30 Dec 2026). It replaced the grey one.
 - Liked outfits have a tab in the account.
+- A photo editor after a photo is chosen: full screen, crop by the corners, Rotate, Flip, Reset (variant A of three, 30 Dec 2026).
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.
 - Real products from shops instead of drawings, data from the JSON-LD, photos as the shops give them: not cut out, not copied (30 Dec 2026).

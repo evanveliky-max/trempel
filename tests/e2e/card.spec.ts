@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
+import { acceptPhoto, expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
 
 const LIKES = { 'feed-coat': 'like', 'feed-denim': 'dislike', 'feed-dress': 'like' };
 const PICKS = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
@@ -92,6 +92,7 @@ for (const count of [1, 2, 6])
       const chooser = page.waitForEvent('filechooser');
       await page.getByRole('button', { name: 'Add photo' }).click();
       await (await chooser).setFiles(photo);
+      await acceptPhoto(page);
       await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible();
     }
     await data(page);

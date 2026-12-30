@@ -100,6 +100,9 @@ export const savedPhotos = (page: Page): Promise<SavedPhoto[]> =>
     );
   });
 
+/** The editor opens after a photo is chosen: take the photo as it is. */
+export const acceptPhoto = (page: Page) => page.getByRole('dialog', { name: 'Edit photo' }).getByRole('button', { name: 'Use photo' }).click();
+
 /** A JPEG like from a phone: taken sideways, with the place where it was taken inside. */
 export async function phonePhoto(page: Page, width: number, height: number) {
   const base64 = await page.evaluate(

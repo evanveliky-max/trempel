@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
+import { acceptPhoto, expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
 
 /** The phone is full: photos cannot be written any more, everything else can. */
 const noRoomForPhotos = (page: Page) =>
@@ -43,6 +43,7 @@ test('without room for a new photo the old one stays', async ({ page }) => {
   const before = (await savedPhotos(page)).map((p) => p.id);
   await noRoomForPhotos(page);
   await choose(page, 'Change photo', await phonePhoto(page, 900, 900));
+  await acceptPhoto(page);
   await expect(page.getByText('The photo couldn’t be saved. Nothing was changed.')).toBeVisible();
   await page.reload();
   await expect(photo).toBeVisible();
@@ -120,6 +121,7 @@ test('a new person waits for the photo that is being read', async ({ page }) => 
   const save = page.getByRole('button', { name: 'Save person' });
   await expect(page.getByRole('button', { name: 'Reading the photo' })).toBeVisible();
   await expect(save).toBeDisabled();
+  await acceptPhoto(page);
   await save.click();
   await expect(page).toHaveURL(/#\/profile$/);
   await expect(page.getByRole('main').getByRole('button', { name: /^Mum/ }).locator('img')).toBeVisible();

@@ -37,6 +37,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Chat | "Open in catalog" under the latest outfit | Not in the design; the owner asked for it: before, only a try-on led to that page |
 | Try-on, result | A drawn person is a grey shape of the body | The owner wants no drawn people, only a silhouette. The clothes need a body to lie on |
 | Catalog | Cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button | The owner asked for the shape of the first design in the new colours |
+| Person, Try-on | After a photo is chosen, an editor opens over the whole screen: crop by the corners (any shape), Rotate, Flip, Reset, Cancel, Use photo. Its three icons are not in `design/source`, they are drawn in the same style | Not in the design; the owner asked for it and chose variant A of three pictures (30 Dec 2026) |
 | Chat | The work is one row, then the outfits show at once: three in one card, with arrows, each as a short list of its clothes. No "See the outfit", no swap buttons on items | The owner found the chat too bulky |
 | Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |
 | Person | A tap on a chosen button takes it back | The lists had "Not set", buttons have no place for it |

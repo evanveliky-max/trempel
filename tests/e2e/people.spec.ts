@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
+import { acceptPhoto, expectSaved, phonePhoto, readSaved, savedPhotos, seed } from './helpers';
 
 async function upload(page: Page, button: 'Add photo' | 'Change photo') {
   const file = await phonePhoto(page, 1600, 1200);
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: button }).click();
   await (await chooser).setFiles(file);
+  await acceptPhoto(page);
 }
 const savedStyle = async (page: Page, id: string) =>
   ((await readSaved(page, 'people')) as { id: string; style: object }[]).find((p) => p.id === id)?.style;
@@ -111,4 +112,39 @@ test('no accessibility problems, nothing is cut off at 320 px', async ({ page })
     expect(violations.flatMap((v) => v.nodes.map((n) => `${path} ${v.id}: ${n.html}`))).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
+});
+
+test('the editor turns and crops a new photo, Cancel keeps none', async ({ page }) => {
+  await page.goto('./?stub=fast#/profile/new');
+  await page.getByLabel('Name').fill('Mum');
+  const editor = page.getByRole('dialog', { name: 'Edit photo' });
+  const file = await phonePhoto(page, 1600, 1200); // 960 x 1280 when upright and small
+
+  let chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add photo' }).click();
+  await (await chooser).setFiles(file);
+  await editor.getByRole('button', { name: 'Cancel' }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Add photo' })).toBeVisible();
+  const jpegs = async () => (await savedPhotos(page)).filter((p) => p.type === 'image/jpeg');
+  expect(await jpegs()).toEqual([]);
+
+  chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add photo' }).click();
+  await (await chooser).setFiles(file);
+  await editor.getByRole('button', { name: 'Rotate' }).click();
+  const frame = (await editor.getByTestId('crop-frame').boundingBox())!;
+  expect(frame.width).toBeGreaterThan(frame.height); // turned on its side
+  const corner = (await editor.getByTestId('crop-se').boundingBox())!;
+  await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(corner.x + corner.width / 2 - frame.width / 2, corner.y + corner.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await editor.getByRole('button', { name: 'Use photo' }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByRole('img', { name: 'Photo of Mum' })).toBeVisible();
+  await expect.poll(async () => (await jpegs()).length).toBe(1);
+  const [saved] = await jpegs();
+  expect(saved!.height).toBe(960);
+  expect(Math.abs(saved!.width - 640)).toBeLessThan(8); // half, give or take where the mouse lands
 });

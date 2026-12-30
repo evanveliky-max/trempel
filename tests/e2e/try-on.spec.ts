@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectSaved, phonePhoto, savedPhotos, seed } from './helpers';
+import { acceptPhoto, expectSaved, phonePhoto, savedPhotos, seed } from './helpers';
 
 const PICKS = ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'];
 const OTHER = 'Use another photo once';
@@ -76,6 +76,7 @@ test('person without a photo must add one first', async ({ page }) => {
   await expect(page.getByText('Add a photo of Alex to try this on')).toBeVisible();
   await expect(generate(page)).toBeDisabled();
   await choose(page, 'Add photo', await phonePhoto(page, 600, 400));
+  await acceptPhoto(page);
   await expect(generate(page)).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible();
   await generate(page).click();
@@ -89,6 +90,7 @@ test('files that are not pictures change nothing', async ({ page }) => {
   await expect(page.getByText('Add a photo of yourself to try this on')).toBeVisible();
   await expect(generate(page)).toBeDisabled();
   await choose(page, 'Add photo', await phonePhoto(page, 600, 400));
+  await acceptPhoto(page);
   await expect(generate(page)).toBeEnabled();
   const before = await savedPhotos(page);
   await choose(page, 'Change photo', { name: 'b.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('broken') });
@@ -102,6 +104,7 @@ test('uploaded photo is upright, at most 1280 px and has no GPS data', async ({ 
   const file = await phonePhoto(page, 3000, 2000);
   expect(file.buffer.includes('Exif')).toBe(true);
   await choose(page, 'Add photo', file);
+  await acceptPhoto(page);
   await expect(generate(page)).toBeEnabled();
   const saved = (await savedPhotos(page)).filter((p) => p.type === 'image/jpeg');
   expect(saved).toEqual([expect.objectContaining({ width: 853, height: 1280, hasMetadata: false })]);
@@ -110,6 +113,7 @@ test('uploaded photo is upright, at most 1280 px and has no GPS data', async ({ 
 test('a photo for one time is not saved to any person', async ({ page }) => {
   await open(page);
   await choose(page, OTHER, await phonePhoto(page, 900, 600));
+  await acceptPhoto(page);
   await expect(once(page)).toBeVisible();
   // Another person has their own photo.
   await style(page, 'Alex');
@@ -139,6 +143,7 @@ test('a photo for one time is deleted when it is not used', async ({ page }) => 
   await open(page);
   const count = async () => (await savedPhotos(page)).length;
   await choose(page, OTHER, await phonePhoto(page, 600, 400));
+  await acceptPhoto(page);
   await expect(once(page)).toBeVisible();
   expect(await count()).toBe(3);
   await page.getByRole('button', { name: 'Back to your photo' }).click();
@@ -146,6 +151,7 @@ test('a photo for one time is deleted when it is not used', async ({ page }) => 
   await expect.poll(count).toBe(2);
 
   await choose(page, OTHER, await phonePhoto(page, 600, 400));
+  await acceptPhoto(page);
   await expect(once(page)).toBeVisible();
   await page.getByRole('link', { name: 'Feed' }).click();
   await expect.poll(count).toBe(2);
@@ -165,6 +171,7 @@ test('removing all clothes offers Pick clothes', async ({ page }) => {
 test('photos of the items stand beside the person on an uploaded photo', async ({ page }) => {
   await open(page);
   await choose(page, OTHER, await phonePhoto(page, 900, 600));
+  await acceptPhoto(page);
   await expect(once(page)).toBeVisible(); // until it is read, the try-on takes the photo before
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
