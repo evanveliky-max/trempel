@@ -14,9 +14,11 @@ import { LoadState } from '../../ui/LoadState';
 import { useCatalog } from './catalogState';
 import { FiltersSheet } from './FiltersSheet';
 import { FilterTags } from './FilterTags';
-import { ProductCard } from './ProductCard';
+import { ProductCard, ProductSkeleton } from './ProductCard';
 
 const TYPING_PAUSE_MS = 250;
+
+const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6';
 
 export function CatalogPage() {
   const { t, i18n } = useTranslation(['catalog', 'common']);
@@ -99,7 +101,17 @@ export function CatalogPage() {
         }}
       />
       {found === null ? (
-        <LoadState state={products.state === 'error' ? 'error' : 'loading'} onRetry={products.retry} />
+        <LoadState
+          state={products.state === 'error' ? 'error' : 'loading'}
+          onRetry={products.retry}
+          skeleton={
+            <div className={GRID}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <ProductSkeleton key={i} />
+              ))}
+            </div>
+          }
+        />
       ) : found.items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center text-[17px]/6">
           {t('none')}
@@ -115,7 +127,7 @@ export function CatalogPage() {
       ) : (
         <div
           aria-busy={products.state === 'loading'}
-          className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6 aria-busy:opacity-60"
+          className={`${GRID} aria-busy:opacity-60`}
         >
           {found.items.map((p) => (
             <ProductCard key={p.id} product={p} picked={picks.includes(p.id)} full={picks.length >= MAX_PICKS} onToggle={() => togglePick(p.id)} />

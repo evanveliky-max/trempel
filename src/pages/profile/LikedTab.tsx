@@ -30,7 +30,16 @@ export function LikedTab() {
   );
   const [open, setOpen] = useState<Outfit | null>(null);
 
-  if (loaded.state !== 'ready') return <LoadState state={loaded.state} onRetry={loaded.retry} />;
+  if (loaded.state !== 'ready') {
+    const skeleton = asked.length > 0 && (
+      <div className="grid grid-cols-2 gap-2.5">
+        {asked.slice(0, 6).map((id) => (
+          <LikedSkeleton key={id} />
+        ))}
+      </div>
+    );
+    return <LoadState state={loaded.state} onRetry={loaded.retry} skeleton={skeleton || undefined} />;
+  }
   const outfits = liked.flatMap((id) => loaded.data.find((o) => o.id === id) ?? []);
   if (outfits.length === 0)
     return (
@@ -87,5 +96,18 @@ export function LikedTab() {
       </ul>
       {open && <OutfitItemsSheet outfit={open} highlightId={null} onClose={() => setOpen(null)} onTryOn={() => tryOnOutfit(open.products.map((p) => p.id))} />}
     </>
+  );
+}
+
+/** The empty shape of a liked outfit, of the same size. */
+function LikedSkeleton() {
+  return (
+    <div className="rounded-[22px] bg-surface p-1.5">
+      <div className="h-44 skeleton rounded-2xl" />
+      <div className="box-border flex h-14 flex-col justify-around px-1.5 pt-2.5 pb-1.5">
+        <div className="h-3.5 w-4/5 skeleton rounded-full" />
+        <div className="h-3 w-1/4 skeleton rounded-full" />
+      </div>
+    </div>
   );
 }

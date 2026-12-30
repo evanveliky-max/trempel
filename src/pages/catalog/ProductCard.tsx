@@ -45,3 +45,18 @@ export function ProductCard({ product, picked, full, onToggle }: Props) {
     </article>
   );
 }
+
+/** The empty shape of a card, of the same size: nothing jumps when the clothes are there. */
+export function ProductSkeleton() {
+  return (
+    <div className="flex min-w-0 flex-col gap-2.5">
+      <div className="aspect-[175/224] skeleton rounded-[18px]" />
+      <div className="flex h-16.5 flex-col justify-around py-0.5">
+        <div className="h-3 w-2/5 skeleton rounded-full" />
+        <div className="h-3.5 w-4/5 skeleton rounded-full" />
+        <div className="h-3.5 w-1/4 skeleton rounded-full" />
+      </div>
+      <div className="h-11 skeleton rounded-[14px]" />
+    </div>
+  );
+}
