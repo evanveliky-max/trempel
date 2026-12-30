@@ -10,7 +10,7 @@ const seasons = (code: string): Season[] =>
 
 type Row = [id: string, euros: number, category: Category, color: Color, audiences: Audience[], seasons: string, size: [number, number]];
 
-/** The catalog, in its order. Demo data: seasons and audiences are made up, there are no real shops. size: the drawing. */
+/** The drawings of the first version. Not offered any more: they are here for the likes, picks and cards that people saved. size: the drawing. */
 const ROWS: Row[] = [
   ['navy-blazer', 29, 'outerwear', 'navy', W, 'pa', [152, 270]],
   ['striped-knit', 12, 'tops', 'white', ALL, 'aw', [152, 270]],
@@ -36,7 +36,7 @@ const ROWS: Row[] = [
 ];
 
 /** Names are the backend's job: it knows the language of the request. */
-export const buildProducts = (names: Record<string, string>): Product[] =>
+export const buildDrawnProducts = (names: Record<string, string>): Product[] =>
   ROWS.map(([id, euros, category, color, audiences, when, [w, h]]) => ({
     id,
     name: names[id]!,

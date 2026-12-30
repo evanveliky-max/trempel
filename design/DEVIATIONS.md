@@ -10,8 +10,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | All | Messages like "Your picks were replaced" appear at the top | Not in the design; the bottom belongs to the buttons |
 | All | Loading: a hanger that draws itself, everywhere. In reserve: empty shapes of cards in the catalog and in liked, `?loading=skeleton` shows them. One common "could not load" state | Not in the design; the owner chose the hanger and wants the shapes kept |
 | All | Back goes to the previous page; the design's fixed link is used after a direct entry | The try-on opens from several places |
-| Catalog | Three more products: canvas bag, wine scarf, leather belt | The design has no accessories, the owner asked for the category |
-| Chat, step 2 | "21 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
+| Chat, step 2 | "41 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
 | Feed | The number on Try-on is the number of clothes in the outfit on the screen | The design always shows 4, also for an outfit of two |
 | Feed | A tap on the list of a low screen scrolls to the chosen item, the title stays | The design has no low screen |
 | Filters | Ten colours instead of four, "Outerwear" and "Bottoms" instead of "Jackets" and "Trousers", also Dresses and Accessories | The catalog has these products, the owner chose the categories |
@@ -45,3 +44,6 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Catalog | The number of products is only read out by a screen reader | The design does not show it |
 | Chat, Try-on result, Card, Restore | Only new colours and shapes | The owner's pictures do not show these screens |
 | Card | The card itself keeps its colours, and the app icon too | Cards that people saved must look the same; the icon is on their Home Screens |
+| All | Photos of real products with their own background instead of drawings | The owner asked for real products, with the photos as the shops give them |
+| Try-on result | Photos of the clothes stand beside the person | There is no AI yet, and on the body the photos would hide the person |
+| Chat | The example says "up to €850" | Real prices are higher than the drawn ones |

@@ -17,7 +17,7 @@ test('in reserve: the catalog shows empty cards of the same size, nothing jumps'
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
   await page.clock.runFor(10_000);
   const products = page.getByRole('article');
-  await expect(products).toHaveCount(21);
+  await expect(products).toHaveCount(41);
   await expect(loading(page)).toBeHidden();
   expect([await products.nth(0).boundingBox(), await products.nth(3).boundingBox()]).toEqual(before);
 });

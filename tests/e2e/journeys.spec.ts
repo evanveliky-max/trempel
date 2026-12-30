@@ -16,7 +16,7 @@ test('feed → try-on → result', async ({ page }) => {
   await page.goto('./?stub=fast');
   await page.getByRole('button', { name: 'Try-on 4 clothes picked' }).first().click();
   await generate(page);
-  await expect(total(page)).toHaveText(/^€\d+$/);
+  await expect(total(page)).toHaveText(/^€\d+(\.\d\d)?$/);
 });
 
 test('chat → outfit → try-on → its items in the catalog → try-on → result', async ({ page }) => {
@@ -25,15 +25,15 @@ test('chat → outfit → try-on → its items in the catalog → try-on → res
   await page.getByRole('button', { name: 'Put an outfit together' }).click();
   await page.getByRole('button', { name: 'Try on' }).click();
   await generate(page);
-  await expect(total(page)).toHaveText('€78');
+  await expect(total(page)).toHaveText('€844.90');
   await page.getByRole('button', { name: 'View items' }).click();
   await expect(page).toHaveURL(/#\/catalog\/outfit$/);
   await page.getByRole('button', { name: 'Next option' }).click();
   await expect(page.getByText('4 of 4 picked')).toBeVisible(); // the new trousers took the place of the old ones
   await page.getByRole('link', { name: 'Try on' }).click();
-  await expectSaved(page, 'picks', ['navy-blazer', 'white-t-shirt', 'blue-jeans', 'brown-loafers']);
+  await expectSaved(page, 'picks', ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-hedda-jeans', 'rj-brooklin-loafers']);
   await generate(page);
-  await expect(total(page)).toHaveText('€75');
+  await expect(total(page)).toHaveText('€814.90');
 });
 
 test('chat → the latest outfit in the catalog → back to the chat', async ({ page }) => {

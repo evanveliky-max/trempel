@@ -20,30 +20,30 @@ async function ask(a: ReturnType<typeof make>, text: string, previousProductIds:
 
 test('catalog', async () => {
   const search = (text: string) => api.searchProducts({ locale: 'en', text, filters: EMPTY_FILTERS });
-  expect((await search('')).total).toBe(21);
-  expect(ids((await search('')).items).slice(0, 6)).toEqual(['navy-blazer', 'striped-knit', 'blue-jeans', 'green-coat', 'blue-shirt', 'white-sneakers']);
-  expect(ids((await search('BLAZ')).items)).toEqual(['navy-blazer']);
-  expect(ids((await search('  jeans blue ')).items)).toEqual(['blue-jeans']);
+  expect((await search('')).total).toBe(41);
+  expect(ids((await search('')).items).slice(0, 6)).toEqual(['rj-jacques-jacket', 'tm-aaron-white', 'tm-david-jeans', 'rj-gabin-dress', 'rh-desert-boots', 'tm-rumy-cardigan']);
+  expect(ids((await search('JACQ')).items)).toEqual(['rj-jacques-jacket']);
+  expect(ids((await search('  jeans blue ')).items)).toEqual(['tm-david-jeans', 'tm-hedda-jeans']);
   expect((await search('zzz')).items).toEqual([]);
   const accessories = await api.searchProducts({ locale: 'en', text: '', filters: { ...EMPTY_FILTERS, category: 'accessories' } });
-  expect(ids(accessories.items)).toEqual(['canvas-bag', 'wine-scarf', 'leather-belt']);
+  expect(ids(accessories.items)).toEqual(['tm-ona-bag', 'tm-ghede-scarf', 'tm-amor-beanie', 'tm-sol-cap', 'rh-kihon-belt']);
 });
 
-test('feed: totals of the design, disliked last, chosen audience only', async () => {
+test('feed: totals, disliked last, chosen audience only', async () => {
   const feed = (audience: 'men' | null, dislikedIds: string[] = []) => api.getFeed({ locale: 'en', audience, dislikedIds });
   expect((await feed(null)).map((o) => [o.id, euros(o)])).toEqual([
-    ['feed-coat', 71], ['feed-dress', 46], ['feed-stripes', 54], ['feed-denim', 63], ['feed-shirt', 49],
+    ['look-jacket', 444.8], ['look-dress', 465], ['look-boots', 544.9], ['look-denim', 494.8], ['look-shirt', 379.8],
   ]);
-  expect((await feed(null, ['feed-coat'])).at(-1)!.id).toBe('feed-coat');
-  expect(ids(await feed('men'))).toEqual(['feed-coat', 'feed-shirt']);
+  expect((await feed(null, ['look-jacket'])).at(-1)!.id).toBe('look-jacket');
+  expect(ids(await feed('men'))).toEqual(['look-jacket', 'look-shirt']);
 });
 
 test('stylist: the three examples have their own outfits, other texts take turns', async () => {
   const a = make();
-  const interview = await ask(a, 'Job interview, smart but not stiff, up to €80');
-  expect([interview.id, euros(interview), interview.title]).toEqual(['chat-interview', 78, 'Navy blazer, relaxed underneath']);
-  expect((await ask(a, 'Warm outfit for a weekend trip')).id).toBe('chat-weekend');
-  expect((await ask(a, 'Something that goes with my black jeans')).id).toBe('chat-jeans');
+  const interview = await ask(a, 'Job interview, smart but not stiff, up to €850');
+  expect([interview.id, euros(interview), interview.title]).toEqual(['ask-interview', 844.9, 'Grey jacket, white shirt, navy trousers']);
+  expect((await ask(a, 'Warm outfit for a weekend trip')).id).toBe('ask-weekend');
+  expect((await ask(a, 'Something that goes with my black jeans')).id).toBe('ask-jeans');
   const other = [await ask(a, 'a'), await ask(a, 'b'), await ask(a, 'c'), await ask(a, 'd')];
   expect(new Set(ids(other)).size).toBe(3);
   expect(other[3]!.id).toBe(other[0]!.id);
@@ -51,13 +51,13 @@ test('stylist: the three examples have their own outfits, other texts take turns
 
 test('stylist: three outfits to choose from, without the one that is to be changed', async () => {
   const answer = async (previousProductIds: string[]) => {
-    for await (const e of make().askStylist({ locale: 'en', text: 'Job interview, up to €80', style: EMPTY_STYLE, previousProductIds }))
+    for await (const e of make().askStylist({ locale: 'en', text: 'Job interview, up to €850', style: EMPTY_STYLE, previousProductIds }))
       if (e.type === 'outfits') return e.outfits;
     throw new Error('no outfits');
   };
   const all = await answer([]);
   expect(all).toHaveLength(3);
-  for (const outfit of all) expect(euros(outfit), outfit.title).toBeLessThanOrEqual(80);
+  for (const outfit of all) expect(euros(outfit), outfit.title).toBeLessThanOrEqual(850);
   expect(ids(await answer(ids(all[1]!.products)))).toEqual([all[0]!.id, all[2]!.id]);
 });
 
@@ -71,9 +71,9 @@ test('stylist: a follow-up never answers with the same outfit', async () => {
   }
 });
 
-test('alternatives of the design', async () => {
-  const options = await api.getAlternatives({ locale: 'en', productId: 'wine-trousers', keepIds: ['navy-blazer', 'white-t-shirt', 'brown-loafers'] });
-  expect(ids(options)).toEqual(['wine-trousers', 'blue-jeans', 'grey-trousers']);
+test('alternatives: the same category, for the same people', async () => {
+  const options = await api.getAlternatives({ locale: 'en', productId: 'tm-pat-trousers', keepIds: ['rj-jacques-jacket', 'tm-katha-shirt', 'rj-brooklin-loafers'] });
+  expect(ids(options)).toEqual(['tm-pat-trousers', 'tm-hedda-jeans', 'rj-jerry-pants']);
 });
 
 test('try-on: a ready picture for the demo person, otherwise a composed one', async () => {
@@ -85,6 +85,16 @@ test('try-on: a ready picture for the demo person, otherwise a composed one', as
   const photo = new Blob(['me'], { type: 'image/jpeg' });
   await api.createTryOn({ photo, productIds: set });
   expect(compose).toHaveBeenLastCalledWith(photo, [expect.objectContaining({ id: 'brown-loafers' }), expect.anything(), expect.anything(), expect.anything()]);
+});
+
+test('every product comes from a shop; the drawings are there only for what was saved', async () => {
+  const { items } = await api.searchProducts({ locale: 'en', text: '', filters: EMPTY_FILTERS });
+  for (const p of items) {
+    expect(p.shopUrl, p.id).toMatch(/^https:\/\/(thinkingmu\.com|www\.rouje\.com|redcastheritage\.com)\//);
+    expect(p.image.url, p.id).toMatch(/^https:\/\/(thinkingmu\.com|www\.rouje\.com|redcastheritage\.com)\/cdn\//);
+  }
+  const saved = await api.getByIds({ locale: 'en', productIds: ['navy-blazer'], outfitIds: ['feed-coat'] });
+  expect([...ids(saved.products), ...ids(saved.outfits)]).toEqual(['navy-blazer', 'feed-coat']);
 });
 
 test('failures', async () => {

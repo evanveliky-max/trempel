@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
-import { inOneColumn, maxWidthOf } from '../../ui/flatLay';
+import { inOneColumn, isPhoto, maxWidthOf } from '../../ui/flatLay';
 
 interface Props {
   products: Product[];
@@ -24,7 +24,7 @@ export function FlatLay({ products, onPick }: Props) {
               onClick={() => onPick(p.id)}
               className="flex size-full flex-col items-center justify-center gap-2 rounded-2xl"
             >
-              <img src={p.image.url} alt="" className="h-[calc(100%-26px)] min-h-0 object-contain" style={{ maxWidth: maxWidthOf(p, alone) }} />
+              <img src={p.image.url} alt="" className={`h-[calc(100%-26px)] min-h-0 ${isPhoto(p) ? 'w-full rounded-2xl object-cover' : 'object-contain'}`} style={{ maxWidth: maxWidthOf(p, alone) }} />
               <span className="shrink-0 text-sm/[18px] font-medium">{price}</span>
             </button>
           </li>

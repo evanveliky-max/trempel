@@ -14,29 +14,29 @@ const openFilters = async (page: Page) => {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./?stub=fast#/catalog');
-  await expect(count(page)).toHaveText('21 products');
+  await expect(count(page)).toHaveText('41 products');
 });
 
-test('filters: Outerwear + Autumn leaves two, a tag removes its filter', async ({ page }) => {
+test('filters: Outerwear + Autumn leaves eight, a tag removes its filter', async ({ page }) => {
   const sheet = await openFilters(page);
   await sheet.getByLabel('Category').selectOption('Outerwear');
   await sheet.getByRole('button', { name: 'Autumn' }).click();
-  await sheet.getByRole('button', { name: 'Show 2 products' }).click();
+  await sheet.getByRole('button', { name: 'Show 8 products' }).click();
   await expect(sheet).toBeHidden();
-  await expect(count(page)).toHaveText('2 products');
-  expect(await names(page)).toEqual(['Navy blazer', 'Green coat']);
+  await expect(count(page)).toHaveText('8 products');
+  expect(await names(page)).toEqual(expect.arrayContaining(['JACQUES Jacket', 'FERNAND Coat']));
   await expect(page.getByRole('button', { name: /^Filters/ })).toContainText('2');
   await page.getByRole('button', { name: 'Remove filter: Outerwear' }).click();
-  await expect(count(page)).toHaveText('17 products');
+  await expect(count(page)).toHaveText('36 products');
   await page.getByRole('button', { name: 'Remove filter: Autumn' }).click();
-  await expect(count(page)).toHaveText('21 products');
+  await expect(count(page)).toHaveText('41 products');
 });
 
 test('sheet button counts before applying', async ({ page }) => {
   const sheet = await openFilters(page);
   await expect(sheet.getByRole('button', { name: 'Show all products' })).toBeVisible();
   await sheet.getByLabel('Category').selectOption('Dresses');
-  await expect(sheet.getByRole('button', { name: 'Show 1 product', exact: true })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Show 3 products', exact: true })).toBeVisible();
   await sheet.getByLabel('Maximum price').fill('10 euros');
   await expect(sheet.getByLabel('Maximum price')).toHaveValue('10');
   const none = sheet.getByRole('button', { name: 'No products fit' });
@@ -78,21 +78,21 @@ test('closing the sheet drops unapplied changes', async ({ page }) => {
   const sheet = await openFilters(page);
   await sheet.getByRole('button', { name: 'Pink' }).click();
   await sheet.getByRole('button', { name: 'Close' }).click();
-  await expect(count(page)).toHaveText('21 products');
+  await expect(count(page)).toHaveText('41 products');
   await openFilters(page);
   await expect(sheet.getByRole('button', { name: 'Pink' })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('sixth item cannot be picked, picks survive a reload and go to the try-on', async ({ page }) => {
-  for (const name of ['Navy blazer', 'Striped knit', 'Blue jeans', 'Green coat', 'Blue shirt']) await pick(page, name).click();
+  for (const name of ['JACQUES Jacket', 'White basic Aaron t-shirt', 'Classic blue straight David jeans', 'GABIN dress', 'Sheer knit Rumy cardigan']) await pick(page, name).click();
   await expect(tab(page, 5)).toBeVisible();
-  const sixth = pick(page, 'White sneakers');
+  const sixth = pick(page, 'Brown natural dyes Daniel jacket');
   await expect(sixth).toHaveText(/^Max 5/);
   await sixth.click({ force: true });
   await expect(tab(page, 5)).toBeVisible();
-  await page.getByRole('article', { name: 'Navy blazer' }).getByRole('button', { name: /^Picked/ }).click();
+  await page.getByRole('article', { name: 'JACQUES Jacket' }).getByRole('button', { name: /^Picked/ }).click();
   await expect(tab(page, 4)).toBeVisible();
-  await expectSaved(page, 'picks', ['striped-knit', 'blue-jeans', 'green-coat', 'blue-shirt']);
+  await expectSaved(page, 'picks', ['tm-aaron-white', 'tm-david-jeans', 'rj-gabin-dress', 'tm-rumy-cardigan']);
   await page.reload();
   await expect(tab(page, 4)).toBeVisible();
   await tab(page, 4).click();
@@ -105,29 +105,29 @@ test('search with no match can be cleared', async ({ page }) => {
   await expect(page.getByText('No products found')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
   await expect(search).toHaveValue('');
-  await expect(count(page)).toHaveText('21 products');
+  await expect(count(page)).toHaveText('41 products');
 });
 
 test('Shopping for presets the For filter, and it can be removed', async ({ page }) => {
   await page.getByRole('button', { name: 'Styling for, account' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
   await expect(page.getByRole('button', { name: 'Remove filter: Men' })).toBeVisible();
-  await expect(page.getByRole('article', { name: 'Navy blazer' })).toBeHidden();
+  await expect(page.getByRole('article', { name: 'JACQUES Jacket' })).toBeHidden();
   await page.getByRole('button', { name: 'Remove filter: Men' }).click();
-  await expect(count(page)).toHaveText('21 products');
+  await expect(count(page)).toHaveText('41 products');
 });
 
 test('search and filters are still there after a visit to another page', async ({ page }) => {
   await page.getByRole('searchbox').fill('blue');
-  await expect(count(page)).toHaveText('3 products');
+  await expect(count(page)).toHaveText('6 products');
   await page.getByRole('link', { name: 'Feed' }).click();
   await page.getByRole('link', { name: 'Catalog' }).click();
   await expect(page.getByRole('searchbox')).toHaveValue('blue');
-  await expect(count(page)).toHaveText('3 products');
+  await expect(count(page)).toHaveText('6 products');
 });
 
 test('no accessibility problems and nothing is cut off at 320 px', async ({ page }) => {
-  await pick(page, 'Navy blazer').click();
+  await pick(page, 'JACQUES Jacket').click();
   const problems = async () => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`);
   expect(await problems()).toEqual([]);
   const sheet = await openFilters(page);

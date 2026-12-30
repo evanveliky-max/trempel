@@ -3,9 +3,9 @@ import { seed } from '../e2e/helpers';
 import { expectMatchesDesign } from './design';
 
 async function open(page: Page, stub: string) {
-  await seed(page, { picks: ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'] });
+  await seed(page, { picks: ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'] });
   await page.goto(`./?stub=${stub}#/try-on`);
-  await expect(page.getByRole('img', { name: 'Navy blazer' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'JACQUES Jacket' })).toBeVisible();
 }
 const generate = (page: Page) => page.getByRole('button', { name: 'Try it on' }).click();
 

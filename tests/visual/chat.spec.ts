@@ -15,7 +15,7 @@ test('empty chat', async ({ page }) => {
 test('stylist at work', async ({ page }) => {
   await page.goto('./?stub=slow#/chat');
   await ask(page);
-  const products = page.getByText('21 products');
+  const products = page.getByText('41 products');
   await expect(products).toBeVisible();
   await expectMatchesDesign(page, 'AppWorking', { mask: [products] });
 });

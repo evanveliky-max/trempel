@@ -1,4 +1,5 @@
 import type { Category, Product } from '../../domain/types';
+import { isPhoto } from '../../ui/flatLay';
 import { loadImage, newCanvas, toBlob } from '../../photo/image';
 
 export type ComposeFn = (photo: Blob, products: Product[]) => Promise<Blob>;
@@ -26,8 +27,10 @@ const BY_ID: Record<string, Place> = {
 /** What lies under what: a jacket covers a T-shirt. */
 const LAYERS: readonly Category[] = ['tops', 'bottoms', 'dresses', 'outerwear', 'shoes', 'accessories'];
 
-/** The product drawing without its clothes hanger. */
-async function loadProduct({ image }: Product): Promise<HTMLImageElement> {
+/** A photo as it is, or a drawing without its clothes hanger. */
+async function loadProduct(product: Product): Promise<HTMLImageElement> {
+  const { image } = product;
+  if (isPhoto(product)) return loadImage(await (await fetch(image.url)).blob());
   const svg = await (await fetch(image.url)).text();
   // Its colour and width are the same in every drawing. The build may change the quotes.
   const bare = svg.replace(/stroke=["']#430b1a["'] stroke-width=["']5["']/, '');
@@ -42,10 +45,20 @@ export const compose: ComposeFn = async (photo, products) => {
   const { canvas, ctx } = newCanvas(w, h);
   ctx.drawImage(person!, 0, 0, w, h);
 
+  // Photos of shops have a background. On the body they would hide the person, so they stand in a column at the side.
+  const photos = pictures.filter((_, i) => isPhoto(layers[i]!));
+  const gap = h * 0.015;
+  const side = Math.min((h - gap) / Math.max(photos.length, 4) - gap, w * 0.3);
+  photos.forEach((picture, i) => {
+    const width = side * Math.min(1, picture.naturalWidth / picture.naturalHeight);
+    ctx.drawImage(picture, w - gap - width, gap + i * (side + gap), width, (width * picture.naturalHeight) / picture.naturalWidth);
+  });
+
   const scale = Math.min(w / FRAME.w, h / FRAME.h);
   ctx.translate((w - FRAME.w * scale) / 2, (h - FRAME.h * scale) / 2);
   ctx.scale(scale, scale);
   layers.forEach((p, i) => {
+    if (isPhoto(p)) return;
     const [x, y, width] = BY_ID[p.id] ?? BY_CATEGORY[p.category];
     const height = width / p.image.ratio;
     ctx.drawImage(pictures[i]!, x - FRAME.x, y === 'floor' ? FLOOR - height : y, width, height);

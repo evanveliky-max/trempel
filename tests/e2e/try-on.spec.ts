@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { expectSaved, phonePhoto, savedPhotos, seed } from './helpers';
 
-const PICKS = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
+const PICKS = ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'];
 const OTHER = 'Use another photo once';
 const generate = (page: Page) => page.getByRole('button', { name: 'Try it on' });
 const style = async (page: Page, name: string) => {
@@ -15,7 +15,7 @@ const working = (page: Page) => page.getByRole('dialog', { name: 'Making your tr
 async function open(page: Page, stub = 'fast', change: object = {}) {
   await seed(page, { picks: PICKS, ...change });
   await page.goto(`./?stub=${stub}#/try-on`);
-  await expect(page.getByRole('img', { name: 'Navy blazer' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'JACQUES Jacket' })).toBeVisible();
 }
 async function choose(page: Page, button: string, file: { name: string; mimeType: string; buffer: Buffer }) {
   const chooser = page.waitForEvent('filechooser');
@@ -26,11 +26,10 @@ async function choose(page: Page, button: string, file: { name: string; mimeType
 test('generates and opens the result', async ({ page }) => {
   await open(page);
   await expect(page.getByText('Your try-on appears here')).toBeVisible();
-  await expect(page.getByTestId('total')).toHaveText('€78');
+  await expect(page.getByTestId('total')).toHaveText('€844.90');
   await generate(page).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
-  // The finished picture of the design, for the person of the design.
-  expect((await savedPhotos(page)).map((p) => p.type)).toEqual(['image/svg+xml', 'image/svg+xml', 'image/svg+xml']);
+  expect((await savedPhotos(page)).map((p) => p.type).toSorted()).toEqual(['image/png', 'image/svg+xml', 'image/svg+xml']);
   await page.goBack();
   await expect(generate(page)).toBeEnabled();
 });
@@ -66,7 +65,7 @@ test('error keeps photo and clothes', async ({ page }) => {
   await generate(page).click();
   await expect(page.getByRole('alert')).toHaveText('The try-on wasn’t created. Your photo and clothes are still here.');
   await expect(page.getByText('Your try-on appears here')).toBeVisible();
-  await expect(page.getByTestId('total')).toHaveText('€78');
+  await expect(page.getByTestId('total')).toHaveText('€844.90');
   await expect(page.getByRole('button', { name: 'Try again' })).toBeInViewport({ ratio: 1 });
 });
 
@@ -154,7 +153,7 @@ test('a photo for one time is deleted when it is not used', async ({ page }) => 
 
 test('removing all clothes offers Pick clothes', async ({ page }) => {
   await open(page);
-  for (const name of ['Navy blazer', 'White T-shirt', 'Wine trousers', 'Brown loafers']) await page.getByRole('button', { name: `Remove: ${name}` }).click();
+  for (const name of ['JACQUES Jacket', 'Fitted white Katha shirt', 'Wide-leg navy cold wool Pat trousers', 'BROOKLIN Loafers']) await page.getByRole('button', { name: `Remove: ${name}` }).click();
   await expect(page.getByTestId('total')).toHaveText('€0');
   await expect(page.getByRole('heading', { name: 'No clothes yet' })).toBeFocused();
   await expect(generate(page)).toBeHidden();
@@ -163,7 +162,7 @@ test('removing all clothes offers Pick clothes', async ({ page }) => {
   await expectSaved(page, 'picks', []);
 });
 
-test('items are drawn over an uploaded photo', async ({ page }) => {
+test('photos of the items stand beside the person on an uploaded photo', async ({ page }) => {
   await open(page);
   await choose(page, OTHER, await phonePhoto(page, 900, 600));
   await generate(page).click();
@@ -171,18 +170,19 @@ test('items are drawn over an uploaded photo', async ({ page }) => {
   const pictures = (await savedPhotos(page)).filter((p) => p.type === 'image/jpeg');
   expect(pictures).toHaveLength(2);
   expect(pictures.map((p) => [p.width, p.height])).toEqual([[600, 900], [600, 900]]);
-  expect(pictures[0]!.chest).not.toEqual(pictures[1]!.chest);
+  expect(pictures[0]!.chest).toEqual(pictures[1]!.chest);
+  expect(pictures[0]!.all).not.toEqual(pictures[1]!.all);
 });
 
 test('Undo brings the picks back on this page', async ({ page }) => {
   await open(page);
   await page.goto('./?stub=fast#/');
   await page.getByRole('button', { name: 'Try-on 4 clothes picked' }).click();
-  await expect(page.getByRole('img', { name: 'Green coat' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Brown natural dyes Daniel jacket' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByRole('img', { name: 'Navy blazer' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Green coat' })).toBeHidden();
-  await expect(page.getByTestId('total')).toHaveText('€78');
+  await expect(page.getByRole('img', { name: 'JACQUES Jacket' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Brown natural dyes Daniel jacket' })).toBeHidden();
+  await expect(page.getByTestId('total')).toHaveText('€844.90');
 });
 
 test('no accessibility problems in any state, nothing is cut off at 320 px', async ({ page }) => {

@@ -33,6 +33,8 @@ export async function expectMatchesDesign(
   // A click may have scrolled the page while the window was smaller.
   await page.getByRole('main').evaluateAll((all) => all.forEach((main) => (main.parentElement!.parentElement!.scrollTop = 0)));
   await page.waitForLoadState('networkidle');
+  // Photos of the shops come from their sites. Those further down load only when they are near.
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete || i.loading === 'lazy'));
   const buffer = await page.screenshot({ animations: 'disabled' });
   if (process.env.UPDATE_REFERENCE) return writeFileSync(join(dir, `${reference}.png`), buffer);
   const got = PNG.sync.read(buffer);

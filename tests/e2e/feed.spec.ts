@@ -2,20 +2,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { expectSaved } from './helpers';
 
-const COAT = 'Green coat, striped knit, jeans, €71';
-const DRESS = 'Red wrap dress, tall boots, €46';
+const COAT = 'Brown jacket, white T-shirt, jeans, €444.80';
+const DRESS = 'Blue dress, beige ballerinas, €465';
 const slide = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const next = (page: Page) => page.getByRole('region', { name: 'Outfits, swipe up for the next one' }).evaluate((el) => el.scrollBy({ top: el.clientHeight, behavior: 'instant' }));
 
 test.beforeEach(({ page }) => page.goto('./?stub=fast'));
 
 test('a tap on an item opens the list with that item highlighted', async ({ page }) => {
-  const tag = slide(page, COAT).getByRole('button', { name: 'Striped knit, €12. Show items' });
+  const tag = slide(page, COAT).getByRole('button', { name: 'White basic Aaron t-shirt, €39.90. Show items' });
   await tag.click();
   const sheet = page.getByRole('dialog', { name: 'In this outfit' });
-  await expect(sheet).toContainText('€71');
+  await expect(sheet).toContainText('€444.80');
   await expect(sheet.getByRole('listitem')).toHaveCount(4);
-  await expect(sheet.locator('[aria-current=true]')).toHaveText(/Striped knit/);
+  await expect(sheet.locator('[aria-current=true]')).toHaveText(/White basic Aaron t-shirt/);
 
   // The sheet keeps the focus and gives it back.
   for (let i = 0; i < 8; i++) {
@@ -39,7 +39,7 @@ test('the items rise from the bottom without a jump, and no button is framed', a
     };
     look();
   });
-  await slide(page, COAT).getByRole('button', { name: 'Black boots, €16. Show items' }).click();
+  await slide(page, COAT).getByRole('button', { name: 'Moonstar Gym Classic Hi White, €185. Show items' }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeFocused();
   await sheet.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
@@ -67,7 +67,7 @@ test('dislike moves on, clears a like, and the outfit comes last next time', asy
   await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
   await expect(like).toHaveAttribute('aria-pressed', 'false');
   await expect(dislike).toHaveAttribute('aria-pressed', 'true');
-  await expectSaved(page, 'reactions', { 'feed-coat': 'dislike' });
+  await expectSaved(page, 'reactions', { 'look-jacket': 'dislike' });
   await page.reload();
   await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
   await expect(page.getByRole('region', { name: /€/ }).last()).toHaveAccessibleName(COAT);
@@ -78,7 +78,7 @@ test('feed follows the chosen person', async ({ page }) => {
   await page.getByRole('button', { name: 'Styling for, account' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
   await expect(page.getByRole('region', { name: /€/ })).toHaveCount(2);
-  await expect(slide(page, 'Blue shirt, dark trousers, loafers, €49')).toBeAttached();
+  await expect(slide(page, 'Green shirt, grey trousers, sneakers, €379.80')).toBeAttached();
 });
 
 test('try-on takes the outfit on the screen, and Back returns to it', async ({ page }) => {
@@ -86,8 +86,8 @@ test('try-on takes the outfit on the screen, and Back returns to it', async ({ p
   await next(page);
   await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
   await expect(page).toHaveURL(/#\/try-on$/);
-  await expectSaved(page, 'picks', ['red-wrap-dress', 'black-boots']);
-  await expect(page.getByRole('img', { name: 'Red wrap dress' })).toBeVisible();
+  await expectSaved(page, 'picks', ['rj-gabin-dress', 'rj-nicoise-ballerinas']);
+  await expect(page.getByRole('img', { name: 'GABIN dress' })).toBeVisible();
   await expect(page.getByText('Your picks were replaced')).toBeHidden();
   await page.goBack();
   await expect(slide(page, DRESS)).toBeInViewport({ ratio: 0.9 });
@@ -100,17 +100,14 @@ test('replaced picks can be brought back', async ({ page }) => {
   await page.getByRole('button', { name: 'Try-on 2 clothes picked' }).click();
   await expect(page.getByText('Your picks were replaced')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expectSaved(page, 'picks', ['green-coat', 'striped-knit', 'blue-jeans', 'black-boots']);
+  await expectSaved(page, 'picks', ['tm-daniel-jacket', 'tm-aaron-white', 'tm-david-jeans', 'rh-gym-hi-white']);
 });
 
-test('shop button explains there is no link, above the open sheet', async ({ page }) => {
+test('the shop button leads to the product in its shop', async ({ page }) => {
   await slide(page, COAT).getByRole('button', { name: '4 items' }).click();
-  await page.getByRole('button', { name: 'View in shop: Blue jeans' }).click();
-  const toast = page.getByText('No shop link yet');
-  await expect(toast).toBeVisible();
-  const box = (await toast.boundingBox())!;
-  const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.textContent, [box.x + 5, box.y + box.height / 2]);
-  expect(top).toBe('No shop link yet');
+  const link = page.getByRole('link', { name: 'View in shop: Classic blue straight David jeans' });
+  await expect(link).toHaveAttribute('href', 'https://thinkingmu.com/en/products/tusa-denim-david-pants');
+  await expect(link).toHaveAttribute('target', '_blank');
 });
 
 test('asking from the feed opens the chat', async ({ page }) => {
@@ -150,7 +147,7 @@ test('nothing is cut off at 320 px, also with long texts', async ({ page }) => {
 
 test('on a low screen the sheet scrolls to the item, its cross stays', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await slide(page, COAT).getByRole('button', { name: 'Black boots, €16. Show items' }).click();
+  await slide(page, COAT).getByRole('button', { name: 'Moonstar Gym Classic Hi White, €185. Show items' }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('listitem').last()).toBeInViewport({ ratio: 0.9 });
   await expect(sheet.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });

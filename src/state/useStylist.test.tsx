@@ -22,7 +22,7 @@ function start(change: Partial<TrempelApi> = {}) {
 }
 async function interview(stylist: ReturnType<typeof start>) {
   act(() => stylist.ask('Job interview'));
-  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'chat-interview']));
+  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'ask-interview']));
 }
 
 test('asks with the style of the chosen person', async () => {
@@ -49,8 +49,8 @@ test('keeps every step while it works', async () => {
   await waitFor(() => {
     const work = thread()!.messages[1]!;
     expect(work.kind === 'work' && work.steps.slice(0, 3)).toEqual([
-      { step: 1, status: 'done', detail: 'Relaxed tailoring in navy, wine and white', swatches: ['#24327a', '#7a1430', '#fbf6ee'] },
-      { step: 2, status: 'active', detail: '21 products', swatches: [] },
+      { step: 1, status: 'done', detail: 'Relaxed tailoring in grey, white and navy', swatches: ['#3a3b3d', '#ffffff', '#2b2d42'] },
+      { step: 2, status: 'active', detail: '41 products', swatches: [] },
       { step: 3, status: 'waiting', detail: null, swatches: [] },
     ]);
   });
@@ -60,13 +60,13 @@ test('an answer has several outfits: they go round, and a changed one stays chan
   await interview(start());
   const { id } = thread()!.messages.at(-1)!;
   const go = (step: 1 | -1) => useApp.getState().setThread(withNextOutfit(thread()!, id, step));
-  const [jeans] = (await stub.getByIds({ locale: 'en', productIds: ['blue-jeans'], outfitIds: [] })).products;
-  useApp.getState().setThread(withProduct(thread()!, id, 'wine-trousers', jeans!));
+  const [jeans] = (await stub.getByIds({ locale: 'en', productIds: ['tm-hedda-jeans'], outfitIds: [] })).products;
+  useApp.getState().setThread(withProduct(thread()!, id, 'tm-pat-trousers', jeans!));
   const seen = [1, 1, 1].map(() => (go(1), currentOutfit(thread())!.id));
-  expect(seen).toEqual(['chat-interview-2', 'chat-interview-3', 'chat-interview']);
-  expect(ids()).toEqual(['navy-blazer', 'white-t-shirt', 'blue-jeans', 'brown-loafers']);
+  expect(seen).toEqual(['ask-interview-2', 'ask-interview-3', 'ask-interview']);
+  expect(ids()).toEqual(['rj-jacques-jacket', 'tm-katha-shirt', 'tm-hedda-jeans', 'rj-brooklin-loafers']);
   go(-1);
-  expect(currentOutfit(thread())!.id).toBe('chat-interview-3');
+  expect(currentOutfit(thread())!.id).toBe('ask-interview-3');
 });
 
 test('empty text is not sent', () => {
@@ -81,10 +81,10 @@ test('a change is asked together with the outfit it is about, the old outfit sta
   await interview(stylist);
   act(() => stylist.ask('no heels'));
   await waitFor(() => expect(thread()!.messages.filter((m) => m.kind === 'outfit')).toHaveLength(2));
-  expect(kinds()?.slice(0, 3)).toEqual(['Job interview', 'chat-interview', 'no heels']);
+  expect(kinds()?.slice(0, 3)).toEqual(['Job interview', 'ask-interview', 'no heels']);
   expect(askStylist.mock.lastCall![0]).toMatchObject({
     text: 'no heels',
-    previousProductIds: ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'],
+    previousProductIds: ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'],
   });
 });
 
@@ -102,7 +102,7 @@ test('a detail added during the work starts it again with both texts', async () 
   act(() => stylist.ask('Job interview'));
   act(() => stylist.ask('no heels'));
   expect(signals[0]!.aborted).toBe(true);
-  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'no heels', 'chat-interview']));
+  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'no heels', 'ask-interview']));
   expect(texts).toEqual(['Job interview', 'Job interview\nno heels']);
 });
 
@@ -118,7 +118,7 @@ test('a failure offers another try', async () => {
   act(() => stylist.ask('Job interview'));
   await waitFor(() => expect(kinds()).toEqual(['Job interview', 'work failed']));
   act(() => stylist.retry());
-  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'chat-interview']));
+  await waitFor(() => expect(kinds()).toEqual(['Job interview', 'ask-interview']));
   expect(askStylist.mock.lastCall![0].text).toBe('Job interview');
 });
 
@@ -149,8 +149,8 @@ test('a conversation can start from clothes; the one about the same clothes goes
   await interview(stylist);
   const products = currentOutfit(thread())!.products;
   startThreadFromProducts([...products].reverse());
-  expect(kinds()).toEqual(['Job interview', 'chat-interview']);
+  expect(kinds()).toEqual(['Job interview', 'ask-interview']);
   startThreadFromProducts(products.slice(0, 2));
   expect(thread()!.messages).toHaveLength(1);
-  expect(currentOutfit(thread())).toMatchObject({ title: 'Navy blazer, White T-shirt', products: products.slice(0, 2) });
+  expect(currentOutfit(thread())).toMatchObject({ title: 'JACQUES Jacket, Fitted white Katha shirt', products: products.slice(0, 2) });
 });

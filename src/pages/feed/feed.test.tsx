@@ -26,7 +26,7 @@ test('asks for the collections of the chosen person, disliked outfits known', as
   useApp.setState({ reactions: { a: 'dislike', b: 'like' } });
   const getFeed = vi.fn(stub.getFeed);
   open(getFeed);
-  await screen.findByRole('region', { name: /€71/ });
+  await screen.findByRole('region', { name: /€444.80/ });
   expect(getFeed).toHaveBeenLastCalledWith({ locale: 'en', audience: null, dislikedIds: ['a'] }, expect.any(AbortSignal));
   const you = useApp.getState().people[0]!;
   act(() => useApp.getState().updatePerson('you', { style: { ...you.style, shoppingFor: 'women' } }));
@@ -41,7 +41,7 @@ test('a late answer for the previous person is ignored', async () => {
   const you = useApp.getState().people[0]!;
   act(() => useApp.getState().updatePerson('you', { style: { ...you.style, shoppingFor: 'women' } }));
   await waitFor(() => expect(answers).toHaveLength(2));
-  await act(async () => answers[1]!(all.filter((o) => o.id === 'feed-dress')));
+  await act(async () => answers[1]!(all.filter((o) => o.id === 'look-dress')));
   await act(async () => answers[0]!(all));
   expect(screen.getAllByRole('region', { name: /€/ })).toHaveLength(1);
 });
@@ -50,7 +50,7 @@ test('Try again loads the feed after a failure', async () => {
   const getFeed = vi.fn(stub.getFeed).mockRejectedValueOnce(new Error('offline'));
   open(getFeed);
   await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-  expect(await screen.findByRole('region', { name: /€71/ })).toBeInTheDocument();
+  expect(await screen.findByRole('region', { name: /€444.80/ })).toBeInTheDocument();
 });
 
 test('no outfits: says so and offers no try-on', async () => {

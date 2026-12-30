@@ -6,16 +6,16 @@ async function filter(page: Page) {
   await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByLabel('Category').selectOption('Outerwear');
   await page.getByRole('button', { name: 'Autumn' }).click();
-  await expect(page.getByRole('button', { name: 'Show 2 products' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show 8 products' })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./?stub=fast#/catalog');
-  await expect(count(page)).toHaveText('21 products');
+  await expect(count(page)).toHaveText('41 products');
 });
 
 test('catalog', async ({ page }) => {
-  for (const name of ['Navy blazer', 'Blue jeans']) await page.getByRole('article', { name }).getByRole('button', { name: /^Pick/ }).click();
+  for (const name of ['JACQUES Jacket', 'Classic blue wide leg Hedda jeans']) await page.getByRole('article', { name }).getByRole('button', { name: /^Pick/ }).click();
   await expectMatchesDesign(page, 'AppCatalog');
 });
 
@@ -27,7 +27,7 @@ test('filters', async ({ page }) => {
 
 test('filters applied', async ({ page }) => {
   await filter(page);
-  await page.getByRole('button', { name: 'Show 2 products' }).click();
-  await expect(count(page)).toHaveText('2 products');
+  await page.getByRole('button', { name: 'Show 8 products' }).click();
+  await expect(count(page)).toHaveText('8 products');
   await expectMatchesDesign(page, 'AppFiltersOn');
 });

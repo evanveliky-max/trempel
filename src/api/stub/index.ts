@@ -10,7 +10,8 @@ import { ApiError } from '../errors';
 import { compose as composeInBrowser, type ComposeFn } from './compose';
 import en from './content/en.json';
 import { answerOf, buildOutfits, CHAT, type OutfitText } from './outfits';
-import { buildProducts } from './products';
+import { buildDrawnProducts } from './products';
+import { shopProducts } from './shopProducts';
 
 export interface StubOptions {
   /** How long an answer takes. */
@@ -32,8 +33,9 @@ const CONTENT: Record<string, Content> = { en };
 
 function catalogOf(locale: string) {
   const content = CONTENT[locale] ?? CONTENT.en!;
-  const products = buildProducts(content.products);
-  return { products, texts: content.outfits, ...buildOutfits(products, content.outfits) };
+  const known = [...shopProducts, ...buildDrawnProducts(content.products)];
+  // known: also the drawings, which are only for what people saved earlier.
+  return { products: shopProducts, known, texts: content.outfits, ...buildOutfits(known, content.outfits) };
 }
 
 /** Finished pictures exist only for the demo person in these clothes. */
@@ -88,10 +90,10 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
 
     async getByIds({ locale, productIds, outfitIds }, signal) {
       await answer(signal);
-      const { products, feed, chat } = catalogOf(locale);
-      const outfits = [...feed, ...chat];
+      const { known, feed, drawn, chat } = catalogOf(locale);
+      const outfits = [...feed, ...drawn, ...chat];
       return {
-        products: productIds.flatMap((id) => products.find((p) => p.id === id) ?? []),
+        products: productIds.flatMap((id) => known.find((p) => p.id === id) ?? []),
         outfits: outfitIds.flatMap((id) => outfits.find((o) => o.id === id) ?? []),
       };
     },
@@ -116,10 +118,10 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
 
     async getAlternatives({ locale, productId, keepIds }, signal) {
       await answer(signal);
-      const { products } = catalogOf(locale);
-      const product = products.find((p) => p.id === productId);
+      const { products, known } = catalogOf(locale);
+      const product = known.find((p) => p.id === productId);
       if (!product) throw new ApiError('failed', `No product ${productId}`);
-      const others = products.filter((p) => p.category === product.category && p !== product && !keepIds.includes(p.id));
+      const others = products.filter((p) => p.category === product.category && p !== product && !keepIds.includes(p.id) && p.audiences.some((a) => product.audiences.includes(a)));
       return [product, ...others].slice(0, MAX_ALTERNATIVES);
     },
 
@@ -129,10 +131,10 @@ export function createStubApi({ delayMs, stepMs = delayMs, tryOnMs = delayMs, fa
       const ready = READY.find(([ids]) => sameIds(ids, productIds));
       if (ready && photo.type === 'image/svg+xml' && (await photo.text()) === youFigure)
         return { image: new Blob([ready[1]], { type: 'image/svg+xml' }) };
-      const { products } = catalogOf('en');
+      const { known } = catalogOf('en');
       const image = await compose(
         photo,
-        productIds.flatMap((id) => products.find((p) => p.id === id) ?? []),
+        productIds.flatMap((id) => known.find((p) => p.id === id) ?? []),
       );
       signal?.throwIfAborted();
       return { image };

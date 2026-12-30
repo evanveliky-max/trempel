@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { seed } from './helpers';
 
-const PICKS = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
+const PICKS = ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'];
 const picture = (page: Page) => page.getByRole('main').getByRole('img');
 const total = (page: Page) => page.getByTestId('total');
 
@@ -41,14 +41,14 @@ test('other trousers: new picture and total, a reload keeps them', async ({ page
   await open(page);
   await page.getByRole('button', { name: 'Before' }).click();
   const before = await picture(page).getAttribute('src');
-  await page.getByRole('button', { name: /^Blue jeans/ }).click();
-  await expect(total(page)).toHaveText('€75');
+  await page.getByRole('button', { name: /^Classic blue wide leg Hedda jeans/ }).click();
+  await expect(total(page)).toHaveText('€814.90');
   // The new picture is what the person wants to see.
   await expect(page.getByRole('button', { name: 'After' })).toHaveAttribute('aria-pressed', 'true');
   await expect(picture(page)).not.toHaveAttribute('src', before!);
   await page.reload();
-  await expect(total(page)).toHaveText('€75');
-  await expect(page.getByRole('button', { name: /^Blue jeans/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(total(page)).toHaveText('€814.90');
+  await expect(page.getByRole('button', { name: /^Classic blue wide leg Hedda jeans/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(picture(page)).toHaveJSProperty('complete', true);
 });
 
@@ -59,21 +59,21 @@ test('from the chat to the result, the catalog and back into the conversation', 
   await page.getByRole('button', { name: 'Try on' }).click();
   await page.getByRole('button', { name: 'Try it on' }).click();
   await expect(page).toHaveURL(/#\/try-on\/result$/);
-  await page.getByRole('button', { name: /^Blue jeans/ }).click();
-  await expect(total(page)).toHaveText('€75');
+  await page.getByRole('button', { name: /^Classic blue wide leg Hedda jeans/ }).click();
+  await expect(total(page)).toHaveText('€814.90');
   await page.getByRole('button', { name: 'View items' }).click();
   await expect(page).toHaveURL(/#\/catalog\/outfit$/);
-  await expect(page.getByRole('article', { name: 'Blue jeans' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Classic blue wide leg Hedda jeans' })).toBeVisible();
   await page.goBack();
   await page.getByRole('button', { name: 'Change in chat' }).click();
   await expect(page).toHaveURL(/#\/chat\/current$/);
-  await expect(page.getByText('Job interview, smart but not stiff, up to €80')).toBeVisible();
-  await expect(page.getByText('Blue jeans', { exact: true })).toBeVisible();
+  await expect(page.getByText('Job interview, smart but not stiff, up to €850')).toBeVisible();
+  await expect(page.getByText('Classic blue wide leg Hedda jeans', { exact: true })).toBeVisible();
 });
 
 test('no accessibility problems, nothing is cut off at 320 px', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('button', { name: /^Blue jeans/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Classic blue wide leg Hedda jeans/ })).toBeVisible();
   const problems = async () => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`);
   expect(await problems()).toEqual([]);
   await page.getByRole('button', { name: 'View items' }).click();
@@ -81,6 +81,6 @@ test('no accessibility problems, nothing is cut off at 320 px', async ({ page })
   expect(await problems()).toEqual([]);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./?stub=fast&lang=en-XA#/try-on/result');
-  await expect(page.getByRole('button', { name: /^Blue jeans/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Classic blue wide leg Hedda jeans/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

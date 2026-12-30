@@ -20,7 +20,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 - Real app: https://evanveliky-max.github.io/trempel/
 - Draft: https://evanveliky-max.github.io/trempel/draft/
 
-**Not in version 1:** a real AI, real shops and payment, accounts, App Store, work without a connection.
+**Not in version 1:** a real AI, payment, accounts, App Store, work without a connection.
 
 ## Stack
 
@@ -45,7 +45,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
 | `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
-| `src/assets/` | Drawings of 21 products and of the demo people. |
+| `src/assets/` | Drawings of the first 21 products and of the demo people. |
 | `tests/e2e/`, `tests/visual/`, `tests/fixtures/cards/` | Journeys, pictures of screens, cards saved earlier. Unit tests lie next to the code, `*.test.ts(x)`. |
 | `design/` | `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons, animations and the card still hold). |
 | `.github/workflows/` | `ci.yml` (tests of a branch), `draft.yml`, `deploy.yml`, both through `pages.yml` (builds both sites). |
@@ -132,7 +132,10 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 There is none yet. `src/api/contract.ts` says what the app needs. Every answer is checked against a schema.
 
 - Connect a real one: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
-- Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget and has no shop addresses. Finished try-on pictures exist only for the drawn You in four outfits, otherwise the drawings are laid over the photo.
+- The catalog of the stub is 41 real products of Thinking MU, Rouje and Redcast Heritage (`src/api/stub/shopProducts.ts`): name, price, photo and address unchanged from the JSON-LD of the product pages, read on 30 Dec 2026. Category, colour, audience and season are ours. Prices and stock do not update by themselves, and a photo is gone when the shop removes it.
+- The photos load straight from the sites of the shops, so those sites see the visit. No other site is asked (`app.spec.ts`).
+- The 21 drawings (`products.ts`, `DRAWN` in `outfits.ts`) are not offered any more. They stay for likes, picks and cards that people saved: do not remove them.
+- Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget. Finished try-on pictures exist only for the drawn You in four outfits, in drawn clothes. Drawings are otherwise laid over the photo, photos of shops stand in a column beside the person.
 
 ### Saved data
 
@@ -207,7 +210,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (183 unit tests)
 | Card | `codec.test.ts`, `layout.test.ts` | text of the code there and back, too many likes, damaged and foreign codes, places |
 | State | `useStylist.test.tsx`, `useTryOn.test.tsx` | steps, details added during the work, failure, cancelling |
 | Screens | `*.test.tsx` in `src/pages`, `src/app`, `src/ui` | forms, menus, sheets, late answers; only `createTryOn` gets the photo |
-| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; nothing is loaded from other sites |
+| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; only photos of the shops are loaded from other sites |
 | Safety | `safety`, `card`, `old-cards`, `draft` in `tests/e2e` | nothing is lost in two tabs or without room, squeezed and old cards are read, the draft never touches the real app |
 | File size | `file-size.test.ts` | working rule 8: code in `src` stays under 300 lines (tests and the list `DATA` are left out) |
 | Every page | `every-page.spec.ts` | long texts at 320 and 390 px, 44 px controls, the page does not scroll, axe, 1280 px |
@@ -221,6 +224,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (183 unit tests)
 
 **Traps**
 
+- `test:visual` shows photos from the sites of the shops: it needs the network, and a changed photo there makes it fail.
 - `test:e2e` and `test:visual` build the app and serve it on port 4173. Run one after the other, and do not build meanwhile.
 - `@playwright/test` is pinned to `1.63.0`, the version whose Chromium is installed in the sandbox. Do not run `playwright install` there.
 - `typescript` stays at `~6.0`: typescript-eslint does not accept 6.1 or newer yet.
@@ -261,6 +265,7 @@ From the plan of version 1 and the traps in this file.
 - Liked outfits have a tab in the account.
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.
+- Real products from shops instead of drawings, data from the JSON-LD, photos as the shops give them: not cut out, not copied (30 Dec 2026).
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself. The empty cards stay in reserve.

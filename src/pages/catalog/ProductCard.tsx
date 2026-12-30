@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { MAX_PICKS } from '../../domain/picks';
 import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
+import { isPhoto } from '../../ui/flatLay';
 import { ShopLink } from '../../ui/ShopLink';
 
 interface Props {
@@ -18,11 +19,16 @@ export function ProductCard({ product, picked, full, onToggle }: Props) {
   return (
     <article aria-label={product.name} className="flex min-w-0 flex-col gap-2.5">
       <div className="relative aspect-[175/224] rounded-[18px] bg-photo">
-        <img src={product.image.url} alt="" className="absolute inset-0 box-border size-full object-contain p-3" />
+        <img
+          src={product.image.url}
+          alt=""
+          loading="lazy"
+          className={`absolute inset-0 box-border size-full ${isPhoto(product) ? 'rounded-[18px] object-cover' : 'object-contain p-3'}`}
+        />
       </div>
       <div className="flex-1">
         <div className="text-[15px]/5 text-muted">{product.shopName}</div>
-        <h2 className="text-[17px]/[22px] font-medium">{product.name}</h2>
+        <h2 className="truncate text-[17px]/[22px] font-medium">{product.name}</h2>
         <div className="text-[17px]/6 font-semibold">{formatPrice(product.priceCents, i18n.language)}</div>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_44px] gap-2">

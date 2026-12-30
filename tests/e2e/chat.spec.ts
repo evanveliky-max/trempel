@@ -4,12 +4,12 @@ import { expectSaved } from './helpers';
 
 const field = (page: Page) => page.getByRole('textbox', { name: 'Describe an outfit or occasion' });
 const send = (page: Page) => page.getByRole('button', { name: 'Put an outfit together' });
-const example = (page: Page) => page.getByRole('button', { name: 'Job interview, smart but not stiff, up to €80' });
-const card = (page: Page, name = 'Navy blazer, relaxed underneath') => page.getByRole('region', { name });
+const example = (page: Page) => page.getByRole('button', { name: 'Job interview, smart but not stiff, up to €850' });
+const card = (page: Page, name = 'Grey jacket, white shirt, navy trousers') => page.getByRole('region', { name });
 async function interview(page: Page) {
   await example(page).click();
   await send(page).click();
-  await expect(card(page)).toContainText('€78');
+  await expect(card(page)).toContainText('€844.90');
 }
 
 test.beforeEach(({ page }) => page.goto('./?stub=fast#/chat'));
@@ -17,18 +17,18 @@ test.beforeEach(({ page }) => page.goto('./?stub=fast#/chat'));
 test('request → one row of work → three outfits, and the arrows go round them', async ({ page }) => {
   await page.goto('./?stub=slow#/chat');
   await example(page).click();
-  await expect(field(page)).toHaveValue('Job interview, smart but not stiff, up to €80');
+  await expect(field(page)).toHaveValue('Job interview, smart but not stiff, up to €850');
   await expect(example(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/#\/chat$/);
   await send(page).click();
   await expect(page).toHaveURL(/#\/chat\/current$/);
   await expect(page.getByText('Searching the catalog')).toBeVisible();
   await expect(page.getByText('Choosing a style')).toBeHidden();
-  await expect(card(page)).toContainText('€78', { timeout: 15_000 });
+  await expect(card(page)).toContainText('€844.90', { timeout: 15_000 });
   await expect(page.getByText('Putting the outfit together')).toBeHidden();
   const next = page.getByRole('button', { name: 'Next outfit' });
   const before = await next.boundingBox();
-  for (const [n, title, total] of [[2, 'Navy blazer, striped knit, dark trousers', '€76'], [3, 'Blue shirt, grey trousers, loafers', '€59'], [1, 'Navy blazer, relaxed underneath', '€78']] as const) {
+  for (const [n, title, total] of [[2, 'Navy jacket, white T-shirt, black trousers', '€454.80'], [3, 'Striped dress, black loafers', '€354.90'], [1, 'Grey jacket, white shirt, navy trousers', '€844.90']] as const) {
     await next.click();
     await expect(card(page, title)).toContainText(total);
     await expect(page.getByText(`${n} of 3`)).toBeVisible();
@@ -41,8 +41,8 @@ test('request → one row of work → three outfits, and the arrows go round the
 test('the outfit is a list of its clothes with prices and shops', async ({ page }) => {
   await interview(page);
   const items = card(page).getByRole('listitem');
-  await expect(items).toHaveText(['Navy blazer[Shop]€29', 'White T-shirt[Shop]€6', 'Wine trousers[Shop]€22', 'Brown loafers[Shop]€21']);
-  await expect(items.first().getByRole('button', { name: 'View in shop: Navy blazer' })).toBeVisible();
+  await expect(items).toHaveText(['JACQUES JacketRouje€315', 'Fitted white Katha shirtThinking MU€99.90', 'Wide-leg navy cold wool Pat trousersThinking MU€160', 'BROOKLIN LoafersRouje€270']);
+  await expect(items.first().getByRole('link', { name: 'View in shop: JACQUES Jacket' })).toBeVisible();
 });
 
 test('refining adds a new round and keeps the old one', async ({ page }) => {
@@ -108,19 +108,19 @@ test('asking from the feed starts a new conversation', async ({ page }) => {
   await expect(page.getByRole('region', { name: /^Outfits/ })).toBeVisible();
   await page.getByRole('textbox').fill('Warm outfit');
   await page.getByRole('textbox').press('Enter');
-  await expect(card(page, 'Green coat, striped knit, jeans')).toBeVisible();
+  await expect(card(page, 'Green jacket, beige pullover, jeans')).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 
 test('Try on takes the outfit as it is now', async ({ page }) => {
   await interview(page);
   await page.getByRole('button', { name: 'Next outfit' }).click();
-  await expect(card(page, 'Navy blazer, striped knit, dark trousers')).toBeVisible();
+  await expect(card(page, 'Navy jacket, white T-shirt, black trousers')).toBeVisible();
   await page.getByRole('button', { name: 'Try on' }).click();
   await expect(page).toHaveURL(/#\/try-on$/);
-  await expectSaved(page, 'picks', ['navy-blazer', 'striped-knit', 'dark-trousers', 'brown-loafers']);
+  await expectSaved(page, 'picks', ['tm-gus-jacket', 'tm-aaron-white', 'tm-damien-pants', 'rh-gym-black']);
   await page.goBack();
-  await expect(card(page, 'Navy blazer, striped knit, dark trousers')).toBeVisible();
+  await expect(card(page, 'Navy jacket, white T-shirt, black trousers')).toBeVisible();
 });
 
 test('no accessibility problems in any state, nothing is cut off at 320 px', async ({ page }) => {
@@ -146,6 +146,6 @@ test('no accessibility problems in any state, nothing is cut off at 320 px', asy
 test('on a low screen the outfit opens at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await interview(page);
-  await expect(page.getByText('Navy blazer', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('JACQUES Jacket', { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'Next outfit' })).toBeInViewport({ ratio: 1 });
 });

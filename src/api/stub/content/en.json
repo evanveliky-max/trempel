@@ -23,31 +23,89 @@
     "leather-belt": "Leather belt"
   },
   "outfits": {
-    "feed-coat": { "title": "Green coat, striped knit, jeans" },
-    "feed-dress": { "title": "Red wrap dress, tall boots" },
-    "feed-stripes": { "title": "Blue striped knit, sand trousers" },
-    "feed-denim": { "title": "Denim jacket, pink roll neck, skirt" },
-    "feed-shirt": { "title": "Blue shirt, dark trousers, loafers" },
-    "chat-interview": {
-      "title": "Navy blazer, relaxed underneath",
-      "note": "The blazer keeps it smart. The plain T-shirt keeps it from feeling stiff.",
-      "steps": ["Relaxed tailoring in navy, wine and white", "21 products", "Colors, cut and the occasion", "Jacket, top, trousers and shoes"]
+    "feed-coat": {
+      "title": "Green coat, striped knit, jeans"
     },
-    "chat-interview-2": { "title": "Navy blazer, striped knit, dark trousers", "note": "The knit is softer than a shirt, the dark trousers keep it formal." },
-    "chat-interview-3": { "title": "Blue shirt, grey trousers, loafers", "note": "Neat without a jacket." },
-    "chat-weekend": {
-      "title": "Green coat, striped knit, jeans",
-      "note": "The coat and the knit keep you warm. The boots are ready for a long walk.",
-      "steps": ["Warm layers in green, navy and white", "21 products", "Colors, warmth and the trip", "Coat, knit, jeans and boots"]
+    "feed-dress": {
+      "title": "Red wrap dress, tall boots"
     },
-    "chat-weekend-2": { "title": "Denim jacket, pink roll neck, boots", "note": "The roll neck keeps you warm, the jacket is easy to take off." },
-    "chat-weekend-3": { "title": "Green coat, blue knit, sneakers", "note": "The same warm coat with shoes for a lot of walking." },
-    "chat-jeans": {
-      "title": "Denim jacket, white T-shirt, sneakers",
-      "note": "Light blue and white stand out against black jeans.",
-      "steps": ["Easy denim in blue and white", "21 products", "Colors and your black jeans", "Jacket, top and shoes"]
+    "feed-stripes": {
+      "title": "Blue striped knit, sand trousers"
     },
-    "chat-jeans-2": { "title": "Navy blazer, striped knit, loafers", "note": "Navy and stripes make black jeans a little smarter." },
-    "chat-jeans-3": { "title": "Green coat, white T-shirt, boots", "note": "The green coat is the only color, black boots go on from the jeans." }
+    "feed-denim": {
+      "title": "Denim jacket, pink roll neck, skirt"
+    },
+    "feed-shirt": {
+      "title": "Blue shirt, dark trousers, loafers"
+    },
+    "look-jacket": {
+      "title": "Brown jacket, white T-shirt, jeans"
+    },
+    "look-dress": {
+      "title": "Blue dress, beige ballerinas"
+    },
+    "look-boots": {
+      "title": "Graphite dress, tall boots, red bag"
+    },
+    "look-denim": {
+      "title": "Denim jacket, white shirt, long skirt"
+    },
+    "look-shirt": {
+      "title": "Green shirt, grey trousers, sneakers"
+    },
+    "ask-interview": {
+      "title": "Grey jacket, white shirt, navy trousers",
+      "note": "The jacket keeps it smart. The wide trousers keep it from feeling stiff.",
+      "steps": [
+        "Relaxed tailoring in grey, white and navy",
+        "41 products",
+        "Colors, cut and the occasion",
+        "Jacket, shirt, trousers and loafers"
+      ]
+    },
+    "ask-interview-2": {
+      "title": "Navy jacket, white T-shirt, black trousers",
+      "note": "Dark and neat, without a tie."
+    },
+    "ask-interview-3": {
+      "title": "Striped dress, black loafers",
+      "note": "One dress and flat shoes, nothing else to think of."
+    },
+    "ask-weekend": {
+      "title": "Green jacket, beige pullover, jeans",
+      "note": "The moleskin jacket and the merino pullover keep you warm.",
+      "steps": [
+        "Warm layers in green, beige and blue",
+        "41 products",
+        "Colors, warmth and the trip",
+        "Jacket, pullover, jeans and boots"
+      ]
+    },
+    "ask-weekend-2": {
+      "title": "Fleece jacket, ecru sweater, wide jeans",
+      "note": "Fleece and wool, with shoes for a lot of walking."
+    },
+    "ask-weekend-3": {
+      "title": "Navy coat, high neck, tall boots",
+      "note": "The warm coat goes over everything."
+    },
+    "ask-jeans": {
+      "title": "Denim jacket, white T-shirt, white sneakers",
+      "note": "Dark blue and white stand out against black jeans.",
+      "steps": [
+        "Easy denim in blue and white",
+        "41 products",
+        "Colors and your black jeans",
+        "Jacket, top and shoes"
+      ]
+    },
+    "ask-jeans-2": {
+      "title": "Grey jacket, red cardigan, loafers",
+      "note": "The red cardigan is the only color."
+    },
+    "ask-jeans-3": {
+      "title": "Brown jacket, navy T-shirt, black sneakers",
+      "note": "Black sneakers go on from the jeans."
+    }
   }
 }

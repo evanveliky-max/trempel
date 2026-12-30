@@ -13,8 +13,16 @@ interface Row {
   productIds: string[];
 }
 
-/** Outfits of AppFeed. */
 const FEED: Row[] = [
+  { id: 'look-jacket', audience: 'men', productIds: ['tm-daniel-jacket', 'tm-aaron-white', 'tm-david-jeans', 'rh-gym-hi-white'] },
+  { id: 'look-dress', audience: 'women', productIds: ['rj-gabin-dress', 'rj-nicoise-ballerinas'] },
+  { id: 'look-boots', audience: 'women', productIds: ['tm-amaia-dress', 'rj-carla-boots', 'tm-ona-bag'] },
+  { id: 'look-denim', audience: 'women', productIds: ['rj-samir-jacket', 'tm-katha-shirt', 'tm-tori-skirt', 'rj-freestyle-sneakers'] },
+  { id: 'look-shirt', audience: 'men', productIds: ['tm-anto-shirt', 'tm-max-pants', 'rh-gym-black'] },
+];
+
+/** Outfits of drawings. Not offered any more, only for likes that people saved. */
+const DRAWN: Row[] = [
   {
     id: 'feed-coat',
     audience: 'men',
@@ -52,36 +60,36 @@ interface ChatRow extends Row {
 
 export const CHAT: ChatRow[] = [
   {
-    id: 'chat-interview',
+    id: 'ask-interview',
     example: 'job interview',
     audience: null,
-    productIds: ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'],
-    swatches: ['#24327a', '#7a1430', '#fbf6ee'],
+    productIds: ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'],
+    swatches: ['#3a3b3d', '#ffffff', '#2b2d42'],
     others: [
-      ['navy-blazer', 'striped-knit', 'dark-trousers', 'brown-loafers'],
-      ['blue-shirt', 'grey-trousers', 'brown-loafers'],
+      ['tm-gus-jacket', 'tm-aaron-white', 'tm-damien-pants', 'rh-gym-black'],
+      ['tm-gina-dress', 'rj-brooklin-loafers'],
     ],
   },
   {
-    id: 'chat-weekend',
+    id: 'ask-weekend',
     example: 'warm outfit',
     audience: null,
-    productIds: ['green-coat', 'striped-knit', 'blue-jeans', 'black-boots'],
-    swatches: ['#3f6b52', '#24327a', '#fbf6ee'],
+    productIds: ['rh-moleskin-jacket', 'rh-merino-pullover', 'tm-david-jeans', 'rh-desert-boots'],
+    swatches: ['#55683c', '#b59a78', '#3f6fa8'],
     others: [
-      ['denim-jacket', 'pink-roll-neck', 'sand-trousers', 'black-boots'],
-      ['green-coat', 'blue-striped-knit', 'dark-trousers', 'white-sneakers'],
+      ['tm-sophie-jacket', 'tm-carmen-sweater', 'tm-hedda-jeans', 'rj-freestyle-sneakers'],
+      ['rj-fernand-coat', 'rj-galina-sweater', 'rj-jerry-pants', 'rj-carla-boots'],
     ],
   },
   {
-    id: 'chat-jeans',
+    id: 'ask-jeans',
     example: 'black jeans',
     audience: null,
-    productIds: ['denim-jacket', 'white-t-shirt', 'white-sneakers'],
-    swatches: ['#4a6fb0', '#fbf6ee', '#24202b'],
+    productIds: ['rh-type2-jacket', 'tm-aaron-white', 'rh-gym-hi-white'],
+    swatches: ['#2f3a52', '#ffffff', '#24202b'],
     others: [
-      ['navy-blazer', 'striped-knit', 'brown-loafers'],
-      ['green-coat', 'white-t-shirt', 'black-boots'],
+      ['rj-jacques-jacket', 'tm-rumy-cardigan', 'rj-brooklin-loafers'],
+      ['tm-daniel-jacket', 'tm-aaron-navy', 'rh-gym-black'],
     ],
   },
 ];
@@ -90,7 +98,7 @@ export const CHAT: ChatRow[] = [
 export const answerOf = ({ id, audience, productIds, others }: ChatRow): Row[] =>
   [productIds, ...others].map((ids, i) => ({ id: i === 0 ? id : `${id}-${i + 1}`, audience, productIds: ids }));
 
-export function buildOutfits(products: Product[], texts: Record<string, OutfitText>): { feed: Outfit[]; chat: Outfit[] } {
+export function buildOutfits(products: Product[], texts: Record<string, OutfitText>): { feed: Outfit[]; drawn: Outfit[]; chat: Outfit[] } {
   const build = ({ id, audience, productIds }: Row): Outfit => ({
     id,
     title: texts[id]!.title,
@@ -98,5 +106,5 @@ export function buildOutfits(products: Product[], texts: Record<string, OutfitTe
     audience,
     products: productIds.map((p) => products.find((x) => x.id === p)!),
   });
-  return { feed: FEED.map(build), chat: CHAT.flatMap((row) => answerOf(row).map(build)) };
+  return { feed: FEED.map(build), drawn: DRAWN.map(build), chat: CHAT.flatMap((row) => answerOf(row).map(build)) };
 }

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+const SHOP_PHOTO = /^https:\/\/(thinkingmu\.com|www\.rouje\.com|redcastheritage\.com)\/cdn\//;
+
 test('app opens on the feed without errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -9,10 +11,10 @@ test('app opens on the feed without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('nothing is loaded from other sites', async ({ page, baseURL }) => {
+test('from other sites only photos of the shops are loaded', async ({ page, baseURL }) => {
   const foreign: string[] = [];
   page.on('request', (r) => {
-    if (/^https?:/.test(r.url()) && !r.url().startsWith(new URL(baseURL!).origin)) foreign.push(r.url());
+    if (/^https?:/.test(r.url()) && !r.url().startsWith(new URL(baseURL!).origin) && !SHOP_PHOTO.test(r.url())) foreign.push(r.url());
   });
   await page.goto('./', { waitUntil: 'networkidle' });
   expect(foreign).toEqual([]);

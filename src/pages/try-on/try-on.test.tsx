@@ -11,7 +11,7 @@ import { useApp } from '../../state/store';
 import { startThreadFromProducts } from '../../state/thread';
 
 const stub = createStubApi({ delayMs: 0, fail: 'none', compose: async () => new Blob(['made'], { type: 'image/png' }) });
-const PICKS = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
+const PICKS = ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'];
 
 beforeEach(async () => useApp.setState({ ...(await demoData()), picks: PICKS }));
 
@@ -22,7 +22,7 @@ async function open(change: Partial<TrempelApi> = {}) {
       <RouterProvider router={router} />
     </ApiContext>,
   );
-  await screen.findByRole('img', { name: 'Navy blazer' });
+  await screen.findByRole('img', { name: 'JACQUES Jacket' });
   return router;
 }
 const generate = () => userEvent.click(screen.getByRole('button', { name: 'Try it on' }));
@@ -65,15 +65,15 @@ test('another person or other clothes take the error away', async () => {
   expect(screen.queryByRole('alert')).toBeNull();
   await generate();
   await screen.findByRole('alert');
-  await userEvent.click(screen.getByRole('button', { name: 'Remove: Navy blazer' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Remove: JACQUES Jacket' }));
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
 test('removing clothes asks the backend for nothing', async () => {
   const getByIds = vi.fn(stub.getByIds);
   await open({ getByIds });
-  await userEvent.click(screen.getByRole('button', { name: 'Remove: Navy blazer' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove: White T-shirt' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Remove: JACQUES Jacket' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Remove: Fitted white Katha shirt' }));
   expect(screen.getByTestId('total')).toHaveTextContent('€43');
   expect(getByIds).toHaveBeenCalledTimes(1);
   // Undo of replaced picks can bring in something new.
@@ -93,7 +93,7 @@ test('one piece less and it is not the outfit of the chat', async () => {
   const { products } = await stub.getByIds({ locale: 'en', productIds: PICKS, outfitIds: [] });
   startThreadFromProducts(products);
   await open();
-  await userEvent.click(screen.getByRole('button', { name: 'Remove: Navy blazer' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Remove: JACQUES Jacket' }));
   await generate();
   await waitFor(() => expect(useApp.getState().result).toMatchObject({ fromChat: false, productIds: PICKS.slice(1) }));
 });

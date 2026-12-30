@@ -13,7 +13,7 @@ import { currentOutfit, startThreadFromProducts } from '../../state/thread';
 import { putPhoto } from '../../storage/photos';
 
 const stub = createStubApi({ delayMs: 0, fail: 'none', compose: async () => new Blob(['made'], { type: 'image/png' }) });
-const CLOTHES = ['navy-blazer', 'white-t-shirt', 'wine-trousers', 'brown-loafers'];
+const CLOTHES = ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-pat-trousers', 'rj-brooklin-loafers'];
 const products = async (productIds: string[]) => (await stub.getByIds({ locale: 'en', productIds, outfitIds: [] })).products;
 const app = () => useApp.getState();
 
@@ -48,12 +48,12 @@ test('another product: new picture, new total, same person and photo', async () 
   const createTryOn = vi.fn(stub.createTryOn);
   await open({}, { createTryOn });
   const old = app().result!;
-  expect(screen.getByTestId('total')).toHaveTextContent('€78');
-  expect(await option('Wine trousers')).toHaveAttribute('aria-pressed', 'true');
-  await userEvent.click(await option('Blue jeans'));
-  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€75'));
-  expect(await option('Blue jeans')).toHaveAttribute('aria-pressed', 'true');
-  const productIds = ['navy-blazer', 'white-t-shirt', 'blue-jeans', 'brown-loafers'];
+  expect(screen.getByTestId('total')).toHaveTextContent('€844.90');
+  expect(await option('Wide-leg navy cold wool Pat trousers')).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(await option('Classic blue wide leg Hedda jeans'));
+  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€814.90'));
+  expect(await option('Classic blue wide leg Hedda jeans')).toHaveAttribute('aria-pressed', 'true');
+  const productIds = ['rj-jacques-jacket', 'tm-katha-shirt', 'tm-hedda-jeans', 'rj-brooklin-loafers'];
   expect(createTryOn.mock.calls[0]![0].productIds).toEqual(productIds);
   expect(app().result).toEqual({ ...old, productIds, imageId: expect.any(String) });
   expect(app().result!.imageId).not.toBe(old.imageId);
@@ -63,11 +63,11 @@ test('another product: new picture, new total, same person and photo', async () 
 
 test('the options keep their places after a change', async () => {
   await open();
-  await option('Wine trousers');
+  await option('Wide-leg navy cold wool Pat trousers');
   const names = () => within(screen.getByRole('group', { name: 'Other trousers' })).getAllByRole('button').map((b) => b.textContent);
   const before = names();
-  await userEvent.click(await option('Grey trousers'));
-  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€80'));
+  await userEvent.click(await option('JERRY Pants'));
+  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€834.90'));
   expect(names()).toEqual(before);
 });
 
@@ -80,12 +80,12 @@ test('if the change fails, the old picture stays and a message says so', async (
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   await open({}, { createTryOn: () => Promise.reject(new Error('no')) });
   const old = app().result;
-  await userEvent.click(await option('Blue jeans'));
+  await userEvent.click(await option('Classic blue wide leg Hedda jeans'));
   expect(await screen.findByText('The new picture wasn’t created. This is still the old one.')).toBeVisible();
   expect(app().result).toBe(old);
   expect(app().picks).toEqual(CLOTHES);
-  expect(await option('Wine trousers')).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByTestId('total')).toHaveTextContent('€78');
+  expect(await option('Wide-leg navy cold wool Pat trousers')).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByTestId('total')).toHaveTextContent('€844.90');
 });
 
 test('Change in chat opens a conversation about these clothes', async () => {
@@ -99,10 +99,10 @@ test('an outfit from the chat changes there too, and its conversation goes on', 
   startThreadFromProducts(await products(CLOTHES));
   const { id } = app().thread!.messages[0]!;
   const router = await open({ fromChat: true });
-  await userEvent.click(await option('Blue jeans'));
-  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€75'));
+  await userEvent.click(await option('Classic blue wide leg Hedda jeans'));
+  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€814.90'));
   expect(app().thread!.messages.map((m) => m.id)).toEqual([id]);
-  expect(currentOutfit(app().thread)!.products.map((p) => p.id)).toContain('blue-jeans');
+  expect(currentOutfit(app().thread)!.products.map((p) => p.id)).toContain('tm-hedda-jeans');
   await userEvent.click(screen.getByRole('button', { name: 'View items' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/catalog/outfit'));
 });
@@ -127,15 +127,15 @@ test('of two quick choices the last one counts, and the first choice again stops
   const slow = createStubApi({ delayMs: 0, tryOnMs: 150, fail: 'none', compose: async () => new Blob(['made'], { type: 'image/png' }) });
   await open({}, { createTryOn: slow.createTryOn });
   const old = app().result;
-  await userEvent.click(await option('Blue jeans'));
-  expect(await option('Blue jeans')).toHaveAttribute('aria-pressed', 'true');
-  await userEvent.click(await option('Wine trousers'));
+  await userEvent.click(await option('Classic blue wide leg Hedda jeans'));
+  expect(await option('Classic blue wide leg Hedda jeans')).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(await option('Wide-leg navy cold wool Pat trousers'));
   await new Promise((r) => setTimeout(r, 250));
   expect(app().result).toBe(old);
-  await userEvent.click(await option('Blue jeans'));
-  await userEvent.click(await option('Grey trousers'));
-  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€80'));
+  await userEvent.click(await option('Classic blue wide leg Hedda jeans'));
+  await userEvent.click(await option('JERRY Pants'));
+  await waitFor(() => expect(screen.getByTestId('total')).toHaveTextContent('€834.90'));
   await new Promise((r) => setTimeout(r, 250));
-  expect(app().result!.productIds).toContain('grey-trousers');
-  expect(app().picks).toEqual(['navy-blazer', 'white-t-shirt', 'grey-trousers', 'brown-loafers']);
+  expect(app().result!.productIds).toContain('rj-jerry-pants');
+  expect(app().picks).toEqual(['rj-jacques-jacket', 'tm-katha-shirt', 'rj-jerry-pants', 'rj-brooklin-loafers']);
 });
