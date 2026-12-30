@@ -125,7 +125,7 @@ test('a failed load offers to try again', async () => {
   expect(onRetry).toHaveBeenCalled();
 });
 
-test('a picture shows a hanger until it is there, or cannot be loaded', () => {
+test('a picture shows a hanger until it is there, and a still one if it cannot be loaded', () => {
   const { container, rerender } = render(<LoadingImage hanger={40} src="a.jpg" alt="Coat" />);
   const hanger = () => container.querySelector('svg');
   expect(hanger()).toBeInTheDocument();
@@ -133,6 +133,8 @@ test('a picture shows a hanger until it is there, or cannot be loaded', () => {
   expect(hanger()).not.toBeInTheDocument();
   rerender(<LoadingImage hanger={40} src="b.jpg" alt="Coat" />);
   expect(hanger()).toBeInTheDocument();
+  expect(container.querySelector('.animate-draw')).toBeInTheDocument();
   fireEvent.error(screen.getByRole('img', { name: 'Coat' }));
-  expect(hanger()).not.toBeInTheDocument();
+  expect(hanger()).toBeInTheDocument();
+  expect(container.querySelector('.animate-draw')).not.toBeInTheDocument();
 });
