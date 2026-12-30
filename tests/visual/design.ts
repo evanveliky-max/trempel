@@ -13,7 +13,7 @@ export const codeOf = (card: Locator): Mask => ({
   boundingBox: async () => {
     const { x, y, width } = (await card.boundingBox())!;
     const s = width / 330;
-    return { x: x + 31 * s, y: y + 371 * s, width: 130 * s, height: 130 * s };
+    return { x: x + 31 * s, y: y + 435 * s, width: 130 * s, height: 130 * s };
   },
 });
 

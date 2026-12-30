@@ -1,5 +1,6 @@
 /**
  * Cards as people have them in their photos, saved by the app on 29 Dec 2026 (TRM1). Never make them anew:
+ * those in v2 on 30 Dec 2026 (TRM2, the garment bag);
  * they prove that a card which was saved once can still be read. A new format gets new files beside them.
  */
 const style = (shoppingFor: string | null, ageGroup: string | null, temperatureC: number | null, conditions: string[]) => ({ shoppingFor, ageGroup, temperatureC, conditions });

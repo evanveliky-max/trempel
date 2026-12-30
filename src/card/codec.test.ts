@@ -34,9 +34,9 @@ test('round trip keeps everything', async () => {
     picks: ['navy-blazer', 'white-t-shirt'],
   });
   const { text, leftOut } = await encodeCard(data);
-  expect(text).toMatch(/^TRM1\.[\w-]+$/);
+  expect(text).toMatch(/^TRM2\.[\w-]+$/);
   expect(leftOut).toBe(0);
-  expect(await decodeCard(text)).toEqual(data);
+  expect(await decodeCard(text)).toEqual({ version: 2, data });
 });
 
 test('six people with the longest names fit', async () => {
@@ -45,7 +45,7 @@ test('six people with the longest names fit', async () => {
   const { text, leftOut } = await encodeCard(data);
   expect(text.length).toBeLessThanOrEqual(2331);
   expect(leftOut).toBe(1);
-  expect((await decodeCard(text)).people).toEqual(people);
+  expect((await decodeCard(text)).data.people).toEqual(people);
 });
 
 test('likes that do not fit are left out, the oldest first', async () => {
@@ -54,7 +54,7 @@ test('likes that do not fit are left out, the oldest first', async () => {
   expect(text.length).toBeLessThanOrEqual(997);
   expect(leftOut).toBeGreaterThan(0);
   expect(leftOut).toBeLessThan(200);
-  expect((await decodeCard(text)).likedIds).toEqual(likedIds.slice(leftOut));
+  expect((await decodeCard(text)).data.likedIds).toEqual(likedIds.slice(leftOut));
   // One more would not fit.
   expect((await encodeCard(card({ likedIds: likedIds.slice(leftOut - 1) }))).leftOut).toBeGreaterThan(0);
 });
@@ -63,7 +63,8 @@ test.each([
   ['', 'not_a_card'],
   ['https://example.com', 'not_a_card'],
   ['TRM.abc', 'not_a_card'],
-  ['TRM2.abc', 'newer_version'],
+  ['TRM0.abc', 'not_a_card'],
+  ['TRM3.abc', 'newer_version'],
   ['TRM1.@@@', 'damaged'],
   ['TRM1.', 'damaged'],
   ['TRM1.AAAA', 'damaged'],
@@ -94,7 +95,9 @@ test('the text of a card saved on 29 Dec 2026 can still be read', async () => {
   // Never replace this text: people have such cards in their photos.
   const saved =
     'TRM1.Tc5BTgMxDADAr1S-4lTdhBT4ABfUF0Q5uGyqjZR1UJLtspz4AIfekXpE3PoAHrFv4AV9Aor2gmRZtiyPbUBu5FY0UsgHQGMAsMYYe8eA0NwLdQsoNBrIHMcJLG7Wd9qigflzvsw_82V1PZ--f98_rufTFyA8Uu_D9M_Q-gZQNmigG3rf1onndpH0VlVqR6--98ET0-opci7ExXN8qVzyjusS8QTIQwhLMhabtVLKWpRo4OBcK54jFcClbpPLGSrOdJzEPtCbS_V254sTReTOp7L84kRJccguZUDYpziyCJEOtbf2Dw';
-  expect(await decodeCard(saved)).toEqual({
+  const { version, data } = await decodeCard(saved);
+  expect(version).toBe(1);
+  expect(data).toEqual({
     date: '2026-12-29',
     people: [
       { name: '', relationship: '', style: { shoppingFor: 'women', ageGroup: '18-34', temperatureC: -5, conditions: ['snowy'] } },

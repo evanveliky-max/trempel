@@ -1,13 +1,18 @@
 import qrcode from 'qrcode-generator';
 import { loadImage, newCanvas, toBlob } from '../photo/image';
 import { demoAlexPhoto, demoYouPhoto } from '../state/demo';
-import { encodeCard, type CardData, type CardPhoto } from './codec';
-import { CARD_SIZE, contain, nameLine, photoSlots, QR, type Rect } from './layout';
+import { encodeCard, VERSION, type CardData, type CardPhoto } from './codec';
+import { cardSize, codePlace, contain, nameLine, photoSlots, type Rect } from './layout';
 
 /** Pixels of the picture per pixel of the design. */
 const SCALE = 3;
+const SIZE = cardSize(VERSION);
+const QR = codePlace(VERSION);
+/** Fixed, not the tokens of the app: a saved card never changes. */
+const BAG = '#ead9de';
+const ACCENT = '#7a1430';
 const INK = '#0d0d0d';
-const SOFT = '#4a4a52';
+const SOFT = '#5d3a45';
 
 export interface CardTexts {
   /** The name to show for each person. */
@@ -27,7 +32,7 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
   const drawn = await Promise.all(photos.map(describe));
   const { text, leftOut } = await encodeCard({ ...data, photo: drawn.map((d) => d.photo) });
 
-  const { canvas, ctx } = newCanvas(CARD_SIZE.w * SCALE, CARD_SIZE.h * SCALE);
+  const { canvas, ctx } = newCanvas(SIZE.w * SCALE, SIZE.h * SCALE);
   ctx.scale(SCALE, SCALE);
   ctx.imageSmoothingQuality = 'high';
   const font = await fonts(texts);
@@ -36,23 +41,28 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
     ctx.fillText(value, x, top + (lineHeight - up - down) / 2 + up);
   };
 
-  // The tag: two corners are cut off, that place stays transparent.
-  ctx.fillStyle = '#dcdce0';
-  ctx.fill(new Path2D(`M52 0H278L330 52V${CARD_SIZE.h}H0V52z`));
-  ctx.fillStyle = INK;
-  ctx.fill(new Path2D('M151 30a14 14 0 1 0 28 0a14 14 0 1 0-28 0'));
+  // A garment bag on a hanger. What is around it stays transparent, so the hook has a light edge: photos are often looked at on black.
+  const hook = new Path2D('M151 31a14 14 0 1 1 20 13c-5 3-6 6-6 13V74');
+  ctx.lineCap = 'round';
+  for (const [colour, width] of [[BAG, 10], [ACCENT, 6]] as const) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.stroke(hook);
+  }
+  const { w, h } = SIZE;
+  ctx.fillStyle = BAG;
+  ctx.fill(new Path2D(`M145 68H185C202 84 258 96 296 110Q${w} 123 ${w} 154V${h - 20}Q${w} ${h} ${w - 20} ${h}H20Q0 ${h} 0 ${h - 20}V154Q0 123 34 110C72 96 128 84 145 68z`));
 
-  drawMark(ctx, 22, 65);
-  ctx.font = font(700, 21);
-  write('Trempel', 51, 62, 26);
+  ctx.fillStyle = ACCENT;
+  ctx.textAlign = 'center';
+  ctx.font = font(700, 30);
+  write('Trempel', w / 2, 96, 39);
   ctx.font = font(500, 13);
-  ctx.fillStyle = SOFT;
-  ctx.textAlign = 'right';
-  write(texts.date, 308, 66, 18);
+  write(texts.date, w / 2, 136, 17);
   ctx.textAlign = 'left';
 
   const line = nameLine(photos.length);
-  photoSlots(photos.length).forEach((slot, i) => {
+  photoSlots(photos.length, VERSION).forEach((slot, i) => {
     drawPhoto(ctx, slot, drawn[i]!, i === 0);
     ctx.fillStyle = INK;
     ctx.font = font(600, line.size);
@@ -69,7 +79,7 @@ export async function renderCard(data: Omit<CardData, 'photo'>, photos: (Blob | 
     const note = wrap(ctx, texts.note, 124);
     const height = (title.length * 21 + 5 + note.length * 18) * size;
     if (height > 148 && size > 0.5) continue;
-    let y = 436 - height / 2;
+    let y = QR.y + QR.size / 2 - height / 2;
     ctx.font = font(600, 16 * size);
     ctx.fillStyle = INK;
     for (const l of title) {
@@ -143,12 +153,6 @@ function drawCode(ctx: CanvasRenderingContext2D, text: string) {
   for (let row = 0; row < count; row++)
     for (let col = 0; col < count; col++)
       if (qr.isDark(row, col)) ctx.fillRect(QR.x + edge(col), QR.y + edge(row), edge(col + 1) - edge(col), edge(row + 1) - edge(row));
-}
-
-/** The mirror from the design. */
-function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.strokeStyle = INK;
-  drawIcon(ctx, 'M4.5 9.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M12 17v5M8 22h8M9.5 9.5l3-3M11.5 12l3.5-3.5', x, y, 20, 2);
 }
 
 function drawIcon(ctx: CanvasRenderingContext2D, path: string, x: number, y: number, size: number, stroke: number) {

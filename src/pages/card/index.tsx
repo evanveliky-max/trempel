@@ -16,7 +16,7 @@ export function CardPage() {
           <Picture
             src={card.data.png}
             alt={t('picture', { names: card.data.names.join(', '), date: formatDate(new Date(), i18n.language) })}
-            className="aspect-[330/532] w-80 max-w-full"
+            className="aspect-[330/593] w-80 max-w-full"
           />
         </div>
       ) : (
