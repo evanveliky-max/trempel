@@ -27,6 +27,29 @@ test('a tap on an item opens the list with that item highlighted', async ({ page
   await expect(tag).toBeFocused();
 });
 
+test('the items rise from the bottom without a jump, and no button is framed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => {
+    const frames: { top: number; scrolled: number }[] = [];
+    Object.assign(window, { frames });
+    const look = () => {
+      const dialog = document.querySelector('dialog');
+      if (dialog) frames.push({ top: dialog.firstElementChild!.getBoundingClientRect().top, scrolled: dialog.scrollTop });
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await slide(page, COAT).getByRole('button', { name: 'Black boots, €16. Show items' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeFocused();
+  await sheet.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const frames = await page.evaluate(() => (window as unknown as { frames: { top: number; scrolled: number }[] }).frames);
+  expect(frames.map((f) => f.scrolled).filter((n) => n !== 0)).toEqual([]);
+  expect(frames[0]!.top).toBeGreaterThan(frames.at(-1)!.top + 50);
+  const tops = frames.map((f) => f.top);
+  expect(tops).toEqual(tops.toSorted((a, b) => b - a));
+});
+
 test('a tap outside closes the items', async ({ page }) => {
   await slide(page, COAT).getByRole('button', { name: '4 items' }).click();
   const sheet = page.getByRole('dialog');

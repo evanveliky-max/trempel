@@ -41,6 +41,8 @@ test('sheet button counts before applying', async ({ page }) => {
   await expect(sheet.getByLabel('Maximum price')).toHaveValue('10');
   const none = sheet.getByRole('button', { name: 'No products fit' });
   await expect(none).toHaveAttribute('aria-disabled', 'true');
+  // A forced click does not wait until the sheet has risen.
+  await sheet.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
   await none.click({ force: true });
   await expect(sheet).toBeVisible();
   await sheet.getByRole('button', { name: 'Reset' }).click();

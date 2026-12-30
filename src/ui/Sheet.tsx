@@ -35,7 +35,7 @@ function OpenSheet({ onClose, title, aside, compact = false, children }: Props) 
           {title}
         </h2>
         {aside}
-        <IconButton icon="close" label={t('close')} onClick={onClose} className="-mr-3" />
+        <IconButton icon="close" label={t('close')} onClick={onClose} className="-mr-3 rounded-full" />
       </div>
       {children}
     </BottomDialog>
