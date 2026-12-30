@@ -90,7 +90,14 @@ test('on a computer the pages stand in the middle', async ({ page }) => {
   for (const path of PAGES) {
     await open(page, path, card, 'en');
     all.push(...(await problems(page)).map((p) => `${path}: ${p}`));
-    const { x, width } = (await page.getByRole('main').boundingBox())!;
+    const box = await page.getByRole('main').boundingBox();
+    if (!box) {
+      const look = () => page.evaluate(() => `${location.hash} ${[...document.querySelectorAll('main')].map((m) => JSON.stringify(m.getBoundingClientRect()) + m.outerHTML.slice(0, 700)).join('##')} ALL ${document.body.innerText.slice(0, 200)}`);
+      const first = await look();
+      await page.waitForTimeout(1000);
+      throw new Error(`${path}: main has no box. ${first} LATER ${await look()} BOX ${JSON.stringify(await page.getByRole('main').boundingBox())}`);
+    }
+    const { x, width } = box;
     if (Math.abs(x + width / 2 - 640) > 8) all.push(`${path}: the middle is at ${x + width / 2}`);
     if (path !== '/' && width > (path.startsWith('/catalog') ? 1080 : 600)) all.push(`${path}: ${width} wide`);
   }
