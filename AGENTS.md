@@ -1,62 +1,162 @@
 # AGENTS.md
 
-Guide for any AI agent working on Trempel. The owner does not write code by hand, so tests and this file are the safety net. Keep this file true in the same change.
+Guide for any AI agent (or human) working on Trempel. Read it fully before changing code. The owner does not write code by hand, so tests and this file are the safety net.
 
-- What to build and why: `docs/superpowers/specs/2026-12-29-trempel-design.md`
-- In what order: `docs/superpowers/plans/2026-12-29-trempel-v1.md`
+## Keep this file up to date
+
+This file is part of the code. Update it **in the same change** whenever you:
+
+- add, move or rename an important file, command, saved name, address switch or limit;
+- learn something fragile or surprising (the cause of a bug, an iPhone quirk, a trap);
+- make a product decision the owner asked for (add it to "Decisions");
+- add or change tests, build or publishing steps.
+
+A visible difference from the design also needs a line in `design/DEVIATIONS.md`. If a section here is wrong, fix it: a stale AGENTS.md is worse than none. Say in your report what you changed here.
+
+## What Trempel is
+
+A phone web app: from a feed, a chat or a catalog to an outfit on you. It also keeps people (you and up to five others), liked outfits and a card, one picture that can bring everything back. It runs fully in the browser. There is no backend yet: a stub inside the app plays it with fixed data.
+
+- Real app: https://evanveliky-max.github.io/trempel/
+- Draft: https://evanveliky-max.github.io/trempel/draft/
+
+**Not in version 1:** a real AI, real shops and payment, accounts, App Store, work without a connection.
+
+## Stack
+
+- Vite 8, React 19, TypeScript 6.0, Tailwind 4, React Router 8 (addresses with `#`), Zustand 5 (state), idb 8 (IndexedDB), zod 4 (checks of data from outside), i18next 27.
+- `qrcode-generator` writes the code of the card, `jsqr` reads it (loaded only when needed).
+- Vitest and Testing Library (unit), Playwright and axe (journeys, pictures, accessibility), see "Testing".
+- Vite strips types without checking them. `npm run typecheck` is the only type check, it is part of `npm run check`.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `src/main.tsx`, `src/App.tsx` | Entry: languages and saved data are loaded first, then the app is drawn. |
+| `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
+| `src/pages/` | One folder per screen, `index.tsx` is the page. `feed`, `chat` (empty), `conversation` (`/chat/current`), `catalog`, `catalog-outfit` (outfit of the chat), `try-on`, `result`, `profile` (tabs People, Liked, My data), `person`, `new-person`, `card`, `restore`. |
+| `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
+| `src/domain/` | Rules without screens: `types`, `schemas`, `filters`, `picks`, `people`, `reactions`, `temperature`. Pure, unit tested. |
+| `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
+| `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on), `useAskInChat`. |
+| `src/storage/` | `db.ts` (the only place that touches IndexedDB), `names.ts` (every saved name). |
+| `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. |
+| `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
+| `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
+| `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
+| `src/assets/` | Drawings of 21 products and of the demo people. |
+| `tests/e2e/`, `tests/visual/`, `tests/fixtures/cards/` | Journeys, pictures of screens, cards saved earlier. Unit tests lie next to the code, `*.test.ts(x)`. |
+| `design/` | `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons, animations and the card still hold). |
+| `.github/workflows/` | `ci.yml` (tests of a branch), `draft.yml`, `deploy.yml`, both through `pages.yml` (builds both sites). |
+| `docs/superpowers/` | Spec and plan of version 1, in Russian. All eight stages are done, although the boxes in the plan are not ticked. Written before the new look: dark colours, price tags on a figure, "See the outfit" and swaps in the chat are out of date. Where they differ, `DEVIATIONS.md` and this file are right. |
 
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `npm ci` | install, once |
+| `npm run dev` | local server, the app is under `/trempel/` |
 | `npm run check` | types, lint, unit tests, build |
-| `npm run test:e2e` | whole journeys, Chromium at 390x844 |
-| `npm run test:visual` | screens against `design/reference` (sandbox only: fonts render differently in CI) |
+| `npm run test:e2e` | whole journeys in Chromium, 390x664 (a phone screen without the bars of the browser) |
+| `npm run test:visual` | screens against `design/reference`, 390 px wide (sandbox only: fonts render differently in CI) |
 
-All three must pass before a commit that changes the app. CI also runs the journeys in WebKit, the iPhone engine.
+The last three must pass before a commit that changes the app. CI also runs the journeys in WebKit, the iPhone engine.
 
-## Rules
+**Address switches**, all before the `#`:
+
+| Switch | What it shows |
+|---|---|
+| `?stub=slow` | answers after 3 seconds |
+| `?stub=error` | only the try-on fails |
+| `?stub=offline` | everything fails |
+| `?stub=fast` | no delays, for tests |
+| `?loading=skeleton` | empty cards instead of the hanger |
+| `?lang=en-XA` | fake long texts that show where the layout breaks |
+
+**Publishing**
+
+- Merging to `main` publishes the site, so it needs the owner's OK. A commit that passed CI on its branch is not tested again.
+- Every push to another branch goes to the draft before its tests end. The owner looks at it on a phone, then decides about `main`. Browsers keep the start page for 10 minutes, so send the link with something new behind `?v=`.
+- There is one draft for all branches: the last push wins. Two sessions on two branches replace each other's draft.
+- Rollback: revert the commit on `main`. Running an old Deploy again is not enough: the next push to any branch builds the real app from the newest successful Deploy (read from `pages.yml`, not tried).
+
+## Working rules
+
+Taken over from the AGENTS.md of Wortly, the owner's other app, because the owner asked on 30 Dec 2026 for a file like that one. The owner has not confirmed them for Trempel one by one.
+
+1. **Stay in scope.** Change only what the task asks for. Before editing, list which areas the change touches. Do not "improve" unrelated parts.
+2. **Never guess about device behaviour.** If a bug depends on the phone (keyboard, scrolling, jumping), ask for facts first: screenshot or recording, device, browser. Do not ship speculative fixes.
+3. **Plan before code when asked.** If the owner asks "what do you think?" or for a plan, answer with an opinion and a plan, then wait for approval.
+4. **No new settings** unless the owner asks. A way back is a constant or an address switch, not a control on the screen.
+5. **Say what you could not verify.** Chromium in the sandbox is not an iPhone. Say so instead of claiming that a fix works there.
+6. **Know the rollback** before you publish a risky change.
+7. **No em dashes** in messages to the owner.
+8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. No test checks this here. The longest file is `src/storage/db.ts` with 282 lines.
+
+## Code rules
 
 1. Colours come from the tokens in `src/index.css`, icons, figures and animations from `design/source`, never by eye (see `design/README.md`). A deliberate difference needs a line in `design/DEVIATIONS.md`.
-2. Every visible word lives in `src/locales/en`. No text in components (ESLint checks).
+2. Every visible word lives in `src/locales/en`. No text in components. ESLint finds text between tags only: words in `aria-label`, `alt`, `title` and `placeholder` slip through, so look at those yourself.
 3. Screens use the API contract only and never import `src/api/stub` (ESLint checks).
-4. A person's photo goes to `createTryOn` and nowhere else.
+4. A person's photo goes to `createTryOn` and nowhere else. The app promises that to people.
 5. At most 5 picked items, 6 people, 24 characters in a name.
 6. Works from 320 px wide, controls are at least 44 px, no motion with `prefers-reduced-motion`.
 7. Write the failing test first.
 
-## Backend
+## How the parts work (fragile, read before touching)
 
-There is none yet. `src/api/contract.ts` says what the app needs, `src/api/stub` plays the backend with fixed data. Every answer is checked against a schema.
+### Pages and scrolling
 
-- Show any state: add `?stub=slow`, `error` (only the try-on fails), `offline` or `fast` before the `#` in the address.
-- Loading is `Hanger` everywhere. The owner keeps empty cards in reserve: `?loading=skeleton` shows them, the switch is in `src/ui/LoadState.tsx`. Do not remove them as unused.
-- Connect a real backend: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
-- `compose.ts` lays drawings over a photo. It is not an AI.
-
-## Traps
-
-- `typescript` stays at `~6.0`: typescript-eslint does not accept 6.1 or newer yet.
-- `@playwright/test` is pinned to `1.63.0`, the version whose Chromium is installed in the sandbox. Do not run `playwright install` there.
-- Addresses use `#` because GitHub Pages has no fallback for deep links. The site lives under `/trempel/`.
-- Merging to `main` publishes the site, so it needs the owner's OK. A commit that passed CI on its branch is not tested again.
-- Every push to another branch goes to the draft, https://evanveliky-max.github.io/trempel/draft/, before its tests end. The owner looks at it on a phone, then decides about `main`. Browsers keep the start page for 10 minutes, so send the link with something new behind `?v=`.
-- The draft and the real app have the same origin. Everything that is saved needs a name from `src/storage/names.ts`, otherwise the draft changes people's data.
-- Safari may delete what a site saved after 7 days of use without a visit to it. An app on the Home Screen is said to be spared, and it has its own storage, apart from Safari. Source: search results about webkit.org/tracking-prevention and WebKit bugs 209501 and 237350, read on 29 Dec 2026. The pages themselves could not be opened from the sandbox, so check them before promising anything to people.
-- `public/icons/*.png` are made from `public/icons/icon.svg`. Change all of them together.
 - The page itself must never scroll, only the part of `Shell` above the bar (the feed has its own). When a page scrolls, browsers on a phone hide their own bars, the height and the safe area change late, and a bar at the bottom trembles: seen in Chrome on an iPhone on 29 Dec 2026. `every-page.spec.ts` checks it. `useScrollPlace` therefore replaces the router's `ScrollRestoration`.
+- Addresses use `#` because GitHub Pages has no fallback for deep links. The site lives under `/trempel/`.
+- Loading goes through `useLoad`: a new key loads again, a late answer for an old key is dropped, `previous` keeps the last answer on the screen so that nothing jumps.
+- Loading is `Hanger` everywhere. The owner keeps empty cards in reserve: `?loading=skeleton` shows them, the switch is in `src/ui/LoadState.tsx`. Do not remove them as unused.
+- The search and the filters of the catalog live only while the app is open (`catalogState.ts`). "For" is preset by the chosen person, a change by hand counts only for that person.
 
-## Saved data
+### Sheets and messages
 
-`src/storage/db.ts` is the only place that touches IndexedDB. Rules that keep people and photos safe, each with a test in `store.test.ts` or `safety.spec.ts`:
+- `BottomDialog` is the browser's own dialog. It is `overflow-clip` and takes the focus itself: otherwise the browser scrolls to the first button while the panel is still below the screen, and the sheet jumps. Only `Confirm` starts on a button, the safe one.
+- An open dialog covers the page, so each has its own `Toaster`. The last one shows the message.
+
+### Picks, stylist and try-on
+
+- There is one list of picks for the catalog and the try-on. Putting an outfit on replaces it. If other picks are lost, a message offers Undo (`useTryOnOutfit`).
+- The feed reads dislikes once, when it loads: a dislike must not reorder it under the finger.
+- The work of the stylist goes on when the person looks at another page, so it does not belong to a component (`useStylist`). The request is everything written since the last outfit. Work that a reload cut off is marked as failed and offers Try again.
+- Leaving the try-on cancels it: a late answer never opens the result. A changed item on the result also changes in the picks and in the chat, if it is the outfit of the chat.
+- "Use another photo once" belongs to nobody: it is deleted with the page unless the result shows it.
+
+### Backend
+
+There is none yet. `src/api/contract.ts` says what the app needs. Every answer is checked against a schema.
+
+- Connect a real one: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
+- Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget and has no shop addresses. Finished try-on pictures exist only for the drawn You in four outfits, otherwise the drawings are laid over the photo.
+
+### Saved data
+
+| Name (`src/storage/names.ts`) | Where | What |
+|---|---|---|
+| `trempel` | IndexedDB, and the channel between tabs | people, picks, reactions, conversation, result; photos in a store of their own |
+| `trempel-locale` | localStorage | chosen language |
+| `trempel-scroll` | sessionStorage | how far each page was scrolled |
+
+The draft and the real app have the same origin. The names of the draft begin with `trempel-draft` instead. Everything that is saved needs a name from `names.ts`, otherwise the draft changes people's data.
+
+**Never raise `DATA_VERSION` without a migration.** There is none yet. Data of an older version counts as unreadable: the app starts with You and Alex, saves that over the people and deletes their photos once they are older than a day (tried on 30 Dec 2026). Write the migration and its test first.
+
+Rules that keep people and photos safe, each with a test in `store.test.ts` or `safety.spec.ts`:
 
 - A failed write opens the database again once. If it still fails, the app says so and goes on.
 - Every save carries a stamp of its tab. A tab that is behind does not write, it shows what the other one saved.
-- A new photo is saved before the old one is given up, and an old one is deleted only after the new state is saved.
+- A new photo is saved before the old one is given up, and an old one is deleted only after the new state is saved. `savePhoto` fails without room (photos of people), `putPhoto` then keeps the photo until the tab is closed (try-on).
 - Saved data is read part by part: an unreadable part is dropped, the people stay.
 - A photo without an owner is deleted at start only when it is older than a day: another tab may be about to use it.
 
-## The card
+Safari may delete what a site saved after 7 days of use without a visit to it. An app on the Home Screen is said to be spared, and it has its own storage, apart from Safari. Source: search results about webkit.org/tracking-prevention and WebKit bugs 209501 and 237350, read on 29 Dec 2026. The pages themselves could not be opened from the sandbox, so check them before promising anything to people.
+
+### The card
 
 One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR code, photos as pixels. There is no other copy.
 
@@ -65,6 +165,7 @@ One PNG (990x1596) that holds everything: names, styles, likes and picks in a QR
 - Chats are not on the card.
 - Photos are cut out as upright rectangles. An earlier version with `DOMMatrix` cut each photo at another angle, only in WebKit; the reason was not found. After a change here look at the WebKit job in CI, not only at Chromium.
 - On an iPhone the share menu opens only right after a tap, so the picture is made before it.
+- The card keeps its colours when the app gets new ones.
 
 Which reader finds the code, 29 Dec 2026, 7 cards (1, 2 and 6 people, few and many likes, the longest names) as JPEG 0.9, 0.6 and 0.4, in Chromium:
 
@@ -76,6 +177,106 @@ Which reader finds the code, 29 Dec 2026, 7 cards (1, 2 and 6 people, few and ma
 
 jsQR with the second try was chosen: zxing-wasm adds a 959 KB file for two more pictures, both of a card with six longest names at half size.
 
-## Folders
+### Adding things
 
-`src/pages` screens, `src/ui` shared controls, `src/domain` rules without screens, `src/api` contract and stub, `src/storage` saved data, `src/state` app state, `src/card` the card, `src/i18n` and `src/locales` languages, `tests/e2e` journeys, `tests/visual` pictures, `design` the design.
+- **A screen:** folder in `src/pages`, route in `src/app/router.tsx` (with `needs()` if it needs data), its address in `PAGES` of `every-page.spec.ts` (a list by hand), a picture for `test:visual`.
+- **A language:** folder in `src/locales` with the same files as `en`, its code in `SUPPORTED_LOCALES`, content in `src/api/stub/content`. The choice in My data appears by itself. Space Grotesk has no Cyrillic: Ukrainian or Russian needs a second font, set through `--font-app` and `:lang()`.
+- **A file of texts:** also a line in `src/i18n/types.d.ts`, then a typo in a key fails the type check.
+
+## Limits and constants
+
+| Constant | Value | Where |
+|---|---|---|
+| `MAX_PICKS` | 5 | `src/domain/picks.ts` |
+| `MAX_PEOPLE`, `MAX_NAME` | 6 (more would not fit on the card), 24 | `src/domain/people.ts` |
+| `MIN_TEMPERATURE`, `MAX_TEMPERATURE` | -30, 45, the first tap gives 20 | `src/domain/temperature.ts` |
+| `MAX_SIDE` | 1280 px, longest side of a photo | `src/photo/processPhoto.ts` |
+| `COMFORTABLE`, `LARGEST` | 997, 2331 characters in the code of the card | `src/card/codec.ts` |
+| `DATA_VERSION` | 1, see "Saved data" | `src/state/appData.ts` |
+| `NORMAL` | delays of the stub | `src/api/client.ts` |
+
+## Testing
+
+On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (181 unit tests), `test:e2e` under 2 minutes (118 tests), `test:visual` 20 seconds (21 tests).
+
+| Layer | Files | Covers |
+|---|---|---|
+| Rules | `domain.test.ts`, `i18n.test.ts` | picks, filters, temperature, names; prices, dates, same keys in every language, plural forms |
+| API | `contract.test.ts`, `stub.test.ts` | the contract every backend must keep, every method can be cancelled; the fixed data of the stub |
+| Saved data | `store.test.ts` | restart, two tabs, no room, no storage, broken or newer data, photos without an owner |
+| Card | `codec.test.ts`, `layout.test.ts` | text of the code there and back, too many likes, damaged and foreign codes, places |
+| State | `useStylist.test.tsx`, `useTryOn.test.tsx` | steps, details added during the work, failure, cancelling |
+| Screens | `*.test.tsx` in `src/pages`, `src/app`, `src/ui` | forms, menus, sheets, late answers; only `createTryOn` gets the photo |
+| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; nothing is loaded from other sites |
+| Safety | `safety`, `card`, `old-cards`, `draft` in `tests/e2e` | nothing is lost in two tabs or without room, squeezed and old cards are read, the draft never touches the real app |
+| Every page | `every-page.spec.ts` | long texts at 320 and 390 px, 44 px controls, the page does not scroll, axe, 1280 px |
+| Pictures | `tests/visual` | screens against `design/reference`, at most 0.5% of the pixels may differ |
+
+**Rules**
+
+- A failing test is triaged as a mistake of the test or of the app. Never loosen or remove a test to get green.
+- `design/reference` shows that nothing changed by accident. New pictures: `UPDATE_REFERENCE=1 npm run test:visual`, look at each one before you commit it. `SHOW_DIFF=1` prints how much differs. Raising `maxDiffRatio` or changing a picture needs a line in `DEVIATIONS.md`.
+- WebKit is not installed in the sandbox. After a push look at its job in CI.
+
+**Traps**
+
+- `test:e2e` and `test:visual` build the app and serve it on port 4173. Run one after the other, and do not build meanwhile.
+- `@playwright/test` is pinned to `1.63.0`, the version whose Chromium is installed in the sandbox. Do not run `playwright install` there.
+- `typescript` stays at `~6.0`: typescript-eslint does not accept 6.1 or newer yet.
+- A change behind the `#` alone does not load the page anew. Go to `about:blank` first, otherwise the page before is tested.
+- Saving takes a few milliseconds: wait with `expectSaved` (`tests/e2e/helpers.ts`) before a reload.
+- WebKit for phones has no mouse wheel.
+- Unit tests have no canvas and no real dialogs: `test-setup.ts` stands in for them, and `ApiContext` takes an API of the test.
+
+### Manual iPhone checklist (cannot be automated)
+
+From the plan of version 1 and the traps in this file.
+
+- Add a photo from the camera: it is upright and shows.
+- Save my card opens the share menu, and the picture lands in the photos. Restore from a card finds it there.
+- Put the app on the Home Screen: icon and name are right, people are still there after a restart.
+- Hold plus or minus of the temperature: it runs, and stops when the finger leaves.
+- Scroll each page: the bar at the bottom stays still.
+- Open the items of an outfit and the filters: the sheet rises without a jump.
+
+## Definition of done
+
+1. `npm run check`, `npm run test:e2e` and `npm run test:visual` pass, and CI passes in WebKit too.
+2. Only the requested areas changed.
+3. `design/DEVIATIONS.md` and this file match the app.
+4. The report says what was verified, what was not, and what changed in this file.
+5. `main` only after the owner's OK.
+
+## Decisions (do not undo without asking)
+
+**The owner**
+
+- A repository of its own, the backend as a layer inside the app, tests of several kinds (29 Dec 2026).
+- The look (29 Dec 2026): light grey page, bordeaux as the only accent, clothes laid out in the feed. It replaced the dark design.
+- English now, other languages must be possible at any time.
+- Categories: Tops, Bottoms, Shoes, Accessories and others (now also Outerwear and Dresses).
+- Three age groups, and a counter for the temperature. They stay, although newer screens of the design have more groups and a list.
+- Try-on in the feed takes the clothes of the outfit on the screen.
+- Liked outfits have a tab in the account.
+- The card with its code is real, not a picture for show.
+- "Open in catalog" stands under the latest outfit of the chat.
+- Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
+- Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
+- Loading is a hanger that draws itself. The empty cards stay in reserve.
+- The round picture of a drawn person is the plain sign of a person. The large drawings stay.
+
+**Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.
+
+- React, TypeScript and Vite: only AI writes the code, and it knows these best.
+- An outfit that is put on replaces the picks, with Undo.
+- Like and dislike exclude each other. A dislike moves on, and the outfit comes last next time.
+- Only the last conversation is kept. Back starts a new one.
+- No age group for children: their photos would go to an AI.
+- Edits of a person save themselves, a new person has a button. You cannot be removed.
+- A first visit shows You and Alex. After "Delete my data" only an empty You is left.
+
+Every other difference from the design, with its reason: `design/DEVIATIONS.md`.
+
+## Other traps
+
+- `public/icons/*.png` are made from `public/icons/icon.svg`. Change all of them together. The icon keeps its colours: it is on people's Home Screens.
