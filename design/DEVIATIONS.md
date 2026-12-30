@@ -9,6 +9,8 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 |---|---|---|
 | All | Messages like "Your picks were replaced" appear at the top | Not in the design; the bottom belongs to the buttons |
 | All | Loading: a hanger that draws itself, everywhere, also in the place of a picture of clothes that is on its way. If it cannot be loaded, a grey hanger stays and does not move. In reserve: empty shapes of cards in the catalog and in liked, `?loading=skeleton` shows them. One common "could not load" state | Not in the design; the owner chose the hanger and wants the shapes kept |
+| All | A tap on a picture of clothes, an outfit of the feed or a try-on result opens it over the whole screen: Back, title, Share, zoom | Not in the design; the owner chose it from pictures (S3) |
+| Feed | An outfit without a photo: a tap on an item opens its picture, the list opens from the bar below | A tap on a picture opens it everywhere |
 | All | Back goes to the previous page; the design's fixed link is used after a direct entry | The try-on opens from several places |
 | Chat, step 2 | "41 products" instead of "3,376 products, up to €80 together" | The real number; the stub does not keep to a budget |
 | Feed | The number on Try-on is the number of clothes in the outfit on the screen | The design always shows 4, also for an outfit of two |

@@ -36,7 +36,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/main.tsx`, `src/App.tsx` | Entry: languages and saved data are loaded first, then the app is drawn. |
 | `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
 | `src/pages/` | One folder per screen, `index.tsx` is the page. `feed`, `chat` (empty), `conversation` (`/chat/current`), `catalog`, `catalog-outfit` (outfit of the chat), `try-on`, `result`, `profile` (tabs People, Liked, My data), `person`, `new-person`, `card`, `restore`. |
-| `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `LoadingImage` (a picture with a hanger in its place until it is there, a still grey one if it cannot be loaded), `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
+| `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `LoadingImage` (a picture with a hanger in its place until it is there, a still grey one if it cannot be loaded), `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). `OpenPicture` (invisible button over a picture) opens `ImageViewer` (the picture over the whole screen: back, title, share, zoom); `ZoomArea` and `zoom.ts` (two fingers, one finger, the button; pure), `sharePicture`. |
 | `src/domain/` | Rules without screens: `types`, `schemas`, `filters`, `picks`, `people`, `reactions`, `temperature`. Pure, unit tested. |
 | `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
 | `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on). |
@@ -92,7 +92,7 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 5. **Say what you could not verify.** Chromium in the sandbox is not an iPhone. Say so instead of claiming that a fix works there.
 6. **Know the rollback** before you publish a risky change.
 7. **No em dashes** in messages to the owner.
-8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/ui/Icon.tsx` with 286 lines.
+8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/ui/Icon.tsx` with 298 lines: the next icon needs the list `ICONS` in a file of its own first.
 
 ## Code rules
 
@@ -127,6 +127,14 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 - The work of the stylist goes on when the person looks at another page, so it does not belong to a component (`useStylist`). The request is everything written since the last outfit. Work that a reload cut off is marked as failed and offers Try again.
 - Leaving the try-on cancels it: a late answer never opens the result. A changed item on the result also changes in the picks and in the chat, if it is the outfit of the chat.
 - "Use another photo once" belongs to nobody: it is deleted with the page unless the result shows it.
+
+### Picture over the whole screen
+
+- A tap on a picture of clothes, an outfit of the feed or a try-on result opens it (`OpenPicture`, `ImageViewer`). Not opened: photos of people (try-on page, people), the small options of the result (a tap chooses), Liked (a tap opens the list, its pictures open from there).
+- `OpenPicture` is an empty button over the picture, not around it: the picture stays an image for screen readers and tests. Buttons after it in the same element (prices of the feed, Before and After, remove) lie over it and keep their taps.
+- The viewer is a dialog of its own. Its `cancel` stops there: React passes it on to a sheet below, and Escape would close both.
+- Zoom: 1x to 4x. The button gives 2x at the middle, or the whole picture back. Two fingers zoom around the point between them, one finger moves a zoomed picture, never past its edges. The box is `touch-none`, so the browser does not zoom the page.
+- Share: the picture is fetched again as a file when the viewer opens, because the share menu of an iPhone opens only right after a tap. The shops send `Access-Control-Allow-Origin: *` (Rouje, Thinking MU, Redcast Heritage, checked on 30 Dec 2026). Without a file the button stays off; without a share menu the picture is downloaded. A try-on result also shows the person's photo: sharing it is the person's own tap, the app sends it nowhere itself.
 
 ### Photo editor
 
@@ -220,7 +228,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (185 unit tests)
 | Card | `codec.test.ts`, `layout.test.ts` | text of the code there and back, too many likes, damaged and foreign codes, places |
 | State | `useStylist.test.tsx`, `useTryOn.test.tsx` | steps, details added during the work, failure, cancelling |
 | Screens | `*.test.tsx` in `src/pages`, `src/app`, `src/ui` | forms, menus, sheets, late answers; only `createTryOn` gets the photo |
-| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; only photos of the shops are loaded from other sites |
+| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app`, `picture` in `tests/e2e` | each part of the app as a person uses it; only photos of the shops are loaded from other sites |
 | Safety | `safety`, `card`, `old-cards`, `draft` in `tests/e2e` | nothing is lost in two tabs or without room, squeezed and old cards are read, the draft never touches the real app |
 | File size | `file-size.test.ts` | working rule 8: code in `src` stays under 300 lines (tests and the list `DATA` are left out) |
 | Every page | `every-page.spec.ts` | long texts at 320 and 390 px, 44 px controls, the page does not scroll, axe, 1280 px |
@@ -253,6 +261,7 @@ From the plan of version 1 and the traps in this file.
 - Hold plus or minus of the temperature: it runs, and stops when the finger leaves.
 - Scroll each page: the bar at the bottom stays still.
 - Open the items of an outfit and the filters: the sheet rises without a jump.
+- Open a picture: two fingers zoom it, one finger moves it, the page itself does not zoom. Share opens the share menu.
 
 ## Definition of done
 
@@ -283,6 +292,7 @@ From the plan of version 1 and the traps in this file.
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself, also in the place of each picture of clothes. If the picture cannot be loaded, a grey hanger stays there without moving (30 Dec 2026). The empty cards stay in reserve.
+- A tap on a picture opens it over the whole screen (variant S3 of several, 30 Dec 2026): the page's grey, a round Back and the title at the top, Share at the bottom left, a magnifier at the bottom right, two fingers zoom.
 - No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
 
 **Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.

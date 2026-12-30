@@ -47,5 +47,11 @@
   "notSaved": "Your changes won’t be saved in this browser.",
   "photoNotSaved": "The photo couldn’t be saved. Nothing was changed.",
   "readingPhoto": "Reading the photo",
-  "account": "Account"
+  "account": "Account",
+  "picture": {
+    "open": "Open picture: {{name}}",
+    "share": "Share picture",
+    "zoomIn": "Zoom in",
+    "whole": "Show the whole picture"
+  }
 }
