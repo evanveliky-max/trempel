@@ -46,6 +46,7 @@ export function CatalogPage() {
   return (
     <Shell
       wide
+      toTop
       header={
         <PageHeader
           title={t('common:title.catalog')}
@@ -84,14 +85,13 @@ export function CatalogPage() {
           type="search"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          placeholder={t('search')}
+          placeholder={t('searchAll', { count: SHOWN_TOTAL })}
           enterKeyHint="search"
           autoComplete="off"
           className="h-11 min-w-0 flex-1 text-base text-ellipsis outline-none"
         />
       </form>
-      <p className="-mt-1 px-4 text-[13px] text-muted">{t('available', { count: SHOWN_TOTAL })}</p>
-      {/* The line above is a made-up total. How many a search found is not shown, but a screen reader says it after every search. */}
+      {/* The search box shows a made-up total. How many a search found is not shown, but a screen reader says it after every search. */}
       <div role={found ? 'status' : undefined} className="sr-only">
         {found && t('products', { count: found.total })}
       </div>

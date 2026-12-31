@@ -138,3 +138,23 @@ test('no accessibility problems and nothing is cut off at 320 px', async ({ page
   await expect(page.getByRole('article').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('Back to top shows after a screen of scrolling and goes smoothly to the top', async ({ page }) => {
+  const toTop = page.getByRole('button', { name: 'Back to top' });
+  const scroller = page.getByRole('main').locator('xpath=../..');
+  await expect(toTop).toBeHidden();
+  await scroller.evaluate((el) => (el.scrollTop = el.clientHeight + 100));
+  await toTop.click();
+  // Smooth: a moment later it is on its way, not at the top yet.
+  expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(toTop).toBeHidden();
+});
+
+test('Back to top jumps at once when motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const scroller = page.getByRole('main').locator('xpath=../..');
+  await scroller.evaluate((el) => (el.scrollTop = el.clientHeight + 100));
+  await page.getByRole('button', { name: 'Back to top' }).click();
+  expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+});

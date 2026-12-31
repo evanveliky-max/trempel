@@ -34,7 +34,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | Path | What it is |
 |---|---|
 | `src/main.tsx`, `src/App.tsx` | Entry: languages and saved data are loaded first, then the app is drawn. |
-| `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
+| `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `ToTop` (back to the top, only in the catalog), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
 | `src/pages/` | One folder per screen, `index.tsx` is the page. `feed`, `chat` (empty), `conversation` (`/chat/current`), `catalog`, `catalog-outfit` (outfit of the chat), `try-on`, `result`, `profile` (tabs People, Liked, My data), `person`, `new-person`, `card`, `restore`. |
 | `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `LoadingImage` (a picture with a hanger in its place until it is there, a still grey one if it cannot be loaded), `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
 | `src/domain/` | Rules without screens: `types`, `schemas`, `filters`, `picks`, `people`, `reactions`, `temperature`. Pure, unit tested. |
@@ -113,7 +113,7 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 - Loading goes through `useLoad`: a new key loads again, a late answer for an old key is dropped, `previous` keeps the last answer on the screen so that nothing jumps.
 - Loading is `Hanger` everywhere. The owner keeps empty cards in reserve: `?loading=skeleton` shows them, the switch is in `src/ui/LoadState.tsx`. Do not remove them as unused.
 - Pictures of clothes and outfits go through `LoadingImage`: the element around it needs `relative`, otherwise the hanger lands elsewhere. Photos of people come from the phone itself and have none.
-- The search and the filters of the catalog live only while the app is open (`catalogState.ts`). The line "2,345,123 products available" is a constant, the real number of a search is only read out by a screen reader. "For" is preset by the chosen person, a change by hand counts only for that person.
+- The search and the filters of the catalog live only while the app is open (`catalogState.ts`). The number in the search box, 2,345,123, is a constant; the real number of a search is only read out by a screen reader. Back to top (`ToTop`, `toTop` of `Shell`) scrolls the part of `Shell`, never the page, and jumps at once with `prefers-reduced-motion`. "For" is preset by the chosen person, a change by hand counts only for that person.
 
 ### Sheets and messages
 
@@ -281,7 +281,8 @@ From the plan of version 1 and the traps in this file.
 - "Open in catalog" stands under the latest outfit of the chat.
 - Real products from shops instead of drawings, data from the JSON-LD, photos as the shops give them: not cut out, not copied (30 Dec 2026).
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
-- A grey line under the search of the catalog: "2,345,123 products available", a made-up number (`SHOWN_TOTAL` in `src/pages/catalog/index.tsx`), not from the API (variant B of three, 31 Dec 2026).
+- The search box of the catalog says "Search 2,345,123 products", a made-up number (`SHOWN_TOTAL` in `src/pages/catalog/index.tsx`), not from the API (31 Dec 2026; first a line under the box, then moved into it).
+- A white circle with an arrow up takes the catalog back to the top, smoothly. It shows once the page is scrolled down by more than a screen (variant A of three, 31 Dec 2026).
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself, also in the place of each picture of clothes. If the picture cannot be loaded, a grey hanger stays there without moving (30 Dec 2026). The empty cards stay in reserve.
 - No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.

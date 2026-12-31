@@ -72,7 +72,7 @@ test('if counting fails, the filters can still be applied', async () => {
   expect(await screen.findByRole('button', { name: 'Remove filter: Shoes' })).toBeInTheDocument();
 });
 
-test('a line under the search says how many products there are', async () => {
+test('the search box says how many products there are', async () => {
   open(stub.searchProducts);
-  expect(await screen.findByText('2,345,123 products available')).toBeVisible();
+  expect(screen.getByRole('searchbox', { name: 'Search clothes' })).toHaveAttribute('placeholder', 'Search 2,345,123 products');
 });
