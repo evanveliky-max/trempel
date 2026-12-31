@@ -45,9 +45,10 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
 | `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
-| `src/assets/` | Drawings of the first 21 products and of the demo people, `looks/`: the owner's AI try-ons for the feed. |
+| `src/assets/` | Drawings of the first 21 products and of the demo people, `looks/`: the owner's AI try-ons for the feed, made by `npm run looks`, never by hand. |
 | `tests/e2e/`, `tests/visual/`, `tests/fixtures/cards/` | Journeys, pictures of screens, cards saved earlier. Unit tests lie next to the code, `*.test.ts(x)`. |
-| `design/` | `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons, animations and the card still hold). |
+| `design/` | `looks/` (the owner's try-ons as they came, 1728x2304 JPEG, the source of `src/assets/looks`), `README.md` (the look now), `DEVIATIONS.md` (differences on purpose), `reference/` (pictures for `test:visual`), `source/` (the first, dark design: only its figures, icons, animations and the card still hold). |
+| `scripts/looks.mjs` | `npm run looks`: each photo in `design/looks` becomes a WebP of at most 1080 px in `src/assets/looks` (sharp, quality 78), a photo without an original is removed. |
 | `.github/workflows/` | `ci.yml` (tests of a branch), `draft.yml`, `deploy.yml`, both through `pages.yml` (builds both sites). |
 | `docs/superpowers/` | Spec and plan of version 1, in Russian. All eight stages are done, although the boxes in the plan are not ticked. Written before the new look: dark colours, price tags on a figure, "See the outfit" and swaps in the chat are out of date. Where they differ, `DEVIATIONS.md` and this file are right. |
 
@@ -59,6 +60,7 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | `npm run dev` | local server, the app is under `/trempel/` |
 | `npm run check` | types, lint, unit tests, build |
 | `npm run test:e2e` | whole journeys in Chromium, 390x664 (a phone screen without the bars of the browser) |
+| `npm run looks` | makes the photos of the feed from `design/looks`, after adding or changing one |
 | `npm run test:visual` | screens against `design/reference`, 390 px wide (sandbox only: fonts render differently in CI) |
 
 The last three must pass before a commit that changes the app. CI also runs the journeys in WebKit, the iPhone engine.
@@ -143,7 +145,7 @@ There is none yet. `src/api/contract.ts` says what the app needs. Every answer i
 - Connect a real one: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
 - The catalog of the stub is 41 real products of Thinking MU, Rouje and Redcast Heritage (`src/api/stub/shopProducts.ts`): name, price, photo and address unchanged from the JSON-LD of the product pages, read on 30 Dec 2026. Category, colour, audience and season are ours. Prices and stock do not update by themselves, and a photo is gone when the shop removes it.
 - The photos load straight from the sites of the shops, so those sites see the visit. No other site is asked (`app.spec.ts`).
-- The five outfits of the feed have a photo: AI try-ons that the owner made (`src/assets/looks`, places of the prices in `src/api/stub/looks.ts`). The prices are painted on the photo: if a price in `shopProducts.ts` changes, the photo needs a new one too. `WornOutfit` lays an invisible button over each price. Liked shows the same photo. An outfit without a photo is laid out (`FlatLay`, and `LikedTab` for old likes).
+- The five outfits of the feed have a photo: AI try-ons that the owner made (originals in `design/looks`, the app gets them from `npm run looks`; places of the prices in `src/api/stub/looks.ts`, as parts of a 3:4 photo). The originals were 0.7 to 1.2 MB and took 16 seconds at 1.6 Mbps before the first one showed; the WebPs are 119 to 279 KB (31 Dec 2026). `looks.test.ts` keeps each under 400 KB. The prices are painted on the photo: if a price in `shopProducts.ts` changes, the photo needs a new one too. `WornOutfit` lays an invisible button over each price. Liked shows the same photo. An outfit without a photo is laid out (`FlatLay`, and `LikedTab` for old likes).
 - The 21 drawings (`products.ts`, `DRAWN` in `outfits.ts`) are not offered any more. They stay for likes, picks and cards that people saved: do not remove them.
 - Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget. Drawings are laid over the photo, photos of shops stand in a column beside the person.
 
@@ -215,7 +217,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (185 unit tests)
 | Layer | Files | Covers |
 |---|---|---|
 | Rules | `domain.test.ts`, `i18n.test.ts` | picks, filters, temperature, names; prices, dates, same keys in every language, plural forms |
-| API | `contract.test.ts`, `stub.test.ts` | the contract every backend must keep, every method can be cancelled; the fixed data of the stub |
+| API | `contract.test.ts`, `stub.test.ts`, `looks.test.ts` | the contract every backend must keep, every method can be cancelled; the fixed data of the stub; a small WebP for each photo of the feed |
 | Saved data | `store.test.ts` | restart, two tabs, no room, no storage, broken or newer data, photos without an owner |
 | Card | `codec.test.ts`, `layout.test.ts` | text of the code there and back, too many likes, damaged and foreign codes, places |
 | State | `useStylist.test.tsx`, `useTryOn.test.tsx` | steps, details added during the work, failure, cancelling |
@@ -285,6 +287,7 @@ From the plan of version 1 and the traps in this file.
 - A white circle with an arrow up takes the catalog back to the top, smoothly. It shows once the page is scrolled down by more than a screen (variant A of three, 31 Dec 2026).
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself, also in the place of each picture of clothes. If the picture cannot be loaded, a grey hanger stays there without moving (30 Dec 2026). The empty cards stay in reserve.
+- The photos of the feed are WebP, 1080 px wide, so that they load on a bad connection; the originals stay in `design/looks` (31 Dec 2026).
 - No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.
 
 **Chosen by an AI, in the spec that the owner approved on 29 Dec 2026.** The spec says they may be changed.

@@ -1,8 +1,8 @@
 import type { OutfitPhoto } from '../../domain/types';
 
-const files = import.meta.glob<string>('../../assets/looks/*.jpg', { eager: true, import: 'default' });
+const files = import.meta.glob<string>('../../assets/looks/*.webp', { eager: true, import: 'default' });
 
-/** The photos are 1728x2304. Places of the prices are measured on a copy of 1500x2000. */
+/** The photos are 3:4 (`npm run looks`). Places of the prices are measured on a copy of 1500x2000. */
 const WIDTH = 1500;
 const HEIGHT = 2000;
 
@@ -41,7 +41,7 @@ const TAGS: Record<string, Tag[]> = {
 
 export const photoOf = (outfitId: string): OutfitPhoto | undefined =>
   TAGS[outfitId] && {
-    url: files[`../../assets/looks/${outfitId}.jpg`]!,
+    url: files[`../../assets/looks/${outfitId}.webp`]!,
     ratio: WIDTH / HEIGHT,
     tags: TAGS[outfitId].map(([productId, left, right, y]) => ({ productId, left: left / WIDTH, right: right / WIDTH, y: y / HEIGHT })),
   };

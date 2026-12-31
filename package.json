@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test --project=chromium",
     "test:visual": "playwright test --project=visual",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "looks": "node scripts/looks.mjs"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^6.0.1",
@@ -51,6 +52,7 @@
     "jsdom": "^31.3.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0",
     "typescript-eslint": "^8.79.0",
