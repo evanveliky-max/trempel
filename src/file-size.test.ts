@@ -6,8 +6,8 @@ import { expect, test } from 'vitest';
 const LIMIT = 300;
 const SRC = import.meta.dirname;
 
-/** Files that only hold data, as paths in src. None is long enough to need it yet. */
-const DATA: string[] = [];
+/** Files that only hold data, as paths in src. */
+const DATA: string[] = ['ui/iconPaths.tsx'];
 
 const code = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .map((path) => path.replaceAll('\\', '/'))
