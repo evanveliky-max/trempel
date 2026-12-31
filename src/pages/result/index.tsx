@@ -5,8 +5,10 @@ import { displayName } from '../../app/displayName';
 import { PageHeader } from '../../app/PageHeader';
 import { PersonMenu } from '../../app/PersonMenu';
 import { PhotoStage } from '../../app/PhotoStage';
+import { ShareButtons } from '../../app/ShareButtons';
 import { Shell } from '../../app/Shell';
 import { useOptions, type Options } from '../../app/useOptions';
+import { usePhotoUrl } from '../../app/usePhotoUrl';
 import { useProducts } from '../../app/useProducts';
 import { YOU_ID } from '../../domain/people';
 import { sameIds, totalCents } from '../../domain/picks';
@@ -51,6 +53,7 @@ function Result({ result }: { result: TryOnResult }) {
   // The photo before stays the same when an item changes, so it stands for this try-on.
   const found = useOptions(result.beforeId, products);
   const busy = tryOn.state === 'generating';
+  const afterUrl = usePhotoUrl(result.imageId);
 
   const change = async (old: Product, product: Product) => {
     setShowAfter(true);
@@ -148,6 +151,7 @@ function Result({ result }: { result: TryOnResult }) {
           </>
         }
       />
+      {products && <ShareButtons title={t('common:share.myOutfit')} products={products} photoUrl={afterUrl} />}
       <span role="status" className="sr-only">
         {busy && t('puttingOn')}
       </span>

@@ -53,15 +53,44 @@ test('an outfit without a heart leaves, Undo brings it back without asking the b
   expect(getByIds).toHaveBeenCalledTimes(1);
 });
 
-test('a tap shows the clothes, Try on takes them', async () => {
-  like('feed-coat');
+test('a tap opens the liked outfits one by one, on the tapped one', async () => {
+  like('feed-coat', 'feed-dress');
   const router = open('/profile?tab=liked');
-  await userEvent.click(within(await screen.findByRole('listitem')).getAllByRole('button')[0]!);
-  const sheet = screen.getByRole('dialog', { name: 'In this outfit' });
-  expect(within(sheet).getAllByRole('listitem')).toHaveLength(4);
-  await userEvent.click(within(sheet).getByRole('button', { name: 'Try on' }));
+  await userEvent.click(within((await screen.findAllByRole('listitem'))[1]!).getAllByRole('button')[0]!);
+  await waitFor(() => expect(router.state.location.pathname).toBe('/liked/feed-coat'));
+  const slides = within(await screen.findByRole('region', { name: 'Outfits, swipe up for the next one' })).getAllByRole('region');
+  expect(slides.map((s) => s.getAttribute('aria-label'))).toEqual([expect.stringMatching(/dress/i), expect.stringMatching(/coat/i)]);
+  // Try-on takes the outfit on the screen: the tapped one.
+  await userEvent.click(screen.getByRole('button', { name: /^Try-on/ }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/try-on'));
   expect(useApp.getState().picks).toEqual(['green-coat', 'striped-knit', 'blue-jeans', 'black-boots']);
+});
+
+test('an outfit unliked in the slider stays there until the page is left', async () => {
+  like('feed-coat', 'feed-dress');
+  const router = open('/liked/feed-dress');
+  const dress = await screen.findByRole('region', { name: /dress/i });
+  await userEvent.click(within(dress).getByRole('button', { name: 'Show more like this' }));
+  expect(useApp.getState().reactions).toEqual({ 'feed-coat': 'like' });
+  expect(screen.getAllByRole('region', { name: /€/ })).toHaveLength(2);
+  await userEvent.click(screen.getByRole('link', { name: 'Back' }));
+  await waitFor(() => expect(router.state.location.search).toBe('?tab=liked'));
+  await waitFor(() => expect(titles()).toHaveLength(1));
+});
+
+test('an outfit that is not liked leads to Liked', async () => {
+  const router = open('/liked/feed-coat');
+  await waitFor(() => expect(router.state.location.pathname).toBe('/profile'));
+  expect(router.state.location.search).toBe('?tab=liked');
+});
+
+test('the clothes of a liked outfit can be shared and copied', async () => {
+  like('look-dress');
+  open('/liked/look-dress');
+  await userEvent.click(await screen.findByRole('button', { name: /\d items.*Show items$/ }));
+  const sheet = screen.getByRole('dialog', { name: 'In this outfit' });
+  expect(within(sheet).getByRole('button', { name: 'Share photo' })).toBeVisible();
+  expect(within(sheet).getByRole('button', { name: 'Copy links' })).toBeVisible();
 });
 
 test('a liked outfit shows its photo from the feed', async () => {

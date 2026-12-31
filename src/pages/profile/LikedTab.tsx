@@ -1,27 +1,25 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { useApi } from '../../api/client';
 import { useLoad } from '../../app/useLoad';
 import { totalCents } from '../../domain/picks';
 import { likedIds } from '../../domain/reactions';
-import type { Outfit } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { useApp } from '../../state/store';
-import { useTryOnOutfit } from '../../state/useTryOnOutfit';
 import { LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
 import { LoadingImage } from '../../ui/LoadingImage';
 import { LoadState } from '../../ui/LoadState';
 import { inOneColumn, maxWidthOf } from '../../ui/flatLay';
-import { OutfitItemsSheet } from '../../ui/OutfitItemsSheet';
 import { showToast } from '../../ui/Toast';
 
 export function LikedTab() {
   const { t, i18n } = useTranslation(['profile', 'common']);
   const api = useApi();
   const { reactions, react } = useApp();
-  const tryOnOutfit = useTryOnOutfit();
+  const navigate = useNavigate();
   const locale = i18n.language;
   const liked = likedIds(reactions).reverse(); // the newest first
   // Likes only leave this page or come back to it, so one question is enough.
@@ -29,7 +27,6 @@ export function LikedTab() {
   const loaded = useLoad(locale, async (signal) =>
     asked.length > 0 ? (await api.getByIds({ locale, productIds: [], outfitIds: asked }, signal)).outfits : [],
   );
-  const [open, setOpen] = useState<Outfit | null>(null);
 
   if (loaded.state !== 'ready') {
     const skeleton = asked.length > 0 && (
@@ -71,7 +68,7 @@ export function LikedTab() {
       <ul className="grid grid-cols-2 gap-2.5">
         {outfits.map((outfit) => (
           <li key={outfit.id} className="relative min-w-0 rounded-[22px] bg-surface">
-            <button type="button" aria-haspopup="dialog" onClick={() => setOpen(outfit)} className="block w-full rounded-[22px] p-1.5 text-left">
+            <button type="button" onClick={() => void navigate(`/liked/${outfit.id}`)} className="block w-full rounded-[22px] p-1.5 text-left">
               {outfit.photo ? (
                 <span className="relative block">
                   <LoadingImage hanger={56} src={outfit.photo.url} alt="" className="aspect-3/4 w-full rounded-2xl object-cover" />
@@ -101,7 +98,6 @@ export function LikedTab() {
           </li>
         ))}
       </ul>
-      {open && <OutfitItemsSheet outfit={open} highlightId={null} onClose={() => setOpen(null)} onTryOn={() => tryOnOutfit(open.products.map((p) => p.id))} />}
     </>
   );
 }

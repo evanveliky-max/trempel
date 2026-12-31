@@ -53,3 +53,5 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Feed | Photos of people in the clothes, prices painted on them, instead of clothes laid out | The owner made these try-ons with an AI and asked for them |
 | Feed | On a high screen a free strip above the photo; on some photos Try-on covers a part of the price at the bottom left | Wider, the photo would lose the prices at its sides; a painted price cannot move |
 | Feed | No text box at the top, only the person menu | The owner asked to remove it; asking lives in the chat |
+| Try-on result, In this outfit | "Share photo" and "Copy links" (row under the photo of the result, bottom of the sheet). The icons "share" and "copy" are not in `design/source`, they are drawn in the same style. `AppResult` and `AppFeedItems` were taken anew (31 Dec 2026) | The owner asked for them and chose the places from variants |
+| Liked | A tap on an outfit opens the liked outfits one per screen, as in the feed, with a back arrow and the tab bar (`AppLiked`, new on 31 Dec 2026). It used to open the list of the clothes | The owner asked for it and chose it from two variants |

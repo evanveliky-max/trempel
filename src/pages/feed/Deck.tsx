@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ShareButtons } from '../../app/ShareButtons';
 import type { Outfit } from '../../domain/types';
 import { useApp } from '../../state/store';
 import { useTryOnOutfit } from '../../state/useTryOnOutfit';
@@ -79,7 +80,14 @@ export function Deck({ outfits, startId, nudge = false, onShown }: Props) {
         <span className="h-5 min-w-5 rounded-full bg-on-primary text-center text-xs/5 font-semibold text-primary">{shown.products.length}</span>
         <span className="sr-only">{t('tryOnPicked', { count: shown.products.length })}</span>
       </button>
-      {sheet && <OutfitItemsSheet outfit={sheet.outfit} highlightId={sheet.productId} onClose={() => setSheet(null)} />}
+      {sheet && (
+        <OutfitItemsSheet
+          outfit={sheet.outfit}
+          highlightId={sheet.productId}
+          onClose={() => setSheet(null)}
+          footer={<ShareButtons title={sheet.outfit.title} products={sheet.outfit.products} photoUrl={sheet.outfit.photo?.url} />}
+        />
+      )}
     </>
   );
 }

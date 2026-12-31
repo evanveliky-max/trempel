@@ -34,14 +34,15 @@ A phone web app: from a feed, a chat or a catalog to an outfit on you. It also k
 | Path | What it is |
 |---|---|
 | `src/main.tsx`, `src/App.tsx` | Entry: languages and saved data are loaded first, then the app is drawn. |
-| `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `ToTop` (back to the top, only in the catalog), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
-| `src/pages/` | One folder per screen, `index.tsx` is the page. `feed`, `chat` (empty), `conversation` (`/chat/current`), `catalog`, `catalog-outfit` (outfit of the chat), `try-on`, `result`, `profile` (tabs People, Liked, My data), `person`, `new-person`, `card`, `restore`. |
+| `src/app/` | Frame of the app. `router.tsx` (all addresses; `needs()` leads to the nearest page that works when data is missing), `Shell` (frame of every page except the feed, the only part that scrolls), `PageHeader`, `BottomNav` (four tabs), `ToTop` (back to the top, only in the catalog), `PersonMenu` (who we style for, the way to the account), `ErrorPage`. Pictures of people: `Avatar` and `Face` (round), `PersonPhoto`, `PhotoStage` (large), `figure.ts` (narrower than 0.4 counts as a drawn person). `ShareButtons` (Share photo, Copy links). Hooks: `useLoad` (all loading), `useProducts`, `useOptions` (what an item can be changed for), `useBack`, `useScrollPlace`, `usePhotoUrl`. |
+| `src/pages/` | One folder per screen, `index.tsx` is the page. `feed` (its `Deck`: outfits one per screen), `liked` (`/liked/:id`, the liked outfits in a `Deck`), `chat` (empty), `conversation` (`/chat/current`), `catalog`, `catalog-outfit` (outfit of the chat), `try-on`, `result`, `profile` (tabs People, Liked, My data), `person`, `new-person`, `card`, `restore`. |
 | `src/ui/` | Shared controls: `Button`, `Chip`, `Select`, `Stepper`, `TextField`, `Icon` (copied from `design/source`), `Toast`, `Sheet` and `Confirm` (both on `BottomDialog`), `LoadState`, `Hanger`, `LoadingImage` (a picture with a hanger in its place until it is there, a still grey one if it cannot be loaded), `OutfitItemsSheet`, `ShopLink`, `flatLay.ts` (how clothes lie side by side). |
 | `src/domain/` | Rules without screens: `types`, `schemas`, `filters`, `picks`, `people`, `reactions`, `temperature`. Pure, unit tested. |
 | `src/api/` | `contract.ts` (what the app asks a backend for), `client.ts` (`useApi`, the place for a real backend), `validated.ts` and `schemas.ts` (check every answer), `errors.ts`, `runContractTests.ts` (tests every backend must pass), `stub/` (fixed data, `compose.ts` lays drawings over a photo, it is not an AI). |
 | `src/state/` | `store.ts` (`useApp`: the one state of the app, saves itself), `appData.ts` (what is saved, and how it is read back), `demo.ts` (You and Alex of a first visit), `thread.ts` (the conversation, pure functions), `useStylist`, `useTryOn`, `useTryOnOutfit` (put an outfit on). |
 | `src/storage/` | `db.ts` (the only place that opens IndexedDB; every read and write goes through its `run` and `write`), `savedData.ts` (opens, saves and wipes the state of the app), `photos.ts` (photos and their addresses), `tabs.ts` (who saved last, news between tabs), `names.ts` (every saved name). |
 | `src/photo/` | Choosing a photo: `processPhoto` makes an upright JPEG of at most 1280 px without hidden data such as the place. Then `PhotoEditor` opens (`usePhotoFile`): `CropArea` (the frame), `crop.ts` (its geometry, pure), `edit.ts` (turn, mirror, cut on a canvas). `silhouette` makes a drawn person a grey shape. |
+| `src/share/` | `sharePhoto` (the share menu, or a download), `text` (what Copy links copies, the address of the app), `download`. |
 | `src/card/` | The card: `codec` (text of the code), `layout` (places), `render` (drawing), `read` (finding and cutting out), `found` (restoring), `saveCard` (share menu or download), `useCard`. |
 | `src/i18n/`, `src/locales/en/` | Languages, prices, dates; all visible words, one file per part of the app. |
 | `src/index.css` | Colour tokens, animations, `pill-40` and `pill-36` (buttons that look lower than their 44 px), `skeleton`. |
@@ -92,14 +93,14 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 5. **Say what you could not verify.** Chromium in the sandbox is not an iPhone. Say so instead of claiming that a fix works there.
 6. **Know the rollback** before you publish a risky change.
 7. **No em dashes** in messages to the owner.
-8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/ui/Icon.tsx` with 286 lines.
+8. **One job per file, under 300 lines** (tests and data are exempt). Split first, in its own commit and with no change in behaviour, then make the change. `src/file-size.test.ts` checks the length of the code in `src`; whether a file has one job, only a reader can tell. A long file of data goes into its list `DATA`. The longest file is `src/ui/Icon.tsx` with 299 lines: a new icon needs it split first.
 
 ## Code rules
 
 1. Colours come from the tokens in `src/index.css`, icons, figures and animations from `design/source`, never by eye (see `design/README.md`). A deliberate difference needs a line in `design/DEVIATIONS.md`.
 2. Every visible word lives in `src/locales/en`. No text in components. ESLint finds text between tags only: words in `aria-label`, `alt`, `title` and `placeholder` slip through, so look at those yourself.
 3. Screens use the API contract only and never import `src/api/stub` (ESLint checks).
-4. A person's photo goes to `createTryOn` and nowhere else. The app promises that to people.
+4. A person's photo goes to `createTryOn` and nowhere else. The app promises that to people. The one exception: the result of a try-on goes to the share menu when the person taps Share photo (the owner's decision, 31 Dec 2026).
 5. At most 5 picked items, 6 people, 24 characters in a name.
 6. Works from 320 px wide, controls are at least 44 px, no motion with `prefers-reduced-motion`.
 7. Write the failing test first.
@@ -119,6 +120,13 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 
 - `BottomDialog` is the browser's own dialog. It is `overflow-clip` and takes the focus itself: otherwise the browser scrolls to the first button while the panel is still below the screen, and the sheet jumps. Only `Confirm` starts on a button, the safe one.
 - An open dialog covers the page, so each has its own `Toaster`. The last one shows the message.
+
+### Sharing
+
+- `ShareButtons` reads the photo into a file as soon as it shows (`fetch` of its address, also a `blob:` one): on an iPhone the share menu opens only right after a tap, so nothing may be awaited before it. Share photo stays disabled until then.
+- Without a share menu (most desktop browsers) the photo is downloaded. Unlike the card, the menu is used wherever `canShare` accepts the file, also on Android.
+- Copy links writes in the tap itself. The address at the end is where the app runs: in the draft it is the draft.
+- Not tried on a real phone yet: which apps keep the photo, and whether Instagram or WhatsApp accept it.
 
 ### Picks, stylist and try-on
 
@@ -210,7 +218,7 @@ jsQR with the second try was chosen: zxing-wasm adds a 959 KB file for two more 
 
 ## Testing
 
-On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (185 unit tests), `test:e2e` under 2 minutes (120 tests), `test:visual` 20 seconds (21 tests).
+On 31 Dec 2026, in the sandbox: `check` about 25 seconds (211 unit tests), `test:e2e` under 2 minutes (127 tests), `test:visual` 22 seconds (22 tests).
 
 | Layer | Files | Covers |
 |---|---|---|
@@ -220,7 +228,7 @@ On 30 Dec 2026, in the sandbox with 4 cores: `check` 25 seconds (185 unit tests)
 | Card | `codec.test.ts`, `layout.test.ts` | text of the code there and back, too many likes, damaged and foreign codes, places |
 | State | `useStylist.test.tsx`, `useTryOn.test.tsx` | steps, details added during the work, failure, cancelling |
 | Screens | `*.test.tsx` in `src/pages`, `src/app`, `src/ui` | forms, menus, sheets, late answers; only `createTryOn` gets the photo |
-| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; only photos of the shops are loaded from other sites |
+| Journeys | `journeys`, `feed`, `chat`, `catalog`, `catalog-outfit`, `try-on`, `result`, `share`, `people`, `profile-data`, `navigation`, `loading`, `app` in `tests/e2e` | each part of the app as a person uses it; only photos of the shops are loaded from other sites |
 | Safety | `safety`, `card`, `old-cards`, `draft` in `tests/e2e` | nothing is lost in two tabs or without room, squeezed and old cards are read, the draft never touches the real app |
 | File size | `file-size.test.ts` | working rule 8: code in `src` stays under 300 lines (tests and the list `DATA` are left out) |
 | Every page | `every-page.spec.ts` | long texts at 320 and 390 px, 44 px controls, the page does not scroll, axe, 1280 px |
@@ -249,6 +257,7 @@ From the plan of version 1 and the traps in this file.
 
 - Add a photo from the camera: it is upright and shows.
 - Save my card opens the share menu, and the picture lands in the photos. Restore from a card finds it there.
+- Share photo on the try-on result and in the feed opens the share menu with the photo, on an iPhone and on Android. Copy links, then paste into Messages: the links open.
 - Put the app on the Home Screen: icon and name are right, people are still there after a restart.
 - Hold plus or minus of the temperature: it runs, and stops when the finger leaves.
 - Scroll each page: the bar at the bottom stays still.
@@ -279,6 +288,8 @@ From the plan of version 1 and the traps in this file.
 - A photo editor after a photo is chosen: full screen, crop by the corners, Rotate, Flip, Reset (variant A of three, 30 Dec 2026).
 - The card with its code is real, not a picture for show.
 - "Open in catalog" stands under the latest outfit of the chat.
+- Share (31 Dec 2026): two buttons, "Share photo" sends the photo to the phone's share menu, "Copy links" copies each item with its shop link, the total and the address of the app. On the try-on result in a row under the photo, in the feed and in Liked at the bottom of "In this outfit" (not when that sheet opens from the result). None in the catalog. A public page for others comes later.
+- A tap on a liked outfit opens the liked outfits as in the feed, from the tapped one, with a back arrow and the tab bar (31 Dec 2026). An outfit unliked or disliked there stays until the page is left.
 - Real products from shops instead of drawings, data from the JSON-LD, photos as the shops give them: not cut out, not copied (30 Dec 2026).
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
 - The search box of the catalog says "Search 2,345,123 products", a made-up number (`SHOWN_TOTAL` in `src/pages/catalog/index.tsx`), not from the API (31 Dec 2026; first a line under the box, then moved into it).

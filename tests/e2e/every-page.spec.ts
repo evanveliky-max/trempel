@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const PAGES = ['/', '/chat', '/chat/current', '/catalog', '/catalog/outfit', '/try-on', '/try-on/result', '/profile', '/profile?tab=liked', '/profile?tab=data', '/profile/alex', '/profile/new', '/card', '/restore'];
+const PAGES = ['/', '/chat', '/chat/current', '/catalog', '/catalog/outfit', '/try-on', '/try-on/result', '/profile', '/profile?tab=liked', '/liked/look-jacket', '/profile?tab=data', '/profile/alex', '/profile/new', '/card', '/restore'];
 
 test.use({ actionTimeout: 4000 });
 

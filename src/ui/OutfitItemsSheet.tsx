@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { totalCents } from '../domain/picks';
 import type { Outfit } from '../domain/types';
 import { formatPrice } from '../i18n/format';
-import { Button } from './Button';
-import { Icon } from './Icon';
 import { ProductThumb } from './ProductThumb';
 import { Sheet } from './Sheet';
 import { ShopLink } from './ShopLink';
@@ -14,10 +12,11 @@ interface Props {
   /** The product whose price tag was tapped. */
   highlightId: string | null;
   onClose(): void;
-  onTryOn?(): void;
+  /** Below the list, for example the buttons that share it. */
+  footer?: ReactNode;
 }
 
-export function OutfitItemsSheet({ outfit, highlightId, onClose, onTryOn }: Props) {
+export function OutfitItemsSheet({ outfit, highlightId, onClose, footer }: Props) {
   const { t, i18n } = useTranslation();
   const price = (cents: number) => formatPrice(cents, i18n.language);
   const marked = useRef<HTMLLIElement>(null);
@@ -60,12 +59,7 @@ export function OutfitItemsSheet({ outfit, highlightId, onClose, onTryOn }: Prop
           );
         })}
       </ul>
-      {onTryOn && (
-        <Button look="primary" onClick={onTryOn} className="mt-3">
-          <Icon name="wand" size={20} />
-          {t('tryOn')}
-        </Button>
-      )}
+      {footer && <div className="mt-3">{footer}</div>}
     </Sheet>
   );
 }

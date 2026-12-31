@@ -34,6 +34,7 @@
     "resultOn": "On {{name}}",
     "resultOther": "Try-on",
     "profile": "Account",
+    "liked": "Liked outfits",
     "newPerson": "New person",
     "card": "Your card",
     "restore": "Restore"
@@ -48,5 +49,13 @@
   "notSaved": "Your changes won’t be saved in this browser.",
   "photoNotSaved": "The photo couldn’t be saved. Nothing was changed.",
   "readingPhoto": "Reading the photo",
-  "account": "Account"
+  "account": "Account",
+  "share": {
+    "photo": "Share photo",
+    "copy": "Copy links",
+    "copied": "Links copied",
+    "copyFailed": "The links couldn’t be copied.",
+    "total": "Total {{price}}",
+    "myOutfit": "My outfit on Trempel"
+  }
 }
