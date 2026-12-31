@@ -80,6 +80,7 @@ The last three must pass before a commit that changes the app. CI also runs the 
 - Merging to `main` publishes the site, so it needs the owner's OK. A commit that passed CI on its branch is not tested again.
 - Every push to another branch goes to the draft before its tests end. The owner looks at it on a phone, then decides about `main`. Browsers keep the start page for 10 minutes, so send the link with something new behind `?v=`.
 - There is one draft for all branches: the last push wins. Two sessions on two branches replace each other's draft.
+- **The draft must never be behind `main`** (the owner, 31 Dec 2026): merge the latest `main` into a branch before every push. After a push to `main`, the draft is the newest branch that CI ran on, so push the same commit to the branch too.
 - Rollback: revert the commit on `main`. Running an old Deploy again is not enough: the next push to any branch builds the real app from the newest successful Deploy (read from `pages.yml`, not tried).
 
 ## Working rules
