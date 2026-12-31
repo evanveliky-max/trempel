@@ -113,7 +113,7 @@ Taken over from the AGENTS.md of Wortly, the owner's other app, because the owne
 - Loading goes through `useLoad`: a new key loads again, a late answer for an old key is dropped, `previous` keeps the last answer on the screen so that nothing jumps.
 - Loading is `Hanger` everywhere. The owner keeps empty cards in reserve: `?loading=skeleton` shows them, the switch is in `src/ui/LoadState.tsx`. Do not remove them as unused.
 - Pictures of clothes and outfits go through `LoadingImage`: the element around it needs `relative`, otherwise the hanger lands elsewhere. Photos of people come from the phone itself and have none.
-- The search and the filters of the catalog live only while the app is open (`catalogState.ts`). "For" is preset by the chosen person, a change by hand counts only for that person.
+- The search and the filters of the catalog live only while the app is open (`catalogState.ts`). The line "2,345,123 products available" is a constant, the real number of a search is only read out by a screen reader. "For" is preset by the chosen person, a change by hand counts only for that person.
 
 ### Sheets and messages
 
@@ -281,6 +281,7 @@ From the plan of version 1 and the traps in this file.
 - "Open in catalog" stands under the latest outfit of the chat.
 - Real products from shops instead of drawings, data from the JSON-LD, photos as the shops give them: not cut out, not copied (30 Dec 2026).
 - Chat (30 Dec 2026): the work is one row, then the outfits show at once, three in one card with arrows, each a short list of its clothes. No "See the outfit", no swap buttons.
+- A grey line under the search of the catalog: "2,345,123 products available", a made-up number (`SHOWN_TOTAL` in `src/pages/catalog/index.tsx`), not from the API (variant B of three, 31 Dec 2026).
 - Catalog cards without a white frame: picture, shop, name, price, then "Pick" and a square shop button.
 - Loading is a hanger that draws itself, also in the place of each picture of clothes. If the picture cannot be loaded, a grey hanger stays there without moving (30 Dec 2026). The empty cards stay in reserve.
 - No drawn people, only a silhouette (30 Dec 2026): the plain sign of a person, on grey for everybody without a photo, and in the try-on a grey shape of the body. The drawings stay in saved data, `src/photo/silhouette.ts` turns them grey when they are shown, so old visitors see it too.

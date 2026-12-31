@@ -42,7 +42,7 @@ On 29 December 2026 the owner chose a new look (see `README.md`), and every refe
 | Person | Three age groups and a counter for the temperature stay, the newer screens have more groups and a list | The owner asked for both earlier |
 | Person | A tap on a chosen button takes it back | The lists had "Not set", buttons have no place for it |
 | Try-on | "Use another photo once" under "Change photo" | The design has only "Change photo"; the photo for one time was there before and must not get lost |
-| Catalog | The number of products is only read out by a screen reader | The design does not show it |
+| Catalog | How many products a search found is only read out by a screen reader. A grey line under the search says "2,345,123 products available", a made-up number (the stub has 41) | The design does not show a number; the owner asked for the line and chose variant B of three pictures (31 Dec 2026) |
 | Chat, Try-on result, Card, Restore | Only new colours and shapes | The owner's pictures do not show these screens |
 | Card | The tag is bordeaux with white words and a real hole instead of grey | The owner chose it from five designs |
 | All | The app icon keeps its colours | It is on people's Home Screens |

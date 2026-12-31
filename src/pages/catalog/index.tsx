@@ -17,6 +17,8 @@ import { FilterTags } from './FilterTags';
 import { ProductCard, ProductSkeleton } from './ProductCard';
 
 const TYPING_PAUSE_MS = 250;
+/** Made up on purpose (the owner asked, 31 Dec 2026): the stub has 41 products. Not from the API. */
+const SHOWN_TOTAL = 2_345_123;
 
 const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6';
 
@@ -88,7 +90,8 @@ export function CatalogPage() {
           className="h-11 min-w-0 flex-1 text-base text-ellipsis outline-none"
         />
       </form>
-      {/* The page has no line with the number of products, but a screen reader says it after every search. */}
+      <p className="-mt-1 px-4 text-[13px] text-muted">{t('available', { count: SHOWN_TOTAL })}</p>
+      {/* The line above is a made-up total. How many a search found is not shown, but a screen reader says it after every search. */}
       <div role={found ? 'status' : undefined} className="sr-only">
         {found && t('products', { count: found.total })}
       </div>

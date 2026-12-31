@@ -2,6 +2,8 @@
   "search": "Search clothes",
   "products_one": "{{count}} product",
   "products_other": "{{count}} products",
+  "available_one": "{{count, number}} product available",
+  "available_other": "{{count, number}} products available",
   "none": "No products found",
   "clear": "Clear search and filters",
   "pick": "Pick",
