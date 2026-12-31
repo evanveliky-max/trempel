@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { totalCents } from '../domain/picks';
 import type { Outfit } from '../domain/types';
 import { formatPrice } from '../i18n/format';
+import { OpenPicture } from './OpenPicture';
 import { ProductThumb } from './ProductThumb';
 import { Sheet } from './Sheet';
 import { ShopLink } from './ShopLink';
@@ -46,8 +47,9 @@ export function OutfitItemsSheet({ outfit, highlightId, onClose, footer }: Props
                 highlighted ? 'bg-bg' : ''
               }`}
             >
-              <div className="grid h-13.5 place-items-center rounded-[14px] bg-photo">
+              <div className="relative grid h-13.5 place-items-center rounded-[14px] bg-photo">
                 <ProductThumb product={p} size={{ w: 44, h: 44 }} />
+                <OpenPicture src={p.image.url} title={p.name} />
               </div>
               <div>
                 <div className="text-[15px]/5 font-medium">{p.name}</div>

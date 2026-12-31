@@ -1,4 +1,4 @@
-import { ICONS, type IconName } from './iconPaths';
+import { ICONS, type IconName } from "./iconPaths";
 
 export type { IconName };
 
@@ -11,13 +11,19 @@ interface Props {
 }
 
 /** Decoration only: the button or link around it carries the name. */
-export function Icon({ name, size = 24, stroke = 2, filled = false, className }: Props) {
+export function Icon({
+  name,
+  size = 24,
+  stroke = 2,
+  filled = false,
+  className,
+}: Props) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={filled ? 'currentColor' : 'none'}
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth={stroke}
       strokeLinecap="round"

@@ -57,5 +57,11 @@
     "copyFailed": "The links couldn’t be copied.",
     "total": "Total {{price}}",
     "myOutfit": "My outfit on Trempel"
+  },
+  "picture": {
+    "open": "Open picture: {{name}}",
+    "share": "Share picture",
+    "zoomIn": "Zoom in",
+    "whole": "Show the whole picture"
   }
 }

@@ -2,9 +2,12 @@ import { useTranslation } from 'react-i18next';
 import type { OutfitPhoto, Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { LoadingImage } from '../../ui/LoadingImage';
+import { OpenPicture } from '../../ui/OpenPicture';
 
 interface Props {
   photo: OutfitPhoto;
+  /** Of the outfit, over the large picture. */
+  title: string;
   products: Product[];
   onPick(productId: string): void;
 }
@@ -18,14 +21,15 @@ const cover = (ratio: number) => ({
   bottom: `min(0px, 50cqh - ${50 / ratio}cqw)`,
 });
 
-/** The outfit on a person. The prices are part of the photo, over each lies a button that shows nothing itself. */
-export function WornOutfit({ photo, products, onPick }: Props) {
+/** The outfit on a person. The prices are part of the photo, over each lies a button that shows nothing itself. A tap elsewhere opens the photo. */
+export function WornOutfit({ photo, title, products, onPick }: Props) {
   const { t, i18n } = useTranslation('feed');
   const { url, ratio, tags } = photo;
   return (
     <div className="absolute inset-0 [container-type:size]">
       <div className="absolute left-1/2 -translate-x-1/2" style={{ ...cover(ratio), aspectRatio: ratio }}>
         <LoadingImage hanger={84} src={url} alt="" loading="lazy" className="size-full" />
+        <OpenPicture src={url} title={title} />
         {products.map((p) => {
           const tag = tags.find((x) => x.productId === p.id);
           if (!tag) return null;

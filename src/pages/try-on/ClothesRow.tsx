@@ -5,6 +5,7 @@ import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { Icon } from '../../ui/Icon';
 import { LoadingImage } from '../../ui/LoadingImage';
+import { OpenPicture } from '../../ui/OpenPicture';
 
 /** The picked clothes in one row that scrolls sideways. */
 export function ClothesRow({ products, onRemove }: { products: Product[]; onRemove(id: string): void }) {
@@ -25,6 +26,7 @@ export function ClothesRow({ products, onRemove }: { products: Product[]; onRemo
             <li key={p.id} className="relative w-28 shrink-0">
               <div className="relative grid h-28 place-items-center rounded-[20px] bg-surface">
                 <LoadingImage hanger={40} src={p.image.url} alt={p.name} className="size-24 object-contain" />
+                <OpenPicture src={p.image.url} title={p.name} />
               </div>
               <div className="pt-1.5 text-center text-[15px]/5 text-muted">{price(p.priceCents)}</div>
               <button

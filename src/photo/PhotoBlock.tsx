@@ -22,7 +22,7 @@ export function PhotoBlock({ photoId, alt, onChange, onReading }: Props) {
   return (
     <section aria-label={t('photo')} className="flex items-center gap-4">
       <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-[26px] bg-photo text-muted">
-        {photoId ? <PersonPhoto key={photoId} photoId={photoId} alt={alt} /> : <Icon name="person" size={40} stroke={1.6} />}
+        {photoId ? <PersonPhoto key={photoId} photoId={photoId} alt={alt} open /> : <Icon name="person" size={40} stroke={1.6} />}
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
         <p className="text-[15px]/[21px] text-muted wrap-anywhere">{t('photoUse')}</p>

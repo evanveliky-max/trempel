@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-/** Icons of the design, copied from design/source. "minus" is the bar of "plus". "copy" and "share" are new, in the same style. */
+/** Icons of the design, copied from design/source. "minus" is the bar of "plus", "zoomIn" and "zoomOut" are "search" with "plus" and "minus" inside. "copy" and "share" are new, in the same style. */
 export const ICONS = {
   arrowUp: (
     <>
@@ -264,6 +264,18 @@ export const ICONS = {
       <path d="M12.8 19.6A2 2 0 1 0 14 16H2" />
       <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" />
       <path d="M9.8 4.4A2 2 0 1 1 11 8H2" />
+    </>
+  ),
+  zoomIn: (
+    <>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.34-4.34M8 11h6M11 8v6" />
+    </>
+  ),
+  zoomOut: (
+    <>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.34-4.34M8 11h6" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

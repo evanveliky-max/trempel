@@ -31,3 +31,11 @@ test('filters applied', async ({ page }) => {
   await expect(count(page)).toHaveText('8 products');
   await expectMatchesDesign(page, 'AppFiltersOn');
 });
+
+test('a picture over the whole screen', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open picture: JACQUES Jacket' }).click();
+  await expect(page.getByRole('dialog', { name: 'JACQUES Jacket' }).locator('img')).toHaveJSProperty('complete', true);
+  await expect(page.getByRole('button', { name: 'Share picture' })).toBeEnabled();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expectMatchesDesign(page, 'AppPicture');
+});

@@ -131,6 +131,7 @@ function Result({ result }: { result: TryOnResult }) {
       <PhotoStage
         photoId={showAfter ? result.imageId : result.beforeId}
         alt={alt}
+        title={title}
         className="h-[clamp(320px,calc(100svh-230px),500px)] shrink-0"
         over={
           <>
