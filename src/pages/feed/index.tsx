@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApi } from '../../api/client';
 import { BottomNav } from '../../app/BottomNav';
@@ -7,11 +7,8 @@ import { useLoad } from '../../app/useLoad';
 import { audienceOf } from '../../domain/people';
 import type { Outfit } from '../../domain/types';
 import { useApp } from '../../state/store';
-import { useTryOnOutfit } from '../../state/useTryOnOutfit';
-import { Icon } from '../../ui/Icon';
 import { LoadState } from '../../ui/LoadState';
-import { OutfitItemsSheet } from '../../ui/OutfitItemsSheet';
-import { OutfitSlide } from './OutfitSlide';
+import { Deck } from './Deck';
 
 export function FeedPage() {
   const { t, i18n } = useTranslation(['feed', 'common']);
@@ -28,7 +25,7 @@ export function FeedPage() {
     <div className="flex h-dvh flex-col">
       <main className="relative mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col overflow-hidden">
         <h1 className="sr-only">{t('common:title.feed')}</h1>
-        {feed.state === 'ready' ? <Deck key={`${locale} ${audience}`} outfits={feed.data} /> : <LoadState state={feed.state} onRetry={feed.retry} />}
+        {feed.state === 'ready' ? <FeedDeck key={`${locale} ${audience}`} outfits={feed.data} /> : <LoadState state={feed.state} onRetry={feed.retry} />}
         <div className="absolute right-3 top-[calc(12px+env(safe-area-inset-top))]">
           <PersonMenu large />
         </div>
@@ -42,70 +39,10 @@ export function FeedPage() {
 let lastShownId: string | null = null;
 let nudged = false;
 
-function Deck({ outfits }: { outfits: Outfit[] }) {
-  const { t } = useTranslation(['feed', 'common']);
-  const { reactions, react } = useApp();
-  const tryOnOutfit = useTryOnOutfit();
-  const scroller = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(() => Math.max(0, outfits.findIndex((o) => o.id === lastShownId)));
-  const [sheet, setSheet] = useState<{ outfit: Outfit; productId: string | null } | null>(null);
-  const [nudge] = useState(() => !nudged && index === 0 && outfits.length > 1);
-  const shown = outfits[index];
-
-  const start = useRef(index);
+function FeedDeck({ outfits }: { outfits: Outfit[] }) {
+  const [nudge] = useState(() => !nudged);
   useLayoutEffect(() => {
     nudged = true;
-    const el = scroller.current;
-    if (el) el.scrollTop = start.current * el.clientHeight;
   }, []);
-
-  if (!shown) return <p className="grid flex-1 place-items-center p-10 text-center text-[17px]/6 text-muted">{t('empty')}</p>;
-
-  return (
-    <>
-      <div
-        ref={scroller}
-        tabIndex={0}
-        role="region"
-        aria-label={t('outfits')}
-        onScroll={(e) => {
-          const { scrollTop, clientHeight } = e.currentTarget;
-          const now = Math.min(outfits.length - 1, Math.max(0, Math.round(scrollTop / clientHeight)));
-          setIndex(now);
-          lastShownId = outfits[now]!.id;
-        }}
-        className="absolute inset-0 snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"
-      >
-        <div className={`h-full ${nudge ? 'animate-nudge' : ''}`}>
-          {outfits.map((outfit, i) => (
-            <OutfitSlide
-              key={outfit.id}
-              outfit={outfit}
-              reaction={reactions[outfit.id]}
-              onShowItems={(productId) => setSheet({ outfit, productId })}
-              onReact={(reaction) => {
-                const moveOn = reaction === 'dislike' && reactions[outfit.id] !== 'dislike';
-                react(outfit.id, reaction);
-                if (!moveOn) return;
-                const el = scroller.current!;
-                const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-                el.scrollTo({ top: (i + 1) * el.clientHeight, behavior: still ? 'auto' : 'smooth' });
-              }}
-            />
-          ))}
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={() => tryOnOutfit(shown.products.map((p) => p.id))}
-        className="absolute pill-40 bottom-[70px] left-2.5 flex items-center gap-2 rounded-full bg-primary pr-2.5 pl-3.5 text-[15px] font-medium text-on-primary"
-      >
-        <Icon name="wand" size={17} />
-        {t('tryOn')}
-        <span className="h-5 min-w-5 rounded-full bg-on-primary text-center text-xs/5 font-semibold text-primary">{shown.products.length}</span>
-        <span className="sr-only">{t('tryOnPicked', { count: shown.products.length })}</span>
-      </button>
-      {sheet && <OutfitItemsSheet outfit={sheet.outfit} highlightId={sheet.productId} onClose={() => setSheet(null)} />}
-    </>
-  );
+  return <Deck outfits={outfits} startId={lastShownId} nudge={nudge} onShown={(id) => (lastShownId = id)} />;
 }

@@ -8,6 +8,7 @@ import { useTryOnOutfit } from '../../state/useTryOnOutfit';
 import { Button, LinkButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
+import { OpenPicture } from '../../ui/OpenPicture';
 import { ProductThumb } from '../../ui/ProductThumb';
 import { ShopLink } from '../../ui/ShopLink';
 
@@ -57,8 +58,9 @@ export function OutfitCard({ message: { id, outfit, variants }, latest }: Props)
       <ul className="flex flex-col gap-1.5">
         {outfit.products.map((p) => (
           <li key={p.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto_44px] items-center gap-2.5">
-            <div className="grid h-12 place-items-center rounded-xl bg-photo">
+            <div className="relative grid h-12 place-items-center rounded-xl bg-photo">
               <ProductThumb product={p} size={{ w: 36, h: 40 }} />
+              <OpenPicture src={p.image.url} title={p.name} />
             </div>
             <div>
               <div className="truncate text-[15px]/5 font-medium">{p.name}</div>

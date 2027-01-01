@@ -139,3 +139,19 @@ test('of two quick choices the last one counts, and the first choice again stops
   expect(app().result!.productIds).toContain('rj-jerry-pants');
   expect(app().picks).toEqual(['rj-jacques-jacket', 'tm-katha-shirt', 'rj-jerry-pants', 'rj-brooklin-loafers']);
 });
+
+test('the photo can be shared and the links copied, once: the list of the items has no second pair', async () => {
+  const writeText = vi.fn(() => Promise.resolve());
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator) as Navigator, { clipboard: { writeText } }));
+  try {
+    await open();
+    expect(screen.getByRole('button', { name: 'Share photo' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy links' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^My outfit on Trempel\n\nRouje · JACQUES Jacket · €315\nhttps:/));
+    await userEvent.click(screen.getByRole('button', { name: 'View items' }));
+    const sheet = screen.getByRole('dialog', { name: 'In this outfit' });
+    expect(within(sheet).queryByRole('button', { name: 'Copy links' })).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -35,7 +35,7 @@ export function OutfitSlide({ outfit, reaction, onReact, onShowItems }: Props) {
   return (
     <section aria-label={t('outfit', { title, price })} className="flex h-full snap-start snap-always flex-col bg-bg">
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-b-[26px] bg-photo">
-        {photo ? <WornOutfit photo={photo} products={products} onPick={onShowItems} /> : <FlatLay products={products} onPick={onShowItems} />}
+        {photo ? <WornOutfit photo={photo} title={title} products={products} onPick={onShowItems} /> : <FlatLay products={products} />}
         <div className="absolute right-3 bottom-3 flex flex-col gap-2.5">
           {reactButton('like')}
           {reactButton('dislike')}

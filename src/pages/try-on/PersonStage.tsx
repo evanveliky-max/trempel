@@ -28,7 +28,7 @@ export function PersonStage({ person, otherPhotoId, readingOther, onPhoto, onOth
   const hint = otherPhotoId ? t('otherPhotoUse') : photoId ? t('here') : isYou ? t('addYourPhoto') : t('addPhotoOf', { name });
   return (
     <section aria-label={t('photo')} className="flex min-h-59 flex-1 flex-col items-center justify-center rounded-[28px] bg-surface px-5 pt-5 pb-3 text-center">
-      <Avatar key={photoId} person={{ photoId }} size={104} />
+      <Avatar key={photoId} person={{ photoId }} size={104} title={otherPhotoId ? t('photo') : isYou ? t('yourPhoto') : t('photoOf', { name })} />
       <p className="max-w-65 pt-3.5 pb-3 text-[17px]/[23px] font-medium wrap-anywhere">{hint}</p>
       {field}
       <PhotoButton hasPhoto={!!photoId} reading={otherPhotoId ? readingOther : reading} onClick={otherPhotoId ? onOther : choose} />

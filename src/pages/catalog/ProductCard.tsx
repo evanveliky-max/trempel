@@ -4,6 +4,7 @@ import type { Product } from '../../domain/types';
 import { formatPrice } from '../../i18n/format';
 import { isPhoto } from '../../ui/flatLay';
 import { LoadingImage } from '../../ui/LoadingImage';
+import { OpenPicture } from '../../ui/OpenPicture';
 import { ShopLink } from '../../ui/ShopLink';
 
 interface Props {
@@ -27,6 +28,7 @@ export function ProductCard({ product, picked, full, onToggle }: Props) {
           loading="lazy"
           className={`absolute inset-0 box-border size-full ${isPhoto(product) ? 'rounded-[18px] object-cover' : 'object-contain p-3'}`}
         />
+        <OpenPicture src={product.image.url} title={product.name} />
       </div>
       <div className="flex-1">
         <div className="text-[15px]/5 text-muted">{product.shopName}</div>

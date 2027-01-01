@@ -9,6 +9,7 @@ import { CatalogOutfitPage } from '../pages/catalog-outfit';
 import { ChatPage } from '../pages/chat';
 import { ConversationPage } from '../pages/conversation';
 import { FeedPage } from '../pages/feed';
+import { LikedPage } from '../pages/liked';
 import { NewPersonPage } from '../pages/new-person';
 import { PersonPage } from '../pages/person';
 import { ProfilePage } from '../pages/profile';
@@ -68,6 +69,7 @@ export const routes: RouteObject[] = [
       { path: '/try-on', element: <TryOnPage /> },
       { path: '/try-on/result', element: <ResultPage />, loader: needs((s) => !!s.result, '/try-on') },
       { path: '/profile', element: <ProfilePage /> },
+      { path: '/liked/:id', element: <LikedPage />, loader: needs((s, id) => s.reactions[id ?? ''] === 'like', '/profile?tab=liked') },
       { path: '/profile/new', element: <NewPersonPage />, loader: needs((s) => s.people.length < MAX_PEOPLE, '/profile') },
       { path: '/profile/:id', element: <PersonPage />, loader: needs((s, id) => s.people.some((p) => p.id === id), '/profile') },
       { path: '/card', element: <CardPage /> },

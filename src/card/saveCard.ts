@@ -1,3 +1,5 @@
+import { download } from '../share/download';
+
 const isIPhoneOrIPad = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
 
 export const fileName = (day: string) => `trempel-card-${day}.png`;
@@ -18,11 +20,6 @@ export async function saveCard(png: Blob, day: string): Promise<'shared' | 'down
       console.warn('Sharing failed', e);
     }
   }
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  download(file);
   return 'downloaded';
 }
