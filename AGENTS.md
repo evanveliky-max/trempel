@@ -143,7 +143,7 @@ There is none yet. `src/api/contract.ts` says what the app needs. Every answer i
 - Connect a real one: write its client, let it pass `runContractTests`, use it in `src/api/client.ts`. Screens stay as they are.
 - The catalog of the stub is 41 real products of Thinking MU, Rouje and Redcast Heritage (`src/api/stub/shopProducts.ts`): name, price, photo and address unchanged from the JSON-LD of the product pages, read on 30 Dec 2026. Category, colour, audience and season are ours. Prices and stock do not update by themselves, and a photo is gone when the shop removes it.
 - The photos load straight from the sites of the shops, so those sites see the visit. No other site is asked (`app.spec.ts`).
-- The five outfits of the feed have a photo: AI try-ons that the owner made (`src/assets/looks`, places of the prices in `src/api/stub/looks.ts`). The prices are painted on the photo: if a price in `shopProducts.ts` changes, the photo needs a new one too. `WornOutfit` lays an invisible button over each price. Liked shows the same photo. An outfit without a photo is laid out (`FlatLay`, and `LikedTab` for old likes).
+- The eight outfits of the feed have a photo: AI try-ons that the owner made (`src/assets/looks`, places of the prices in `src/api/stub/looks.ts`). Three of them (`look-olive`, `look-fleece`, `look-navy`, 1 Jan 2027) wear the clothes of outfits of the chat and have no buttons over their prices: the owner said nobody asked for them. The prices are painted on the photo: if a price in `shopProducts.ts` changes, the photo needs a new one too. `WornOutfit` lays an invisible button over each price. Liked shows the same photo. An outfit without a photo is laid out (`FlatLay`, and `LikedTab` for old likes).
 - The 21 drawings (`products.ts`, `DRAWN` in `outfits.ts`) are not offered any more. They stay for likes, picks and cards that people saved: do not remove them.
 - Limits of the stub: it does not understand text (three examples have their own outfits, the rest take turns), keeps to no budget. Drawings are laid over the photo, photos of shops stand in a column beside the person.
 
@@ -272,7 +272,7 @@ From the plan of version 1 and the traps in this file.
 - Categories: Tops, Bottoms, Shoes, Accessories and others (now also Outerwear and Dresses).
 - Three age groups, and a counter for the temperature. They stay, although newer screens of the design have more groups and a list.
 - Try-on in the feed takes the clothes of the outfit on the screen.
-- The feed shows AI try-ons made by the owner, on a person, instead of clothes laid out (30 Dec 2026).
+- The feed shows AI try-ons made by the owner, on a person, instead of clothes laid out (30 Dec 2026). Three more on 1 Jan 2027, with products of the catalog and without buttons over the prices.
 - No text box in the feed, asking lives in the chat (30 Dec 2026).
 - The card is a bordeaux price tag, chosen from five designs after a garment bag was tried in the draft (30 Dec 2026). It replaced the grey one.
 - Liked outfits have a tab in the account.

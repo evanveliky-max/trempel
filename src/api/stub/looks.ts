@@ -37,6 +37,10 @@ const TAGS: Record<string, Tag[]> = {
     ['tm-max-pants', 885, 1154, 1240],
     ['rh-gym-black', 429, 922, 1786],
   ],
+  /** No buttons over the prices: the owner did not ask for them (1 Jan 2027). */
+  'look-olive': [],
+  'look-fleece': [],
+  'look-navy': [],
 };
 
 export const photoOf = (outfitId: string): OutfitPhoto | undefined =>

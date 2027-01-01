@@ -31,7 +31,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568]] as const)
   test(`no price on a photo is cut off, and each can be tapped at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const looks = page.getByRole('region', { name: /€/ });
-    await expect(looks).toHaveCount(5);
+    await expect(looks).toHaveCount(8);
     for (const look of await looks.all()) {
       await look.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
       for (const tag of await look.getByRole('button', { name: /\. Show items$/ }).all()) {
@@ -92,10 +92,10 @@ test('dislike moves on, clears a like, and the outfit comes last next time', asy
 });
 
 test('feed follows the chosen person', async ({ page }) => {
-  await expect(page.getByRole('region', { name: /€/ })).toHaveCount(5);
+  await expect(page.getByRole('region', { name: /€/ })).toHaveCount(8);
   await page.getByRole('button', { name: 'Styling for, account' }).click();
   await page.getByRole('button', { name: /Alex/ }).click();
-  await expect(page.getByRole('region', { name: /€/ })).toHaveCount(2);
+  await expect(page.getByRole('region', { name: /€/ })).toHaveCount(4);
   await expect(slide(page, 'Green shirt, grey trousers, sneakers, €379.80')).toBeAttached();
 });
 

@@ -20,6 +20,9 @@ const FEED: Row[] = [
   { id: 'look-boots', audience: 'women', productIds: ['tm-amaia-dress', 'rj-carla-boots', 'tm-ona-bag'] },
   { id: 'look-denim', audience: 'women', productIds: ['rj-samir-jacket', 'tm-katha-shirt', 'tm-tori-skirt', 'rj-freestyle-sneakers'] },
   { id: 'look-shirt', audience: 'men', productIds: ['tm-anto-shirt', 'tm-max-pants', 'rh-gym-black'] },
+  { id: 'look-olive', audience: 'men', productIds: ['rh-moleskin-jacket', 'rh-merino-pullover', 'tm-david-jeans', 'rh-desert-boots'] },
+  { id: 'look-fleece', audience: 'women', productIds: ['tm-sophie-jacket', 'tm-carmen-sweater', 'tm-hedda-jeans', 'rj-freestyle-sneakers'] },
+  { id: 'look-navy', audience: 'men', productIds: ['tm-gus-jacket', 'tm-aaron-white', 'tm-damien-pants', 'rh-gym-black'] },
 ];
 
 /** Outfits of drawings. Not offered any more, only for likes that people saved. */

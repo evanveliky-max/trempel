@@ -53,6 +53,15 @@
     "look-shirt": {
       "title": "Green shirt, grey trousers, sneakers"
     },
+    "look-olive": {
+      "title": "Olive jacket, beige pullover, suede boots"
+    },
+    "look-fleece": {
+      "title": "Black fleece, ecru sweater, wide jeans"
+    },
+    "look-navy": {
+      "title": "Denim jacket, white T-shirt, black trousers"
+    },
     "ask-interview": {
       "title": "Grey jacket, white shirt, navy trousers",
       "note": "The jacket keeps it smart. The wide trousers keep it from feeling stiff.",

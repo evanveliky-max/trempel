@@ -31,15 +31,16 @@ test('feed: totals, disliked last, chosen audience only', async () => {
   const feed = (audience: 'men' | null, dislikedIds: string[] = []) => api.getFeed({ locale: 'en', audience, dislikedIds });
   expect((await feed(null)).map((o) => [o.id, euros(o)])).toEqual([
     ['look-jacket', 444.8], ['look-dress', 465], ['look-boots', 544.9], ['look-denim', 494.8], ['look-shirt', 379.8],
+    ['look-olive', 1189.9], ['look-fleece', 479.9], ['look-navy', 454.8],
   ]);
   expect((await feed(null, ['look-jacket'])).at(-1)!.id).toBe('look-jacket');
-  expect(ids(await feed('men'))).toEqual(['look-jacket', 'look-shirt']);
+  expect(ids(await feed('men'))).toEqual(['look-jacket', 'look-shirt', 'look-olive', 'look-navy']);
 });
 
-test('feed: every outfit has a photo, and every product its price on it', async () => {
+test('feed: every outfit has a photo, and a photo with buttons has one for every product', async () => {
   for (const { id, photo, products } of await api.getFeed({ locale: 'en', audience: null, dislikedIds: [] })) {
     expect(photo!.url, id).toContain(id);
-    expect(photo!.tags.map((t) => t.productId), id).toEqual(ids(products));
+    if (photo!.tags.length) expect(photo!.tags.map((t) => t.productId), id).toEqual(ids(products));
   }
 });
 
@@ -102,7 +103,7 @@ test('failures', async () => {
   const feed = { locale: 'en', audience: null, dislikedIds: [] };
   const tryOnFails = createStubApi({ delayMs: 0, fail: 'try-on' });
   await expect(tryOnFails.createTryOn(q)).rejects.toMatchObject({ code: 'failed' });
-  expect(await tryOnFails.getFeed(feed)).toHaveLength(5);
+  expect(await tryOnFails.getFeed(feed)).toHaveLength(8);
   const offline = createStubApi({ delayMs: 0, fail: 'all', compose });
   await expect(offline.getFeed(feed)).rejects.toMatchObject({ code: 'network' });
   await expect(offline.createTryOn(q)).rejects.toMatchObject({ code: 'network' });
